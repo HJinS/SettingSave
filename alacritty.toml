@@ -59,3 +59,5 @@
     { key = "Up",       mods = "Command",       chars = "\u0006K" },
     { key = "Right",    mods = "Command",       chars = "\u0006L" }
   ]
+
+[terminal]
