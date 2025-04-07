@@ -13,11 +13,12 @@ brew install postgresql@12
 brew install awscli
 brew install zsh-syntax-highlighting
 brew install kubectl
-brew intall neovim
+brew install neovim
 brew install nvm
 brew install fzf
 brew install krew
 brew install openssl
+brew install tmux
 
 brew install --cask alacritty
 brew install --cask font-noto-nerd-font
@@ -51,3 +52,6 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/mas
 kubectl krew install ctx
 kubectl krew install ns
 
+git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
+tmux source ~/.config/tmux/tmux.conf
+~/.tmux/plugins/tpm/scripts/install_plugins.sh
