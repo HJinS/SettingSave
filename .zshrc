@@ -129,12 +129,6 @@ eval "$(pyenv init -)"
 export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 export KUBECTL_CONTEXT=null
 
-alias kubectl="kubecolor"
-alias ktx="kubectl ctx"
-alias kns="kubectl ns"
-
-alias k="kubectl"
-
 export BAT_THEME="OneHalfDark"
 
 export PYTHONUNBUFFERED=true
@@ -142,3 +136,4 @@ export PYTHONUNBUFFERED=true
 # Add RVM to PATH for scripting. Make sure this is the last PATH variable change.
 export PATH="$PATH:$HOME/.rvm/bin"
 TFENV_ARCH=arm64
+source <(kubectl completion zsh)
