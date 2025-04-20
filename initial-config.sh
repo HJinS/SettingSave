@@ -69,9 +69,9 @@ kubectl krew install ctx
 kubectl krew install ns
 
 
-echo "alias kubectl="kubecolor"" >> ~/.zshrc
-echo "alias ktx="kubectl ctx"" >> ~/.zshrc
-echo "alias kns="kubectl ns"" >> ~/.zshrc
+echo "alias kubectl=\"kubecolor\"" >> ~/.zshrc
+echo "alias ktx=\"kubectl ctx\"" >> ~/.zshrc
+echo "alias kns=\"kubectl ns\"" >> ~/.zshrc
 
-echo "alias k="kubectl"" >> ~/.zshrc
+echo "alias k=\"kubectl\"" >> ~/.zshrc
 
