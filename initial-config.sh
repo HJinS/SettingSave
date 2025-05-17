@@ -66,6 +66,8 @@ git clone https://github.com/tmux-plugins/tpm ~/.config/tmux/plugins/tpm
 ~/.config/tmux/plugins/tpm/bin/install_plugins
 tmux source ~/.config/tmux/tmux.conf
 
+npm install -g @fsouza/prettierd
+
 kubectl krew install ctx
 kubectl krew install ns
 
