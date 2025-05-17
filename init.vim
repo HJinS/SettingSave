@@ -473,6 +473,7 @@ require('neovim-project').setup {
      "~/PycharmProjects/danbi/sre/*",
 	 "~/PycharmProjects/danbi/*",
 	 "~/SpringStudy/*",
+	 "~/git/*"
   },
  
 }
