@@ -3,7 +3,8 @@
 : << "END"
 notion, runcat, keka, slack, 날씨날씨, intellij, pycharm, docker
 Neovim PlugInstall
-powerlevel10k/powerlevel10kTSInstall language
+powerlevel10k/powerlevel10k
+TSInstall language
 END
 
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"
@@ -15,10 +16,10 @@ brew install postgresql@12
 brew install awscli
 brew install zsh-syntax-highlighting
 brew install kubectl
+brew install neovim
 brew install kubecolor
 brew install k9s
 brew install vim
-brew install neovim
 brew install nvm
 brew install fzf
 brew install krew
@@ -68,6 +69,9 @@ tmux source ~/.config/tmux/tmux.conf
 kubectl krew install ctx
 kubectl krew install ns
 
+git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
+tmux source ~/.config/tmux/tmux.conf
+~/.tmux/plugins/tpm/scripts/install_plugins.sh
 
 echo "alias kubectl=\"kubecolor\"" >> ~/.zshrc
 echo "alias ktx=\"kubectl ctx\"" >> ~/.zshrc
