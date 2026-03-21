@@ -1,5 +1,18 @@
-export PATH=/opt/homebrew/bin:$PATH
+# 1. Homebrew 빈(bin) 폴더를 PATH 최상단에 배치 (최신 Bash 및 도구 우선순위)
+export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
+
+# 2. Oh My Zsh 경로 설정
 export ZSH="$HOME/.oh-my-zsh"
+
+# 3. Powerlevel10k 인스턴트 프롬프트 (기존에 있던 주석 해제된 코드들)
+if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+fi
+
+# 그 아래에 기존 SDKMAN 설정 유지
+export SDKMAN_DIR="$HOME/.sdkman"
+[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
+
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 # Initialization code that may require console input (password prompts, [y/n]
 # confirmations, etc.) must go above this block; everything else may go below.
@@ -137,3 +150,6 @@ export PYTHONUNBUFFERED=true
 export PATH="$PATH:$HOME/.rvm/bin"
 TFENV_ARCH=arm64
 source <(kubectl completion zsh)
+
+export SDKMAN_DIR="$HOME/.sdkman"
+[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"

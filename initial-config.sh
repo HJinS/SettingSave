@@ -73,8 +73,11 @@ echo "alias kns=\"kubectl ns\"" >> ~/.zshrc
 echo "alias k=\"kubectl\"" >> ~/.zshrc
 
 echo "$(brew --prefix)/bin/bash" | sudo tee -a /etc/shells
-chsh -s $(brew --prefix)/bin/bash
 
-curl -s "https://get.sdkman.io" | bash
+
+# Homebrew Bash 경로를 변수에 담기 (보통 /opt/homebrew/bin/bash)
+HB_BASH=$(brew --prefix)/bin/bash
+
+# curl로 받은 스크립트를 시스템 bash가 아닌 Homebrew bash로 실행
+curl -s "https://get.sdkman.io" | $HB_BASH
 source "$HOME/.sdkman/bin/sdkman-init.sh"
-
