@@ -26,6 +26,8 @@ brew install krew
 brew install openssl
 brew install node
 brew install fonts-powerline
+brew install bash
+brew install bat
 
 brew install --cask kitty
 brew install --cask font-noto-nerd-font
@@ -69,4 +71,10 @@ echo "alias ktx=\"kubectl ctx\"" >> ~/.zshrc
 echo "alias kns=\"kubectl ns\"" >> ~/.zshrc
 
 echo "alias k=\"kubectl\"" >> ~/.zshrc
+
+echo "$(brew --prefix)/bin/bash" | sudo tee -a /etc/shells
+chsh -s $(brew --prefix)/bin/bash
+
+curl -s "https://get.sdkman.io" | bash
+source "$HOME/.sdkman/bin/sdkman-init.sh"
 
