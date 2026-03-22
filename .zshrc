@@ -133,6 +133,9 @@ export CPPFLAGS="-I/opt/homebrew/opt/openssl/include"
 alias sso='aws sso login'
 source $(brew --prefix nvm)/nvm.sh
 alias awsp="source _awsp"
+alias k="kubecolor"
+alias ktx="kubectl ctx"
+alias kns="kubectl ns"
 
 export PYENV_ROOT="$HOME/.pyenv"
 [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
