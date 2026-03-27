@@ -1,5 +1,4 @@
 {
-	"codeLens.enable": true,
 	"diagnostic.errorSign": "✖",
 	"diagnostic.hintSign": "➤",
 	"diagnostic.infoSign": "ℹ",
@@ -34,7 +33,7 @@
 		"**/build/**",
 		"**/target/**",
 		"**/.git/**"
-	]
+	],
 	"java.configuration.runtimes": [
 		{
 			"name": "OpenJDK-21.0.10",
