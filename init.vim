@@ -48,6 +48,8 @@ Plug 'lewis6991/gitsigns.nvim'
 
 Plug 'folke/tokyonight.nvim'
 
+Plug 'catppuccin/nvim', { 'as': 'catppuccin' }
+
 Plug 'lukas-reineke/indent-blankline.nvim'
 
 Plug 'akinsho/toggleterm.nvim', {'tag' : '*'}
@@ -56,7 +58,7 @@ Plug 'MunifTanjim/prettier.nvim'
 
 Plug 'neovim/nvim-lspconfig'
 
-Plug 'jose-elias-alvarez/null-ls.nvim'
+Plug 'nvimtools/none-ls.nvim'
 
 Plug 'coffebar/neovim-project'
 
@@ -68,7 +70,191 @@ Plug 'nvim-lua/plenary.nvim'
 Plug 'Xuyuanp/nerdtree-git-plugin'
 Plug 'ryanoasis/vim-devicons'
 Plug 'tiagofumo/vim-nerdtree-syntax-highlight'
+
+" Rainbow Delimiters 설치
+Plug 'HiPhish/rainbow-delimiters.nvim'
+
+" nvim-ts-autotag 설치 (아까 말씀드린 태그 자동 완성)
+Plug 'windwp/nvim-ts-autotag'
+
 call plug#end()
+
+
+lua <<EOF
+require("tokyonight").setup({
+  -- your configuration comes here
+  -- or leave it empty to use the default settings
+  style = "night", -- The theme comes in three styles, `storm`, `moon`, a darker variant `night` and `day`
+  light_style = "night", -- The theme is used when the background is set to light
+  transparent = false, -- Enable this to disable setting the background color
+  terminal_colors = true, -- Configure the colors used when opening a `:terminal` in [Neovim](https://github.com/neovim/neovim)
+  styles = {
+    -- Style to be applied to different syntax groups
+    -- Value is any valid attr-list value for `:help nvim_set_hl`
+    comments = { italic = true },
+    keywords = { italic = false },
+    functions = { italic = false },
+    variables = { italic = false },
+    -- Background styles. Can be "dark", "transparent" or "normal"
+    sidebars = "dark", -- style for sidebars, see below
+    floats = "dark", -- style for floating windows
+  },
+  sidebars = { "qf", "vista_kind", "terminal", "packer" }, -- Set a darker background on sidebar-like windows. For example: `["qf", "vista_kind", "terminal", "packer"]`
+  day_brightness = 0.3, -- Adjusts the brightness of the colors of the **Day** style. Number between 0 and 1, from dull to vibrant colors
+  hide_inactive_statusline = false, -- Enabling this option, will hide inactive statuslines and replace them with a thin border instead. Should work with the standard **StatusLine** and **LuaLine**.
+  dim_inactive = false, -- dims inactive windows
+  lualine_bold = false, -- When `true`, section headers in the lualine theme will be bold
+})
+
+require("catppuccin").setup({
+    flavour = "mocha", -- mocha, macchiato, frappe, latte
+    background = {
+      light = "latte",
+      dark = "mocha"
+    },
+    color_overrides = {
+      all = {
+        base = "#1e1e2e",
+        text = "#cdd6f4",
+        subtext0 = "#a6adc8",
+        lavender = "#b4befe",
+        peach = "#fab387",
+        yellow = "#f9e2af",
+      },
+    },
+    transparent_background = false,
+    integrations = {
+      treesitter = { enabled = true },
+      native_lsp = { enabled = true },
+      coc_nvim = { enabled = true },
+      airline = { enabled = true },
+      nerdtree = { enabled = true },
+      markdown = { enabled = true },
+      fzf = { enabled = true },
+    }
+})
+
+require("ibl").setup()
+
+require 'toggleterm'.setup{
+  size = 20,
+  open_mapping = [[<c-\>]],
+  hide_numbers = true,
+  shade_filetypes = {},
+  shade_terminals = true,
+  shading_factor = 2,
+  start_in_insert = true,
+  insert_mappings = true,
+  persist_size = true,
+  direction = "float",
+  close_on_exit = true,
+  shell = vim.o.shell,
+  float_opts = {
+    border = "curved",
+    winblend = 0,
+    highlights = {
+      border = "Normal",
+      background = "Normal",
+    },
+  },
+}
+
+require('nvim-treesitter').install {
+    'python', 'kotlin', 'java', 'javascript',
+    'html', 'lua', 'ini', 'yaml', 'htmldjango',
+    'json', 'json5', 'terraform', 'vim', 'vimdoc',
+    'query', 'rust', 'zig'
+}
+
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = {
+     "java", "kotlin", "python", "javascript", "typescript",
+     "lua", "yaml", "json", "json5", "terraform", "html",
+     "htmldjango", "vim", "bash", "sh"
+  },
+  callback = function() vim.treesitter.start() end,
+})
+
+vim.wo[0][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+vim.wo[0][0].foldmethod = 'expr'
+
+vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+
+local rainbow_delimiters = require('rainbow-delimiters')
+
+vim.g.rainbow_delimiters = {
+    strategy = {
+        [''] = rainbow_delimiters.strategy['global'],
+        vim = rainbow_delimiters.strategy['local'],
+    },
+    query = {
+        [''] = 'rainbow-delimiters',
+        lua = 'rainbow-blocks',
+    },
+    highlight = {
+        'RainbowDelimiterRed',
+        'RainbowDelimiterYellow',
+        'RainbowDelimiterBlue',
+        'RainbowDelimiterOrange',
+        'RainbowDelimiterGreen',
+        'RainbowDelimiterViolet',
+        'RainbowDelimiterCyan',
+    },
+}
+
+require('gitsigns').setup()
+
+local null_ls = require("null-ls")
+
+local group = vim.api.nvim_create_augroup("lsp_format_on_save", { clear = false })
+
+null_ls.setup({
+  -- prettier.nvim 플러그인이 자동으로 소스를 등록해주므로
+  -- 여기서는 on_attach만 설정하면 됩니다.
+  on_attach = function(client, bufnr)
+    -- 저장 시 자동 포매팅 (Format on Save)
+    if client.supports_method("textDocument/formatting") then
+      vim.api.nvim_clear_autocmds({ buffer = bufnr, group = group })
+      vim.api.nvim_create_autocmd("BufWritePre", {
+        buffer = bufnr,
+        group = group,
+        callback = function()
+          vim.lsp.buf.format({ bufnr = bufnr, async = false })
+        end,
+        desc = "[lsp] format on save",
+      })
+    end
+  end,
+})
+
+local prettier = require("prettier")
+prettier.setup({
+  bin = "prettierd",
+  filetypes = {
+    "css", "graphql", "html", "javascript", "javascriptreact", "json", "less", "markdown",
+    "scss", "typescript", "typescriptreact", "yaml", "java", "kotlin"
+  },
+  ["null-ls"] = {
+      condition = function()
+        return prettier.config_exists({ check_package_json = true })
+      end,
+      runtime_condition = function(params)
+        return true
+      end,
+      timeout = 5000,
+    }
+})
+
+require('neovim-project').setup {
+   projects = { -- define project roots
+     "~/PycharmProjects/danbi/sre/*",
+	 "~/PycharmProjects/danbi/*",
+	 "~/SpringStudy/*",
+	 "~/git/*"
+  },
+}
+EOF
+
 " =========================================================================
 " =  단축키 지정                                                          =
 " =  n(normal mode) 명령 모드                                             =
@@ -82,9 +268,9 @@ call plug#end()
 " =  nore(no recursive) 맵핑                                              =
 " =========================================================================
 " ------------------------------------
-" 편집 모드 
+" 편집 모드
 " ------------------------------------
-nnoremap <silent><C-t> :NERDTreeToggle<CR><bar>:TagbarToggle .<CR> 
+nnoremap <silent><C-t> :NERDTreeToggle<CR><bar>:TagbarToggle .<CR>
 
 " <Ctrl + j, k> 를 눌러서 이전, 다음 탭으로 이동
 nnoremap <silent><C-j> :tabprevious<CR>
@@ -106,7 +292,7 @@ nnoremap to :ToggleTerm<CR>
 " 우측 하단(botright)에 창 생성(new), 해당 창을 terminal 로 변경
 " 크기를 10 으로 재설정(resize) 후 창 높이를 고정(winfixheight)시킴
 " 줄번호는 삭제하고, 터미널 디렉터리 글자색을 변경
-nnoremap <silent><C-2> 
+nnoremap <silent><C-2>
 	\:botright new<CR><bar>
 	\:terminal<CR><bar><ESC>
 	\:resize 10<CR><bar>
@@ -120,14 +306,14 @@ nnoremap <silent> <C-o> :Buffers<CR>
 nnoremap <silent> <C-f> :RG<CR>
 
 " ------------------------------------
-" 터미널 모드 
+" 터미널 모드
 " ------------------------------------
 " status line 숨김
 " set laststatus=0
 " set display-=msgsep
 " 탭 정지 = 4 칸마다
 set tabstop=4
-" 쉬프트 (<< 혹은 >>) 이동거리 8 칸
+" 쉬프트 (<< 혹은 >>) 이동거리 4 칸
 set shiftwidth=4
 
 set expandtab
@@ -144,8 +330,6 @@ set path+=**
 
 " 탐색 문자열 강조
 set hlsearch
-
-set tabstop=4
 
 " 항상 상단에 탭 라인을 출력한다.
 set showtabline=2
@@ -175,84 +359,34 @@ set viewoptions-=options
 " 문법이 존재하면
 if has("syntax")
 	" 문법 강조를 수행
-	syntax on	
+	syntax on
 endif
 
-
-lua <<EOF
-require("tokyonight").setup({
-  -- your configuration comes here
-  -- or leave it empty to use the default settings
-  style = "night", -- The theme comes in three styles, `storm`, `moon`, a darker variant `night` and `day`
-  light_style = "night", -- The theme is used when the background is set to light
-  transparent = false, -- Enable this to disable setting the background color
-  terminal_colors = true, -- Configure the colors used when opening a `:terminal` in [Neovim](https://github.com/neovim/neovim)
-  styles = {
-    -- Style to be applied to different syntax groups
-    -- Value is any valid attr-list value for `:help nvim_set_hl`
-    comments = { italic = true },
-    keywords = { italic = true },
-    functions = { italic = true },
-    variables = { italic = true },
-    -- Background styles. Can be "dark", "transparent" or "normal"
-    sidebars = "dark", -- style for sidebars, see below
-    floats = "dark", -- style for floating windows
-  },
-  sidebars = { "qf", "vista_kind", "terminal", "packer" }, -- Set a darker background on sidebar-like windows. For example: `["qf", "vista_kind", "terminal", "packer"]`
-  day_brightness = 0.3, -- Adjusts the brightness of the colors of the **Day** style. Number between 0 and 1, from dull to vibrant colors
-  hide_inactive_statusline = false, -- Enabling this option, will hide inactive statuslines and replace them with a thin border instead. Should work with the standard **StatusLine** and **LuaLine**.
-  dim_inactive = false, -- dims inactive windows
-  lualine_bold = false, -- When `true`, section headers in the lualine theme will be bold
-})
-EOF
-
-colorscheme tokyonight
-
-lua <<EOF
-require("ibl").setup()
-EOF
-
-" 컬러스킴(문법 강조 색상) - 현재 jellybeans
-" colorschem jellybeans
-" colorschem gruvbox
-" colorscheme solarized
-" colorscheme kanagawa
-
-lua <<EOF
-
-require 'toggleterm'.setup{
- size = 20,
- open_mapping = [[<c-\>]],
- hide_numbers = true,
- shade_filetypes = {},
- shade_terminals = true,
- shading_factor = 2,
- start_in_insert = true,
- insert_mappings = true,
- persist_size = true,
- direction = "float",
- close_on_exit = true,
- shell = vim.o.shell,
- float_opts = {
-  border = "curved",
-  winblend = 0,
-  highlights = {
-   border = "Normal",
-   background = "Normal",
-  },
- },
-}
-EOF
+colorscheme catppuccin-nvim
+" colorscheme tokyonight
 
 " =========================================================================
 " =  하이라이트 정의                                                      =
 " =========================================================================
 " 버퍼(창)과 버퍼의 끝(창의 끝)을 투명하게
-highlight Normal guibg=none
-highlight NonText guibg=none
-highlight Normal ctermbg=none
-highlight NonText ctermbg=none
-highlight EndOfBuffer guibg=NONEne
+" highlight Normal guibg=none
+" highlight NonText guibg=none
+" highlight Normal ctermbg=none
+" highlight NonText ctermbg=none
+" highlight EndOfBuffer guibg=none
+
+function! AdaptColors()
+    highlight Normal guibg=NONE ctermbg=NONE
+    highlight NonText guibg=NONE ctermbg=NONE
+    highlight EndOfBuffer guibg=NONE ctermbg=NONE
+    highlight SignColumn guibg=NONE ctermbg=NONE
+    highlight VertSplit guibg=NONE gui=NONE
+    " gitgrep(fzf) 창의 경계선이나 배경이 튀지 않도록 조정
+    highlight FloatBorder guibg=NONE
+endfunction
+
+autocmd ColorScheme * call AdaptColors()
+call AdaptColors()
 " =========================================================================
 " =  함수 정의                                                            =
 " =========================================================================
@@ -375,110 +509,6 @@ command! -bang -nargs=* GGrep
 	\ call fzf#vim#grep(
 	\ 	'git grep --line-number '.shellescape(<q-args>), 0,
 	\	fzf#vim#with_preview({'dif': systemlist('git rev-parse --show-toplevel')[0]}), <bang>0)
-
-" ------------------------------------
-"  nvim-treesitter 설정
-lua <<EOF
-require("nvim-treesitter.config").setup {
-  ensure_installed = { "python", "kotlin", "java", "javascript", "html", "lua", "ini", "yaml", "htmldjango", "json", "json5", "terraform" },
-  ignore_install = { "" },
-  auto_install = true,
-  sync_install = true,
-  highlight = {
-    enable = true,
-    additional_vim_regex_highlighting = true,
-  },
-}
-EOF
-
-lua <<EOF
-require('gitsigns').setup()
-EOF
-
-lua <<EOF
-local null_ls = require("null-ls")
-
-local group = vim.api.nvim_create_augroup("lsp_format_on_save", { clear = false })
-local event = "BufWritePre" -- or "BufWritePost"
-local async = event == "BufWritePost"
-
-null_ls.setup({
-  on_attach = function(client, bufnr)
-    if client.supports_method("textDocument/formatting") then
-      vim.keymap.set("n", "<Leader>f", function()
-        vim.lsp.buf.format({ bufnr = vim.api.nvim_get_current_buf() })
-      end, { buffer = bufnr, desc = "[lsp] format" })
-
-      -- format on save
-      vim.api.nvim_clear_autocmds({ buffer = bufnr, group = group })
-      vim.api.nvim_create_autocmd(event, {
-        buffer = bufnr,
-        group = group,
-        callback = function()
-          vim.lsp.buf.format({ bufnr = bufnr, async = async })
-        end,
-        desc = "[lsp] format on save",
-      })
-    end
-
-    if client.supports_method("textDocument/rangeFormatting") then
-      vim.keymap.set("x", "<Leader>f", function()
-        vim.lsp.buf.format({ bufnr = vim.api.nvim_get_current_buf() })
-      end, { buffer = bufnr, desc = "[lsp] format" })
-    end
-  end,
-})
-EOF
-
-lua <<EOF
-
-local prettier = require("prettier")
-prettier.setup({
-  bin = "prettierd",
-  filetypes = {
-    "css",
-    "graphql",
-    "html",
-    "javascript",
-    "javascriptreact",
-    "json",
-    "less",
-    "markdown",
-    "scss",
-    "typescript",
-    "typescriptreact",
-    "yaml",
-	"java",
-	"kotlin"
-  },
-  ["null-ls"] = {
-    condition = function()
-      return prettier.config_exists({
-        -- if `false`, skips checking `package.json` for `"prettier"` key
-        check_package_json = true,
-      })
-    end,
-    runtime_condition = function(params)
-      -- return false to skip running prettier
-      return true
-    end,
-    timeout = 5000,
-  }
-})
-EOF
-
-lua <<EOF
-require('neovim-project').setup {
-   projects = { -- define project roots
-     "~/PycharmProjects/danbi/sre/*",
-	 "~/PycharmProjects/danbi/*",
-	 "~/SpringStudy/*",
-	 "~/git/*"
-  },
- 
-}
-EOF
-
 
 " ConqueTerm 설정
 " 창 전환 시 ConqueTerm 에 Insert 상태로 활성화
