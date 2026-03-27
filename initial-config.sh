@@ -45,6 +45,7 @@ brew install hashicorp/tap/terraform-ls
 
 brew install tree-sitter
 brew install tree-sitter-cli
+brew install ripgrep
 
 mkdir -p ~/.config/kitty
 mkdir -p ~/.config/karabiner
