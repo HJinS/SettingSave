@@ -16,11 +16,28 @@
 	"pyright.testing.provider": "pytest",
 	"java.saveActions.organizeImports": true,
 	"java.enabled": true,
+	"java.jdt.ls.java.home": "~/.sdkman/candidates/java/current",
 	"java.configuration.runtimes": [
 		{
-			"name": "JavaSE-18",
-			"path": "/Library/Java/JavaVirtualMachines/jdk-18.0.2.jdk/Contents/Home"
+			"name": "OpenJDK-21.0.10",
+			"path": "~/.sdkman/candidates/java/21.0.10-tem",
+			"default": true
 		},
+		{
+			"name": "OpenJDK-21.0.6",
+			"path": "~/.sdkman/candidates/java/21.0.6-tem",
+			"default": true
+		},
+		{
+			"name": "OpenJDK-25.0.2",
+			"path": "~/.sdkman/candidates/java/25.0.2-librca",
+			"default": true
+		},
+		{
+			"name": "OpenJDK-25",
+			"path": "~/.sdkman/candidates/java/25-librca",
+			"default": true
+		}
 	],
 	"languageserver": {
 		"terraform": {

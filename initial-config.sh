@@ -41,6 +41,11 @@ brew tap gjbae1212/gossm
 brew install gossm
 brew upgrade gossm
 
+brew install hashicorp/tap/terraform-ls
+
+brew install tree-sitter
+brew install tree-sitter-cli
+
 mkdir -p ~/.config/kitty
 mkdir -p ~/.config/karabiner
 mkdir -p ~/.config/nvim
@@ -81,3 +86,7 @@ HB_BASH=$(brew --prefix)/bin/bash
 # curl로 받은 스크립트를 시스템 bash가 아닌 Homebrew bash로 실행
 curl -s "https://get.sdkman.io" | $HB_BASH
 source "$HOME/.sdkman/bin/sdkman-init.sh"
+
+nvim --headless +PlugInstall +qa
+
+nvim --headless +"CocInstall -sync coc-json coc-java coc-pyright coc-kotlin" +qa
