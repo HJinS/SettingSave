@@ -17,6 +17,24 @@
 	"java.saveActions.organizeImports": true,
 	"java.enabled": true,
 	"java.jdt.ls.java.home": "~/.sdkman/candidates/java/current",
+	"java.jdt.ls.vmargs": "-Xmx4G -Xms1G -XX:+UseG1GC",
+	"coc.preferences.maxCompleteItems": 50,
+	"diagnostic.maxWindowHeight": 20,
+	"coc.preferences.watchmanPath": "",
+	"coc.preferences.hoverTarget": "float",
+	"coc.preferences.diagnosticUpdateDelay": 500,
+	"sugar.triggerAfterInsertEnter": true,
+	"codeLens.enable": false,
+	"signature.enable": false,
+	"workspace.ignoredFolders": [
+		"$HOME",
+		"$HOME/.gradle",
+		"$HOME/.npm",
+		"**/node_modules/**",
+		"**/build/**",
+		"**/target/**",
+		"**/.git/**"
+	]
 	"java.configuration.runtimes": [
 		{
 			"name": "OpenJDK-21.0.10",

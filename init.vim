@@ -255,56 +255,6 @@ require('neovim-project').setup {
 }
 EOF
 
-" =========================================================================
-" =  단축키 지정                                                          =
-" =  n(normal mode) 명령 모드                                             =
-" =  v(visual, select mode) 비주얼 모드                                   =
-" =  x(visual mode only) 비주얼 모드                                      =
-" =  s(select mode only) 선택 모드                                        =
-" =  i(insert mode) 편집 모드                                             =
-" =  t(terminal mode) 편집 모드                                           =
-" =  c(commnad-line) 모드                                                 =
-" =  re(recursive) 맵핑                                                   =
-" =  nore(no recursive) 맵핑                                              =
-" =========================================================================
-" ------------------------------------
-" 편집 모드
-" ------------------------------------
-nnoremap <silent><C-t> :NERDTreeToggle<CR><bar>:TagbarToggle .<CR>
-
-" <Ctrl + j, k> 를 눌러서 이전, 다음 탭으로 이동
-nnoremap <silent><C-j> :tabprevious<CR>
-nnoremap <silent><C-k> :tabnext<CR>
-
-" <Ctrl + h, l> 를 눌러서 이전, 다음 버퍼로 전환
-nnoremap <silent><C-h> :bp<CR>
-nnoremap <silent><C-l> :bn<CR>
-
-" <Shift + h, l> 를 눌러서 현재 버퍼 삭제
-nnoremap <silent><S-h> :bp<bar>sp<bar>bn<bar>bd<CR>
-nnoremap <silent><S-l> :bp<bar>sp<bar>bn<bar>bd<CR>
-
-" <Ctrl + w> t 를 눌러서 커서를 NERDTree 로 옮기기
-nnoremap <silent><C-w>t :NERDTreeFocus<CR>
-
-nnoremap to :ToggleTerm<CR>
-
-" 우측 하단(botright)에 창 생성(new), 해당 창을 terminal 로 변경
-" 크기를 10 으로 재설정(resize) 후 창 높이를 고정(winfixheight)시킴
-" 줄번호는 삭제하고, 터미널 디렉터리 글자색을 변경
-nnoremap <silent><C-2>
-	\:botright new<CR><bar>
-	\:terminal<CR><bar><ESC>
-	\:resize 10<CR><bar>
-	\:set winfixheight<CR><bar>
-	\:set nonu<CR><bar>
-	\iLS_COLORS=$LS_COLORS:'di=1;33:ln=36'<CR>
-
-nnoremap <silent> <C-p> :Files<CR>
-nnoremap <silent> <C-g> :GFiles<CR>
-nnoremap <silent> <C-o> :Buffers<CR>
-nnoremap <silent> <C-f> :RG<CR>
-
 " ------------------------------------
 " 터미널 모드
 " ------------------------------------
@@ -355,6 +305,8 @@ set mouse=a
 " mkview 명령어가 저장하는 요소 중
 " 하나인 `options` 를 제거
 set viewoptions-=options
+
+set updatetime=300
 
 " 문법이 존재하면
 if has("syntax")
@@ -417,19 +369,6 @@ if has("nvim-0.5.0") || has("patch-8.1.1564")
   set signcolumn=number
 endif
 
-" Use `[g` and `]g` to navigate diagnostics
-" Use `:CocDiagnostics` to get all diagnostics of current buffer in location list
-nmap <silent> [g <Plug>(coc-diagnostic-prev)
-nmap <silent> ]g <Plug>(coc-diagnostic-next)
-
-" GoTo code navigation
-nmap <silent> gd <Plug>(coc-definition)
-nmap <silent> gy <Plug>(coc-type-definition)
-nmap <silent> gi <Plug>(coc-implementation)
-nmap <silent> gr <Plug>(coc-references)
-
-nnoremap <silent> K :call ShowDocumentation()<CR>
-
 function! ShowDocumentation()
   if CocAction('hasProvider', 'hover')
     call CocActionAsync('doHover')
@@ -438,19 +377,6 @@ function! ShowDocumentation()
   endif
 endfunction
 
-" TAB 자동완성"
-inoremap <silent><expr> <TAB>
-    \ coc#pum#visible() ? coc#pum#next(1) :
-    \ CheckBackspace() ? "\<Tab>" :
-    \ coc#refresh()
-
-inoremap <expr><S-TAB> coc#pum#visible() ? coc#pum#prev(1) : "\<C-h>"
-
-" Make <CR> to accept selected completion item or notify coc.nvim to format
-" <C-g>u breaks current undo, please make your own choice
-inoremap <silent><expr> <CR> coc#pum#visible() ? coc#pum#confirm()
-                              \: "\<C-g>u\<CR>\<c-r>=coc#on_enter()\<CR>"
-
 command! -bang -nargs=? -complete=dir Files
 	\ call fzf#vim#files(<q-args>, fzf#vim#with_preview({'options': ['--layout=reverse', '--info=inline']}), <bang>0)
 
@@ -458,31 +384,6 @@ function! CheckBackspace() abort
   let col = col('.') - 1
   return !col || getline('.')[col - 1]  =~# '\s'
 endfunction
-
-" Highlight the symbol and its references when holding the cursor
-autocmd CursorHold * silent call CocActionAsync('highlight')
-
-" Symbol renaming
-nmap <leader>rn <Plug>(coc-rename)
-
-" Formatting selected code
-xmap <leader>f  <Plug>(coc-format-selected)
-nmap <leader>f  <Plug>(coc-format-selected)
-
-" Remap keys for applying code actions at the cursor position
-nmap <leader>ac  <Plug>(coc-codeaction-cursor)
-" Remap keys for apply code actions affect whole buffer
-nmap <leader>as  <Plug>(coc-codeaction-source)
-" Apply the most preferred quickfix action to fix diagnostic on the current line
-nmap <leader>qf  <Plug>(coc-fix-current)
-
-" Remap keys for applying refactor code actions
-nmap <silent> <leader>re <Plug>(coc-codeaction-refactor)
-xmap <silent> <leader>r  <Plug>(coc-codeaction-refactor-selected)
-nmap <silent> <leader>r  <Plug>(coc-codeaction-refactor-selected)
-
-" Run the Code Lens action on the current line
-nmap <leader>cl  <Plug>(coc-codelens-action)
 
 command! -nargs=0 PR Telescope neovim-project discover
 
@@ -494,13 +395,12 @@ command! -bang -nargs=* Rg
 
 " Ripgrep advanced
 function! RipgrepFzf(query, fullscreen)
-	let command_fmt = 'rg --column --line-number --no-heading --color=always --smart-case %s || true'
+	let command_fmt = 'rg --column --line-number --no-heading --color=always --smart-case --vimgrep -- %s || true'
 	let initial_command = printf(command_fmt, shellescape(a:query))
 	let reload_command = printf(command_fmt, '{q}')
 	let spec = {'options': ['--phony', '--query', a:query, '--bind', 'change:reload:'.reload_command]}
 	call fzf#vim#grep(initial_command, 1, fzf#vim#with_preview(spec), a:fullscreen)
 endfunction
-
 
 command! -nargs=* -bang RG call RipgrepFzf(<q-args>, <bang>0)
 
@@ -602,12 +502,121 @@ let g:WebDevIconsDefaultFileSymbolColor = s:blue " sets the color for files that
 let g:NERDTreeFileExtensionHighlightFullName = 1
 let g:NERDTreeExactMatchHighlightFullName = 1
 let g:NERDTreePatternMatchHighlightFullName = 1
+" 1. 빈번한 업데이트 제한
+let g:NERDTreeGitStatusUpdateOnCursorHold = 0  " 커서가 멈출 때마다 업데이트 방지
+let g:NERDTreeGitStatusUpdateOnWrite = 1       " 파일 저장 시에만 업데이트
+
+" 2. 불필요한 표시 비활성화 (성능 향상)
+let g:NERDTreeGitStatusConcealBrackets = 1     " 괄호 숨기기
 " Exit Vim if NERDTree is the only window remaining in the only tab.
 autocmd BufEnter * if tabpagenr('$') == 1 && winnr('$') == 1 && exists('b:NERDTree') && b:NERDTree.isTabTree() | quit | endif
 
 " If another buffer tries to replace NERDTree, put it in the other window, and bring back NERDTree.
 autocmd BufEnter * if bufname('#') =~ 'NERD_tree_\d\+' && bufname('%') !~ 'NERD_tree_\d\+' && winnr('$') > 1 |
     \ let buf=bufnr() | buffer# | execute "normal! \<C-W>w" | execute 'buffer'.buf | endif
+
+
+" =========================================================================
+" =  단축키 지정                                                          =
+" =  n(normal mode) 명령 모드                                             =
+" =  v(visual, select mode) 비주얼 모드                                   =
+" =  x(visual mode only) 비주얼 모드                                      =
+" =  s(select mode only) 선택 모드                                        =
+" =  i(insert mode) 편집 모드                                             =
+" =  t(terminal mode) 편집 모드                                           =
+" =  c(commnad-line) 모드                                                 =
+" =  re(recursive) 맵핑                                                   =
+" =  nore(no recursive) 맵핑                                              =
+" =========================================================================
+" ------------------------------------
+" 편집 모드
+" ------------------------------------
+nnoremap <silent><C-t> :NERDTreeToggle<CR><bar>:TagbarToggle .<CR>
+
+" <Ctrl + j, k> 를 눌러서 이전, 다음 탭으로 이동
+nnoremap <silent><C-j> :tabprevious<CR>
+nnoremap <silent><C-k> :tabnext<CR>
+
+" <Ctrl + h, l> 를 눌러서 이전, 다음 버퍼로 전환
+nnoremap <silent><C-h> :bp<CR>
+nnoremap <silent><C-l> :bn<CR>
+
+" <Shift + h, l> 를 눌러서 현재 버퍼 삭제
+nnoremap <silent><S-h> :bp<bar>sp<bar>bn<bar>bd<CR>
+nnoremap <silent><S-l> :bp<bar>sp<bar>bn<bar>bd<CR>
+
+" <Ctrl + w> t 를 눌러서 커서를 NERDTree 로 옮기기
+nnoremap <silent><C-w>t :NERDTreeFocus<CR>
+
+nnoremap to :ToggleTerm<CR>
+
+" 우측 하단(botright)에 창 생성(new), 해당 창을 terminal 로 변경
+" 크기를 10 으로 재설정(resize) 후 창 높이를 고정(winfixheight)시킴
+" 줄번호는 삭제하고, 터미널 디렉터리 글자색을 변경
+nnoremap <silent><C-2>
+	\:botright new<CR><bar>
+	\:terminal<CR><bar><ESC>
+	\:resize 10<CR><bar>
+	\:set winfixheight<CR><bar>
+	\:set nonu<CR><bar>
+	\iLS_COLORS=$LS_COLORS:'di=1;33:ln=36'<CR>
+
+nnoremap <silent> <C-p> :Files<CR>
+nnoremap <silent> <C-g> :GFiles<CR>
+nnoremap <silent> <C-o> :Buffers<CR>
+nnoremap <silent> <C-f> :RG<CR>
+
+" Use `[g` and `]g` to navigate diagnostics
+" Use `:CocDiagnostics` to get all diagnostics of current buffer in location list
+nmap <silent> [g <Plug>(coc-diagnostic-prev)
+nmap <silent> ]g <Plug>(coc-diagnostic-next)
+
+" GoTo code navigation
+nmap <silent> gd <Plug>(coc-definition)
+nmap <silent> gy <Plug>(coc-type-definition)
+nmap <silent> gi <Plug>(coc-implementation)
+nmap <silent> gr <Plug>(coc-references)
+
+nnoremap <silent> K :call ShowDocumentation()<CR>
+
+" Highlight the symbol and its references when holding the cursor
+autocmd CursorHold * silent call CocActionAsync('highlight')
+
+" Symbol renaming
+nmap <leader>rn <Plug>(coc-rename)
+
+" Formatting selected code
+xmap <leader>f  <Plug>(coc-format-selected)
+nmap <leader>f  <Plug>(coc-format-selected)
+
+" Remap keys for applying code actions at the cursor position
+nmap <leader>ac  <Plug>(coc-codeaction-cursor)
+" Remap keys for apply code actions affect whole buffer
+nmap <leader>as  <Plug>(coc-codeaction-source)
+" Apply the most preferred quickfix action to fix diagnostic on the current line
+nmap <leader>qf  <Plug>(coc-fix-current)
+
+" Remap keys for applying refactor code actions
+nmap <silent> <leader>re <Plug>(coc-codeaction-refactor)
+xmap <silent> <leader>r  <Plug>(coc-codeaction-refactor-selected)
+nmap <silent> <leader>r  <Plug>(coc-codeaction-refactor-selected)
+
+" Run the Code Lens action on the current line
+nmap <leader>cl  <Plug>(coc-codelens-action)
+
+" TAB 자동완성"
+inoremap <silent><expr> <TAB>
+    \ coc#pum#visible() ? coc#pum#next(1) :
+    \ CheckBackspace() ? "\<Tab>" :
+    \ coc#refresh()
+
+inoremap <expr><S-TAB> coc#pum#visible() ? coc#pum#prev(1) : "\<C-h>"
+
+" Make <CR> to accept selected completion item or notify coc.nvim to format
+" <C-g>u breaks current undo, please make your own choice
+inoremap <silent><expr> <CR> coc#pum#visible() ? coc#pum#confirm()
+                              \: "\<C-g>u\<CR>\<c-r>=coc#on_enter()\<CR>"
+
 
 " ------------------------------------
 " c, C 명령어는 yank 에 영향을 주도록 변경
