@@ -49,6 +49,39 @@ return {
     end,
   },
 
+  -- Mason (LSP/DAP 관리자)
+  {
+    "williamboman/mason.nvim",
+    cmd = "Mason",
+    build = ":MasonUpdate",
+    opts = {
+      ensure_installed = {
+        "java-debug-adapter",
+        "java-test",
+      },
+    },
+    config = function(_, opts)
+      require("mason").setup(opts)
+      local mr = require("mason-registry")
+      
+      -- 저장소 정보가 없을 경우를 대비해 새로고침 후 설치 진행
+      local function ensure_installed()
+        for _, tool in ipairs(opts.ensure_installed or {}) do
+          local p = mr.get_package(tool)
+          if p and not p:is_installed() then
+            p:install()
+          end
+        end
+      end
+
+      if mr.refresh then
+        mr.refresh(ensure_installed)
+      else
+        ensure_installed()
+      end
+    end,
+  },
+
   -- Comment.nvim (주석 도구)
   {
     "numToStr/Comment.nvim",
@@ -149,31 +182,60 @@ return {
       "nvim-lua/plenary.nvim",
       "antoinemadec/FixCursorHold.nvim",
       "nvim-treesitter/nvim-treesitter",
-      -- 필요 시 어댑터 추가 (예: neotest-jest, neotest-python 등)
       "nvim-neotest/neotest-python",
       "haydenmeade/neotest-jest",
       "rcasia/neotest-java",
+      "mfussenegger/nvim-jdtls",
+      "mfussenegger/nvim-dap",
+      "rcarriga/nvim-dap-ui", -- 디버그 UI 추가
     },
-    opts = function()
-      return {
-        adapters = {
-          require("neotest-python")({ dapsrv = true }),
-          require("neotest-jest")({
-            jestCommand = "npm test --",
-            env = { CI = true },
-            cwd = function(path) return vim.fn.getcwd() end,
-          }),
-          require("neotest-java")({
-            ignore_wrapper = false, -- gradlew/mvnw 사용 여부
-          }),
+    opts = {
+      output = {
+        open_on_run = true,
+        window = { width = 0.8, height = 0.8, border = "rounded" },
+      },
+      summary = {
+        mappings = {
+          expand = { "<CR>", "+" },
+          expand_all = "e",
+          output = "o",
+          short = "i",
+          run = "r",
+          debug = "d",
         },
+      },
+    },
+    config = function(_, opts)
+      -- 어댑터 명시적 로드 (이 방식이 가장 에러가 적습니다)
+      opts.adapters = {
+        require("neotest-python")({ dapsrv = true }),
+        require("neotest-jest")({
+          jestCommand = "npm test --",
+          env = { CI = true },
+          cwd = function() return vim.fn.getcwd() end,
+        }),
+        require("neotest-java")({
+          ignore_wrapper = false,
+          jdtls_wait_timeout = 30000, -- 대기 시간을 30초로 조금 더 연장
+          incremental_build = true,
+        }),
       }
+
+      -- DAP UI 자동화 설정
+      local dap, dapui = require("dap"), require("dapui")
+      dapui.setup()
+      dap.listeners.after.event_initialized["dapui_config"] = function() dapui.open() end
+      dap.listeners.before.event_terminated["dapui_config"] = function() dapui.close() end
+      dap.listeners.before.event_exited["dapui_config"] = function() dapui.close() end
+
+      require("neotest").setup(opts)
     end,
     keys = {
       { "<leader>tr", function() require("neotest").run.run() end, desc = "Run Nearest Test" },
       { "<leader>tf", function() require("neotest").run.run(vim.fn.expand("%")) end, desc = "Run File Tests" },
+      { "<leader>td", function() require("neotest").run.run({ strategy = "dap" }) end, desc = "Debug Nearest Test" },
       { "<leader>ts", function() require("neotest").summary.toggle() end, desc = "Toggle Test Summary" },
-      { "<leader>to", function() require("neotest").output.open({ enter = true }) end, desc = "Show Test Output" },
+      { "<leader>to", function() require("neotest").output.open({ enter = true, auto_close = true }) end, desc = "Show Test Output" },
     },
   },
 
@@ -184,6 +246,8 @@ return {
       spec = {
         { "<leader>t", group = "test" },
         { "<leader>c", group = "code/ai", mode = { "n", "v" } },
+        { "<leader>r", group = "refactor", mode = { "n", "x" } },
+        { "<leader>d", group = "debug" },
       },
     },
   },

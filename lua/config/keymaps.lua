@@ -53,6 +53,10 @@ keymap("n", "<leader>le", "<CMD>CocList diagnostics<CR>", { silent = true, desc 
 -- <leader>xx : 프로젝트 전체 에러 리스트
 -- <leader>xX : 현재 파일 에러 리스트
 
+-- [디버깅] 중단점 설정 (nvim-dap)
+keymap("n", "<leader>db", function() require("dap").toggle_breakpoint() end, { desc = "Toggle Breakpoint" })
+keymap("n", "<leader>dc", function() require("dap").continue() end, { desc = "Continue Debugging" })
+
 -- [파일 비교] Git 상관없이 두 파일 비교하기 (Telescope 활용)
 keymap("n", "<leader>dc", function()
     local telescope = require("telescope.builtin")
