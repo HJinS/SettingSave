@@ -10,7 +10,14 @@ return {
     lazy = false,
     priority = 1000,
     opts = {
-      flavour = "mocha",
+      flavour = "latte",
+      color_overrides = {
+        latte = {
+          base = "#f4ede8",
+          mantle = "#e8e0d7",
+          crust = "#dbd0c5",
+        },
+      },
       integrations = {
         treesitter = true,
         coc_nvim = true,
@@ -26,7 +33,7 @@ return {
       },
       custom_highlights = function(colors)
         return {
-          -- 팝업창 배경을 조금 더 어둡게(혹은 다르게) 하고 테두리 색상 강조
+          -- 팝업창 배경을 조금 더 어둡게(latte에서는 crust가 더 어두움) 하고 테두리 색상 강조
           NormalFloat = { bg = colors.base },
           FloatBorder = { fg = colors.blue, bg = colors.base },
           Pmenu = { bg = colors.crust, fg = colors.text },

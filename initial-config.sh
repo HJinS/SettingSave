@@ -70,6 +70,7 @@ fi
 mkdir -p ~/.config/nvim
 ln -sf $(pwd)/init.lua ~/.config/nvim/init.lua
 ln -sf $(pwd)/lua ~/.config/nvim/lua
+ln -sf $(pwd)/kitty.conf ~/.config/kitty/kitty.conf
 
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"
 
@@ -110,3 +111,8 @@ echo "--------------------------------------------------------"
 # nvim 실행 시 자동으로 Lazy.nvim이 플러그인을 설치하고 CoC 확장 기능을 설치합니다.
 # 설치할 목록: JSON, Java, Python, Kotlin, TypeScript/JS, YAML, HTML, CSS, Terraform, Git, Snips
 nvim --headless +"CocInstall -sync coc-json coc-java coc-pyright coc-kotlin coc-tsserver coc-yaml coc-html coc-css coc-terraform-ls coc-git coc-snippets" +qa
+
+# neotest-java: JUnit Standalone JAR download
+echo "Downloading JUnit Standalone JAR for neotest-java..."
+mkdir -p "$HOME/.local/share/nvim/neotest-java"
+curl -L https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/6.0.3/junit-platform-console-standalone-6.0.3.jar -o "$HOME/.local/share/nvim/neotest-java/junit-platform-console-standalone-6.0.3.jar"
