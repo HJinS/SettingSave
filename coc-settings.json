@@ -14,7 +14,7 @@
 	"python.linting.pydocstyleEnabled": true,
 	"pyright.testing.provider": "pytest",
 	"java.saveActions.organizeImports": true,
-	"java.enabled": true,
+	"java.enabled": false,
 	"java.import.exclusions": [
 		"**/node_modules/**",
 		"**/.git/**",

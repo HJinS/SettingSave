@@ -191,6 +191,13 @@ return {
   {
     "ibhagwan/fzf-lua",
     dependencies = { "nvim-tree/nvim-web-devicons" },
+    keys = {
+      { "<C-p>", function() require("fzf-lua").files() end, desc = "FZF Files" },
+      { "<C-g>", function() require("fzf-lua").git_files() end, desc = "FZF Git Files" },
+      { "<C-f>", function() require("fzf-lua").live_grep() end, desc = "FZF Live Grep (RG)" },
+      { "<C-o>", function() require("fzf-lua").buffers() end, desc = "FZF Buffers" },
+      { "<C-e>", function() require("fzf-lua").oldfiles() end, desc = "Recent Files" }, -- 최근 파일 단축키
+    },
     config = function()
       local fzf = require("fzf-lua")
       fzf.setup({
@@ -204,13 +211,6 @@ return {
           },
         },
       })
-
-      -- 기존 단축키 매핑 (fzf-lua 방식으로 전환)
-      local keymap = vim.keymap.set
-      keymap("n", "<C-p>", function() fzf.files() end, { desc = "FZF Files" })
-      keymap("n", "<C-g>", function() fzf.git_files() end, { desc = "FZF Git Files" })
-      keymap("n", "<C-f>", function() fzf.live_grep() end, { desc = "FZF Live Grep (RG)" })
-      keymap("n", "<C-o>", function() fzf.buffers() end, { desc = "FZF Buffers" })
     end,
   },
 

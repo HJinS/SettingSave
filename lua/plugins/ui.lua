@@ -59,8 +59,8 @@ return {
       lsp = {
         -- coc.nvim 사용 시 중복 방지를 위해 일부 기능 비활성화 또는 조정 가능
         override = {
-          ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
-          ["vim.lsp.util.styled_pauses"] = true,
+          -- ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
+          -- ["vim.lsp.util.styled_pauses"] = true,
           ["signature.enabled"] = false, -- coc-signature와 충돌 방지
         },
       },
@@ -69,7 +69,7 @@ return {
         command_palette = true,
         long_message_to_split = true,
         inc_rename = false,
-        lsp_doc_border = false,
+        lsp_doc_border = true, -- 이 부분을 true로 변경하여 테두리를 활성화합니다.
       },
       routes = {
         {
@@ -121,10 +121,28 @@ return {
     },
   },
 
-  -- Lualine (상태바 + COC 연동)
+  -- Navic (코드 컨텍스트 엔진 - Lualine 보다 먼저 선언)
+  {
+    "SmiteshP/nvim-navic",
+    dependencies = { "neovim/nvim-lspconfig" },
+    lazy = true,
+    init = function()
+      vim.g.navic_silence = true
+    end,
+    opts = {
+      highlight = true,
+      separator = " > ",
+      depth_limit = 5,
+    },
+  },
+
+  -- Lualine (상태바 + COC 연동 + Navic 컨텍스트)
   {
     "nvim-lualine/lualine.nvim",
-    dependencies = { "nvim-tree/nvim-web-devicons" },
+    dependencies = { 
+      "nvim-tree/nvim-web-devicons",
+      "SmiteshP/nvim-navic",
+    },
     config = function()
       -- COC 진단 정보를 가져오는 함수
       local function coc_diagnostic()
@@ -136,6 +154,9 @@ return {
         return table.concat(msgs, " ")
       end
 
+      -- Navic 모듈 확인 (에러 방지)
+      local has_navic, navic = pcall(require, "navic")
+
       require("lualine").setup({
         options = {
           theme = "auto",
@@ -144,8 +165,17 @@ return {
         },
         sections = {
           lualine_a = { { "mode", separator = { left = "" }, right_padding = 2 } },
-          lualine_b = { "filename", "branch" },
-          lualine_c = { { coc_diagnostic, color = { fg = "#ff6c6b" } } },
+          lualine_b = { 
+            { "filename", path = 1 }, -- path = 1 은 상대 경로 표시
+            "branch" 
+          },
+          lualine_c = { 
+            { coc_diagnostic, color = { fg = "#ff6c6b" } },
+            { 
+              function() return navic.get_location() end, 
+              cond = function() return has_navic and navic.is_available() end 
+            }
+          },
           lualine_x = { "encoding", "filetype" },
           lualine_y = { "progress" },
           lualine_z = { { "location", separator = { right = "" }, left_padding = 2 } },

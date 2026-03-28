@@ -48,48 +48,45 @@ brew install tree-sitter-cli
 brew install ripgrep
 brew install fd
 brew install stylua
+brew install jdtls
 brew install lazygit
 brew install gemini-cli # gemini-cli 추가
+
+# Oh My Zsh 설치 (설치되어 있지 않은 경우에만 무인 설치 진행)
+if [ ! -d "$HOME/.oh-my-zsh" ]; then
+    echo "Installing Oh My Zsh..."
+    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+fi
 
 mkdir -p ~/.config/kitty
 mkdir -p ~/.config/karabiner
 mkdir -p ~/.config/nvim
 mkdir -p ~/.config/coc
 
-cp -f ./.zshrc ~/
-cp ./karabiner.json ~/.config/karabiner/
-# coc-settings.json 위치를 Neovim 설정 폴더로 수정
-cp ./coc-settings.json ~/.config/nvim/coc-settings.json
+# 설정 파일들 심볼릭 링크 생성 (기존 파일이 있으면 강제로 덮어씁니다)
+echo "Creating symbolic links for configuration files..."
+ln -sf $(pwd)/.zshrc ~/.zshrc
+ln -sf $(pwd)/karabiner.json ~/.config/karabiner/karabiner.json
+ln -sf $(pwd)/kitty.conf ~/.config/kitty/kitty.conf
+ln -sf $(pwd)/coc-settings.json ~/.config/nvim/coc-settings.json
 
 # Neovim 설정 백업 및 심볼릭 링크 생성
-if [ -d ~/.config/nvim ]; then
-    echo "Existing Neovim config found. Backing up to ~/.config/nvim_backup"
+if [ -d ~/.config/nvim ] && [ ! -L ~/.config/nvim ]; then
+    echo "Existing Neovim config directory found. Backing up..."
     mv ~/.config/nvim ~/.config/nvim_backup_$(date +%Y%m%d_%H%M%S)
+    mkdir -p ~/.config/nvim
 fi
 
-mkdir -p ~/.config/nvim
 ln -sf $(pwd)/init.lua ~/.config/nvim/init.lua
 ln -sf $(pwd)/lua ~/.config/nvim/lua
-ln -sf $(pwd)/kitty.conf ~/.config/kitty/kitty.conf
-
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"
+ln -sf $(pwd)/ftplugin ~/.config/nvim/ftplugin
 
 brew install powerlevel10k
-echo "source $(brew --prefix)/share/powerlevel10k/powerlevel10k.zsh-theme" >> ~/.zshrc
-
-git clone https://github.com/VundleVim/Vundle.vim.git ~/.vim/bundle/Vundle.vim
-cp ./.vimrc ~/
 
 npm install -g @fsouza/prettierd
 
 kubectl krew install ctx
 kubectl krew install ns
-
-echo "alias kubectl=\"kubecolor\"" >> ~/.zshrc
-echo "alias ktx=\"kubectl ctx\"" >> ~/.zshrc
-echo "alias kns=\"kubectl ns\"" >> ~/.zshrc
-
-echo "alias k=\"kubectl\"" >> ~/.zshrc
 
 echo "$(brew --prefix)/bin/bash" | sudo tee -a /etc/shells
 
@@ -109,8 +106,8 @@ echo "--------------------------------------------------------"
 # gemini-cli login # 수동 실행이 필요할 수 있으므로 안내 메시지만 띄우거나 주석 처리
 
 # nvim 실행 시 자동으로 Lazy.nvim이 플러그인을 설치하고 CoC 확장 기능을 설치합니다.
-# 설치할 목록: JSON, Java, Python, Kotlin, TypeScript/JS, YAML, HTML, CSS, Terraform, Git, Snips
-nvim --headless +"CocInstall -sync coc-json coc-java coc-pyright coc-kotlin coc-tsserver coc-yaml coc-html coc-css coc-terraform-ls coc-git coc-snippets" +qa
+# 추가로 Mason을 통해 자바 디버그 및 테스트 번들을 설치합니다.
+nvim --headless +"Lazy! sync" +"CocInstall -sync coc-json coc-pyright coc-kotlin coc-tsserver coc-yaml coc-html coc-css coc-terraform-ls coc-git coc-snippets" +"MasonInstall java-debug-adapter java-test" +qa
 
 # neotest-java: JUnit Standalone JAR download
 echo "Downloading JUnit Standalone JAR for neotest-java..."

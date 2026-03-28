@@ -101,7 +101,8 @@ source $ZSH/oh-my-zsh.sh
 # export MANPATH="/usr/local/man:$MANPATH"
 
 # You may need to manually set your language environment
-# export LANG=en_US.UTF-8
+export LANG=ko_KR.UTF-8
+export LC_ALL=ko_KR.UTF-8
 
 # Preferred editor for local and remote sessions
 # if [[ -n $SSH_CONNECTION ]]; then
@@ -133,6 +134,7 @@ export CPPFLAGS="-I/opt/homebrew/opt/openssl/include"
 alias sso='aws sso login'
 source $(brew --prefix nvm)/nvm.sh
 alias awsp="source _awsp"
+alias kubectl="kubecolor"
 alias k="kubecolor"
 alias ktx="kubectl ctx"
 alias kns="kubectl ns"
