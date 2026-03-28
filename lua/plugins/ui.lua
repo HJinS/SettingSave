@@ -1,0 +1,206 @@
+-- =========================================================================
+-- =  UI & 테마 설정 (Dressing, Lualine 최적화)                           =
+-- =========================================================================
+
+return {
+  -- Catppuccin 테마
+  {
+    "catppuccin/nvim",
+    name = "catppuccin",
+    lazy = false,
+    priority = 1000,
+    opts = {
+      flavour = "mocha",
+      integrations = {
+        treesitter = true,
+        coc_nvim = true,
+        lualine = true,
+        nvimtree = true,
+        fzf = true,
+        gitsigns = true,
+        telescope = { enabled = true, style = "nvchad" },
+        indent_blankline = { enabled = true, colored_indent_levels = true },
+        noice = true,
+        notify = true,
+        which_key = true,
+      },
+      custom_highlights = function(colors)
+        return {
+          -- 팝업창 배경을 조금 더 어둡게(혹은 다르게) 하고 테두리 색상 강조
+          NormalFloat = { bg = colors.base },
+          FloatBorder = { fg = colors.blue, bg = colors.base },
+          Pmenu = { bg = colors.crust, fg = colors.text },
+          PmenuSel = { bg = colors.surface0, fg = colors.blue, style = { "bold" } },
+        }
+      end,
+    },
+    config = function(_, opts)
+      require("catppuccin").setup(opts)
+      vim.cmd.colorscheme("catppuccin")
+    end,
+  },
+
+  -- Noice.nvim (UI 개편: 메시지, 커맨드라인, 팝업)
+  {
+    "folke/noice.nvim",
+    event = "VeryLazy",
+    dependencies = {
+      "MunifTanjim/nui.nvim",
+      "folke/snacks.nvim", -- Snacks.notifier 사용을 위해 의존성 추가
+    },
+    opts = {
+      lsp = {
+        -- coc.nvim 사용 시 중복 방지를 위해 일부 기능 비활성화 또는 조정 가능
+        override = {
+          ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
+          ["vim.lsp.util.styled_pauses"] = true,
+          ["signature.enabled"] = false, -- coc-signature와 충돌 방지
+        },
+      },
+      presets = {
+        bottom_search = true,
+        command_palette = true,
+        long_message_to_split = true,
+        inc_rename = false,
+        lsp_doc_border = false,
+      },
+      routes = {
+        {
+          filter = {
+            event = "msg_show",
+            any = {
+              { find = "cancelled" },
+              { find = "method textDocument/hover" },
+            },
+          },
+          opts = { skip = true },
+        },
+      },
+    },
+  },
+
+  -- Snacks.nvim (종합 선물 세트: 대시보드, 알림, 유틸리티)
+  {
+    "folke/snacks.nvim",
+    priority = 1000,
+    lazy = false,
+    opts = {
+      bigfile = { enabled = true },
+      dashboard = { enabled = true },
+      notifier = { enabled = true, timeout = 3000 },
+      quickfile = { enabled = true },
+      statuscolumn = { enabled = true },
+      words = { enabled = true },
+      styles = {
+        notification = {
+          wo = { wrap = true }
+        }
+      }
+    },
+    keys = {
+      { "<leader>n",  function() Snacks.notifier.show_history() end, desc = "Notification History" },
+      { "<leader>un", function() Snacks.notifier.hide() end, desc = "Dismiss All Notifications" },
+    },
+  },
+
+  -- Dressing.nvim (Noice와 연동되어 보조 UI 제공)
+  {
+    "stevearc/dressing.nvim",
+    opts = {
+      input = { enabled = false }, -- Noice가 처리하므로 비활성화
+      select = {
+        backend = { "fzf_lua", "telescope", "builtin" },
+      },
+    },
+  },
+
+  -- Lualine (상태바 + COC 연동)
+  {
+    "nvim-lualine/lualine.nvim",
+    dependencies = { "nvim-tree/nvim-web-devicons" },
+    config = function()
+      -- COC 진단 정보를 가져오는 함수
+      local function coc_diagnostic()
+        local info = vim.b.coc_diagnostic_info
+        if not info then return "" end
+        local msgs = {}
+        if info.error and info.error > 0 then table.insert(msgs, " " .. info.error) end
+        if info.warning and info.warning > 0 then table.insert(msgs, " " .. info.warning) end
+        return table.concat(msgs, " ")
+      end
+
+      require("lualine").setup({
+        options = {
+          theme = "auto",
+          component_separators = "|",
+          section_separators = { left = "", right = "" },
+        },
+        sections = {
+          lualine_a = { { "mode", separator = { left = "" }, right_padding = 2 } },
+          lualine_b = { "filename", "branch" },
+          lualine_c = { { coc_diagnostic, color = { fg = "#ff6c6b" } } },
+          lualine_x = { "encoding", "filetype" },
+          lualine_y = { "progress" },
+          lualine_z = { { "location", separator = { right = "" }, left_padding = 2 } },
+        },
+      })
+    end,
+  },
+
+  -- Bufferline (상단 탭바)
+  {
+    "akinsho/bufferline.nvim",
+    version = "*",
+    dependencies = "nvim-tree/nvim-web-devicons",
+    config = function()
+      require("bufferline").setup({
+        options = {
+          mode = "buffers",
+          separator_style = "slant",
+          offsets = { { filetype = "NvimTree", text = "File Explorer", text_align = "left", separator = true } },
+        },
+      })
+    end,
+  },
+
+  -- Indent Blankline
+  {
+    "lukas-reineke/indent-blankline.nvim",
+    main = "ibl",
+    opts = {},
+  },
+
+  -- Rainbow Delimiters
+  {
+    "HiPhish/rainbow-delimiters.nvim",
+    dependencies = "nvim-treesitter/nvim-treesitter",
+    lazy = false,
+  },
+
+  -- Render Markdown (마크다운 실시간 렌더링)
+  {
+    "MeanderingProgrammer/render-markdown.nvim",
+    dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
+    opts = {},
+    ft = { "markdown" },
+  },
+
+  -- Neoscroll (부드러운 스크롤 애니메이션)
+  {
+    "karb94/neoscroll.nvim",
+    config = function()
+      require('neoscroll').setup()
+    end
+  },
+
+  -- Nvim-Colorizer (코드 내 색상 시각화)
+  {
+    "NvChad/nvim-colorizer.lua",
+    config = function()
+      require("colorizer").setup()
+    end,
+  },
+
+  -- Tagbar
+  { "preservim/tagbar", lazy = false },
+}

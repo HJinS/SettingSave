@@ -76,6 +76,7 @@ Plug 'HiPhish/rainbow-delimiters.nvim'
 
 " nvim-ts-autotag 설치 (아까 말씀드린 태그 자동 완성)
 Plug 'windwp/nvim-ts-autotag'
+Plug 'MattesGroeger/vim-bookmarks'
 
 call plug#end()
 
@@ -336,6 +337,13 @@ function! AdaptColors()
     " gitgrep(fzf) 창의 경계선이나 배경이 튀지 않도록 조정
     highlight FloatBorder guibg=NONE
 endfunction
+
+
+highlight BookmarkSign ctermbg=NONE ctermfg=160
+highlight BookmarkLine ctermbg=194 ctermfg=NONE
+let g:bookmark_sign = '♥'
+let g:bookmark_highlight_lines = 1
+
 
 autocmd ColorScheme * call AdaptColors()
 call AdaptColors()
