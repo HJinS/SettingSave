@@ -46,6 +46,10 @@ brew install hashicorp/tap/terraform-ls
 brew install tree-sitter
 brew install tree-sitter-cli
 brew install ripgrep
+brew install fd
+brew install stylua
+brew install lazygit
+brew install gemini-cli # gemini-cli 추가
 
 mkdir -p ~/.config/kitty
 mkdir -p ~/.config/karabiner
@@ -54,8 +58,18 @@ mkdir -p ~/.config/coc
 
 cp -f ./.zshrc ~/
 cp ./karabiner.json ~/.config/karabiner/
-cp ./init.vim ~/.config/nvim/
-cp ./coc-settings.json ~/.config/coc/
+# coc-settings.json 위치를 Neovim 설정 폴더로 수정
+cp ./coc-settings.json ~/.config/nvim/coc-settings.json
+
+# Neovim 설정 백업 및 심볼릭 링크 생성
+if [ -d ~/.config/nvim ]; then
+    echo "Existing Neovim config found. Backing up to ~/.config/nvim_backup"
+    mv ~/.config/nvim ~/.config/nvim_backup_$(date +%Y%m%d_%H%M%S)
+fi
+
+mkdir -p ~/.config/nvim
+ln -sf $(pwd)/init.lua ~/.config/nvim/init.lua
+ln -sf $(pwd)/lua ~/.config/nvim/lua
 
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"
 
@@ -64,8 +78,6 @@ echo "source $(brew --prefix)/share/powerlevel10k/powerlevel10k.zsh-theme" >> ~/
 
 git clone https://github.com/VundleVim/Vundle.vim.git ~/.vim/bundle/Vundle.vim
 cp ./.vimrc ~/
-
-sh -c 'curl -fLo "${XDG_DATA_HOME:-$HOME/.local/share}"/nvim/site/autoload/plug.vim --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
 
 npm install -g @fsouza/prettierd
 
@@ -88,6 +100,13 @@ HB_BASH=$(brew --prefix)/bin/bash
 curl -s "https://get.sdkman.io" | $HB_BASH
 source "$HOME/.sdkman/bin/sdkman-init.sh"
 
-nvim --headless +PlugInstall +qa
+# gemini-cli 인증 (브라우저 로그인이 필요한 경우)
+echo "--------------------------------------------------------"
+echo "Setting up Gemini AI..."
+echo "1. Login with Google"
+echo "--------------------------------------------------------"
+# gemini-cli login # 수동 실행이 필요할 수 있으므로 안내 메시지만 띄우거나 주석 처리
 
-nvim --headless +"CocInstall -sync coc-json coc-java coc-pyright coc-kotlin" +qa
+# nvim 실행 시 자동으로 Lazy.nvim이 플러그인을 설치하고 CoC 확장 기능을 설치합니다.
+# 설치할 목록: JSON, Java, Python, Kotlin, TypeScript/JS, YAML, HTML, CSS, Terraform, Git, Snips
+nvim --headless +"CocInstall -sync coc-json coc-java coc-pyright coc-kotlin coc-tsserver coc-yaml coc-html coc-css coc-terraform-ls coc-git coc-snippets" +qa

@@ -1,0 +1,221 @@
+-- =========================================================================
+-- =  코딩 관련 설정 (COC, Formatting, Commenting, etc.)                   =
+-- =========================================================================
+
+return {
+  -- Conquer of Completion (COC)
+  {
+    "neoclide/coc.nvim",
+    branch = "release",
+    config = function()
+      -- 단축키 설정
+      local keyset = vim.keymap.set
+      
+      -- GoTo 코드 이동
+      keyset("n", "gd", "<Plug>(coc-definition)", { silent = true, noremap = false })
+      keyset("n", "gy", "<Plug>(coc-type-definition)", { silent = true, noremap = false })
+      keyset("n", "gi", "<Plug>(coc-implementation)", { silent = true, noremap = false })
+      keyset("n", "gr", "<Plug>(coc-references)", { silent = true, noremap = false })
+
+      -- 문서 확인 (K)
+      _G.show_docs = function()
+        local filetype = vim.bo.filetype
+        if vim.fn.index({ "vim", "help" }, filetype) >= 0 then
+          vim.api.nvim_command("h " .. vim.fn.expand("<cword>"))
+        elseif vim.fn["coc#rpc#ready"]() == 1 then
+          vim.fn.CocActionAsync("doHover")
+        else
+          vim.api.nvim_feedkeys("K", "in", false)
+        end
+      end
+      keyset("n", "K", "<CMD>lua _G.show_docs()<CR>", { silent = true })
+
+      -- 심볼 이름 변경 (Rename)
+      keyset("n", "<leader>rn", "<Plug>(coc-rename)", { silent = true })
+
+      -- 퀵픽스 (Quickfix)
+      keyset("n", "<leader>qf", "<Plug>(coc-fix-current)", { silent = true })
+
+      -- TAB 자동완성
+      _G.check_back_space = function()
+        local col = vim.fn.col(".") - 1
+        return col == 0 or vim.fn.getline("."):sub(col, col):match("%s") ~= nil
+      end
+
+      local opts_expr = { silent = true, noremap = true, expr = true, replace_keycodes = false }
+      keyset("i", "<TAB>", 'coc#pum#visible() ? coc#pum#next(1) : v:lua.check_back_space() ? "<TAB>" : coc#refresh()', opts_expr)
+      keyset("i", "<S-TAB>", 'coc#pum#visible() ? coc#pum#prev(1) : "<C-h>"', opts_expr)
+      keyset("i", "<CR>", 'coc#pum#visible() ? coc#pum#confirm() : "<C-g>u<CR><c-r>=coc#on_enter()<CR>"', opts_expr)
+    end,
+  },
+
+  -- Comment.nvim (주석 도구)
+  {
+    "numToStr/Comment.nvim",
+    opts = {},
+    lazy = false,
+  },
+
+  -- Autopairs (괄호 자동 닫기)
+  {
+    "windwp/nvim-autopairs",
+    event = "InsertEnter",
+    opts = {},
+  },
+
+  -- Refactoring.nvim (코드 리팩토링 자동화)
+  {
+    "ThePrimeagen/refactoring.nvim",
+    dependencies = {
+      "nvim-lua/plenary.nvim",
+      "nvim-treesitter/nvim-treesitter",
+    },
+    config = function()
+      require("refactoring").setup()
+    end,
+    keys = {
+      { "<leader>re", function() require('refactoring').refactor('Extract Function') end, mode = "x", desc = "Extract Function" },
+      { "<leader>rf", function() require('refactoring').refactor('Extract Function To File') end, mode = "x", desc = "Extract Function To File" },
+      { "<leader>rv", function() require('refactoring').refactor('Extract Variable') end, mode = "x", desc = "Extract Variable" },
+      { "<leader>ri", function() require('refactoring').refactor('Inline Variable') end, mode = { "n", "x" }, desc = "Inline Variable" },
+      { "<leader>rb", function() require('refactoring').refactor('Extract Block') end, desc = "Extract Block" },
+      { "<leader>rbf", function() require('refactoring').refactor('Extract Block To File') end, desc = "Extract Block To File" },
+    },
+  },
+
+  -- Which-Key 그룹 추가를 위한 추가 선언
+  {
+    "folke/which-key.nvim",
+    opts = {
+      spec = {
+        { "<leader>r", group = "refactor", mode = { "n", "x" } },
+      },
+    },
+  },
+
+  -- AI Assistant (CodeCompanion - gemini-cli 직접 연동)
+  {
+    "olimorris/codecompanion.nvim",
+    dependencies = {
+      "nvim-lua/plenary.nvim",
+      "nvim-treesitter/nvim-treesitter",
+    },
+    opts = {
+      strategies = {
+        chat = { adapter = "gemini_cli" },
+        inline = { adapter = "gemini_cli" },
+      },
+      adapters = {
+        gemini_cli = function()
+          return require("codecompanion.adapters").extend("openai", { -- 구조를 위해 openai 베이스 사용
+            name = "gemini-cli",
+            url = "", -- URL은 사용하지 않음
+            handler = function(self, payload)
+              -- 실제 터미널의 gemini-cli 명령어를 실행하여 결과를 가져오는 커스텀 핸들러
+              local prompt = payload.messages[#payload.messages].content
+              -- gemini-cli [프롬프트] 형태로 호출 (stdout 결과만 추출)
+              local handle = io.popen("gemini-cli " .. string.format("%q", prompt))
+              local result = handle:read("*a")
+              handle:close()
+              
+              -- 결과를 CodeCompanion 형식으로 반환
+              return {
+                status = 200,
+                body = {
+                  choices = {
+                    { message = { content = result } }
+                  }
+                }
+              }
+            end,
+            -- 스트리밍은 CLI 특성상 지원이 어려울 수 있으므로 비활성화
+            opts = { stream = false },
+          })
+        end,
+      },
+    },
+    keys = {
+      { "<leader>a", "<cmd>CodeCompanionChat Toggle<cr>", desc = "AI Chat Toggle" },
+      { "<leader>ca", "<cmd>CodeCompanionActions<cr>", mode = { "n", "v" }, desc = "AI Actions" },
+      { "ga", "<cmd>CodeCompanionChat Add<cr>", mode = "v", desc = "Add Visual Selection to AI Chat" },
+    },
+  },
+
+  -- Neotest (전문적인 테스트 환경)
+  {
+    "nvim-neotest/neotest",
+    dependencies = {
+      "nvim-neotest/nvim-nio",
+      "nvim-lua/plenary.nvim",
+      "antoinemadec/FixCursorHold.nvim",
+      "nvim-treesitter/nvim-treesitter",
+      -- 필요 시 어댑터 추가 (예: neotest-jest, neotest-python 등)
+      "nvim-neotest/neotest-python",
+      "haydenmeade/neotest-jest",
+      "rcasia/neotest-java",
+    },
+    opts = function()
+      return {
+        adapters = {
+          require("neotest-python")({ dapsrv = true }),
+          require("neotest-jest")({
+            jestCommand = "npm test --",
+            env = { CI = true },
+            cwd = function(path) return vim.fn.getcwd() end,
+          }),
+          require("neotest-java")({
+            ignore_wrapper = false, -- gradlew/mvnw 사용 여부
+          }),
+        },
+      }
+    end,
+    keys = {
+      { "<leader>tr", function() require("neotest").run.run() end, desc = "Run Nearest Test" },
+      { "<leader>tf", function() require("neotest").run.run(vim.fn.expand("%")) end, desc = "Run File Tests" },
+      { "<leader>ts", function() require("neotest").summary.toggle() end, desc = "Toggle Test Summary" },
+      { "<leader>to", function() require("neotest").output.open({ enter = true }) end, desc = "Show Test Output" },
+    },
+  },
+
+  -- Which-Key 그룹 추가
+  {
+    "folke/which-key.nvim",
+    opts = {
+      spec = {
+        { "<leader>t", group = "test" },
+        { "<leader>c", group = "code/ai", mode = { "n", "v" } },
+      },
+    },
+  },
+
+  -- Nvim-Surround (괄호, 따옴표 등 감싸기 도구)
+  {
+    "kylechui/nvim-surround",
+    version = "*",
+    event = "VeryLazy",
+    config = function()
+        require("nvim-surround").setup({})
+    end
+  },
+
+  -- Conform (최신 포매팅 도구)
+  {
+    "stevearc/conform.nvim",
+    event = { "BufWritePre" },
+    cmd = { "ConformInfo" },
+    opts = {
+      formatters_by_ft = {
+        lua = { "stylua" },
+        javascript = { "prettierd", "prettier", stop_after_first = true },
+        typescript = { "prettierd", "prettier", stop_after_first = true },
+        javascriptreact = { "prettierd", "prettier", stop_after_first = true },
+        typescriptreact = { "prettierd", "prettier", stop_after_first = true },
+        json = { "prettierd", "prettier", stop_after_first = true },
+        html = { "prettierd", "prettier", stop_after_first = true },
+        css = { "prettierd", "prettier", stop_after_first = true },
+        markdown = { "prettierd", "prettier", stop_after_first = true },
+      },
+      format_on_save = { timeout_ms = 500, lsp_fallback = true },
+    },
+  },
+}

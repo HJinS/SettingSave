@@ -1,0 +1,74 @@
+-- =========================================================================
+-- =  단축키 설정 (Keymaps)                                               =
+-- =========================================================================
+
+local keymap = vim.keymap.set
+
+-- <Ctrl + j, k> 를 눌러서 이전, 다음 탭으로 이동
+keymap("n", "<C-j>", ":tabprevious<CR>", { silent = true })
+keymap("n", "<C-k>", ":tabnext<CR>", { silent = true })
+
+-- <Ctrl + h, l> 를 눌러서 이전, 다음 버퍼로 전환
+keymap("n", "<C-h>", ":bp<CR>", { silent = true })
+keymap("n", "<C-l>", ":bn<CR>", { silent = true })
+
+-- <Shift + h, l> 를 눌러서 현재 버퍼 삭제
+keymap("n", "<S-h>", ":bp<bar>sp<bar>bn<bar>bd<CR>", { silent = true })
+keymap("n", "<S-l>", ":bp<bar>sp<bar>bn<bar>bd<CR>", { silent = true })
+
+-- 하단 터미널 생성 (<Ctrl + 2>)
+keymap("n", "<C-2>", function()
+    vim.cmd("botright new")
+    vim.cmd("terminal")
+    vim.cmd("resize 10")
+    vim.opt_local.winfixheight = true
+    vim.opt_local.number = false
+    vim.fn.feedkeys("iLS_COLORS=$LS_COLORS:'di=1;33:ln=36'\r", "n")
+end, { silent = true, desc = "Bottom Terminal Setup" })
+
+-- yank 에 영향을 주는 d/c 명령 수정 (기존 init.vim 설정 유지)
+keymap("n", "c", "d", { noremap = true })
+keymap("v", "c", "d", { noremap = true })
+keymap("n", "cc", "dd", { noremap = true })
+keymap("n", "C", "Dv;", { noremap = true })
+
+-- 프로젝트 검색 단축 명령어 (기존 init.vim 설정 복구)
+vim.api.nvim_create_user_command("PR", "Telescope neovim-project discover", {})
+
+-- Git 단축 명령어 (모호함 방지)
+vim.api.nvim_create_user_command("G", function(opts)
+  vim.cmd("Git " .. opts.args)
+end, { nargs = "*" })
+
+-- <C-t> 는 나중에 nvim-tree 설정 파일에서 정의하겠습니다.
+
+-- [에러/경고 확인] 이전/다음 진단(Diagnostic) 이동
+keymap("n", "[g", "<Plug>(coc-diagnostic-prev)", { silent = true, desc = "Previous Diagnostic" })
+keymap("n", "]g", "<Plug>(coc-diagnostic-next)", { silent = true, desc = "Next Diagnostic" })
+
+-- [에러 목록 보기] 모든 에러 리스트 팝업 (COC 전용)
+keymap("n", "<leader>le", "<CMD>CocList diagnostics<CR>", { silent = true, desc = "Open COC Diagnostic List" })
+
+-- [에러 목록 보기] Trouble 플러그인 연동 (이미 editor.lua에 등록됨)
+-- <leader>xx : 프로젝트 전체 에러 리스트
+-- <leader>xX : 현재 파일 에러 리스트
+
+-- [파일 비교] Git 상관없이 두 파일 비교하기 (Telescope 활용)
+keymap("n", "<leader>dc", function()
+    local telescope = require("telescope.builtin")
+    local actions = require("telescope.actions")
+    local action_state = require("telescope.actions.state")
+
+    telescope.find_files({
+        prompt_title = "Compare current file with...",
+        attach_mappings = function(prompt_bufnr, map)
+            actions.select_default:replace(function()
+                local selection = action_state.get_selected_entry()
+                actions.close(prompt_bufnr)
+                -- 선택한 파일을 수직 분할로 열고 diff 모드 활성화
+                vim.cmd("vert diffsplit " .. selection.value)
+            end)
+            return true
+        end,
+    })
+end, { desc = "Compare current file with..." })
