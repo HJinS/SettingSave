@@ -37,7 +37,7 @@ local extendedClientCapabilities = require("jdtls").extendedClientCapabilities
 extendedClientCapabilities.resolveAdditionalTextEditsSupport = true
 
 local config = {
-  cmd = { "jdtls", "-data", workspace_dir },
+  cmd = { "jdtls", "-data", workspace_dir, "--jvm-arg=-Xmx3G" },
   root_dir = require("jdtls.setup").find_root({ ".git", "mvnw", "gradlew", "pom.xml", "build.gradle" }),
   capabilities = capabilities,
   
