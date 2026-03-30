@@ -191,17 +191,9 @@ return {
   {
     "ibhagwan/fzf-lua",
     dependencies = { "nvim-tree/nvim-web-devicons" },
-    keys = {
-      { "<C-p>", "<cmd>FzfLua files<cr>", desc = "FZF Files", silent = true },
-      { "<C-g>", "<cmd>FzfLua git_files<cr>", desc = "FZF Git Files", silent = true },
-      { "<C-f>", "<cmd>FzfLua live_grep<cr>", desc = "FZF Live Grep (RG)", silent = true },
-      { "<C-o>", "<cmd>FzfLua buffers<cr>", desc = "FZF Buffers", silent = true },
-      { "<C-e>", "<cmd>FzfLua oldfiles<cr>", desc = "Recent Files", silent = true }, -- 최근 파일 단축키
-    },
     config = function()
       local fzf = require("fzf-lua")
       fzf.setup({
-        -- 기본 프로필 사용 (fzf-preview 에러 방지)
         winopts = {
           height = 0.85,
           width = 0.80,
@@ -211,6 +203,12 @@ return {
           },
         },
       })
+      -- 단축키를 config 안에서 직접 설정하여 우선순위 확보
+      vim.keymap.set("n", "<C-p>", "<cmd>FzfLua files<cr>", { silent = true })
+      vim.keymap.set("n", "<C-g>", "<cmd>FzfLua git_files<cr>", { silent = true })
+      vim.keymap.set("n", "<C-f>", "<cmd>FzfLua live_grep<cr>", { silent = true })
+      vim.keymap.set("n", "<C-o>", "<cmd>FzfLua buffers<cr>", { silent = true })
+      vim.keymap.set("n", "<C-e>", "<cmd>FzfLua oldfiles<cr>", { silent = true, desc = "Recent Files" })
     end,
   },
 
