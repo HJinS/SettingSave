@@ -238,6 +238,26 @@ return {
     end,
   },
 
-  -- Tagbar
-  { "preservim/tagbar", lazy = false },
+  -- Aerial (Tagbar 대체 - LSP/Treesitter 기반으로 대형 파일에서도 빠름)
+  {
+    "stevearc/aerial.nvim",
+    dependencies = {
+       "nvim-treesitter/nvim-treesitter",
+       "nvim-tree/nvim-web-devicons"
+    },
+    config = function()
+      require("aerial").setup({
+        -- 파일이 열릴 때 자동으로 aerial을 부착
+        on_attach = function(bufnr)
+          -- 파일 로컬 단축키 설정 (필요시)
+        end,
+        -- 창 너비 설정
+        layout = {
+          min_width = 30,
+        },
+        -- 기호 표시 설정
+        show_guides = true,
+      })
+    end,
+  },
 }

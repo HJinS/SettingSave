@@ -189,24 +189,39 @@ return {
       "mfussenegger/nvim-dap",
       "rcarriga/nvim-dap-ui", -- 디버그 UI 추가
     },
-    opts = {
-      output = {
-        open_on_run = true,
-        window = { width = 0.8, height = 0.8, border = "rounded" },
-      },
-      summary = {
-        mappings = {
-          expand = { "<CR>", "+" },
-          expand_all = "e",
-          output = "o",
-          short = "i",
-          run = "r",
-          debug = "d",
+    opts = function()
+      return {
+        discovery = {
+          enabled = true,
+          root = require("neotest.lib").files.match_root_pattern(".git", "build.gradle", "settings.gradle", "pom.xml"),
         },
-      },
-    },
+        output = {
+          open_on_run = true, -- 테스트 실행 시 결과 팝업을 일단 띄움
+          enter = false,
+        },
+        output_panel = {
+          enabled = true,
+          open_on_run = true, -- 하단 패널에도 실시간 로그 출력
+        },
+        floating = {
+          border = "rounded",
+          max_height = 0.8,
+          max_width = 0.9,
+        },
+        summary = {
+          mappings = {
+            expand = { "<CR>", "+" },
+            expand_all = "e",
+            output = "o",
+            short = "i",
+            run = "r",
+            debug = "d",
+          },
+        },
+      }
+    end,
     config = function(_, opts)
-      -- 어댑터 명시적 로드 (이 방식이 가장 에러가 적습니다)
+      -- 어댑터 명시적 로드
       opts.adapters = {
         require("neotest-python")({ dapsrv = true }),
         require("neotest-jest")({
@@ -216,10 +231,24 @@ return {
         }),
         require("neotest-java")({
           ignore_wrapper = false,
-          jdtls_wait_timeout = 30000, -- 대기 시간을 30초로 조금 더 연장
+          jdtls_wait_timeout = 30000,
           incremental_build = true,
+          -- args를 제거하여 기본 동작 확인 (필요시 나중에 추가)
         }),
       }
+
+      -- Neotest 설정 실행
+      require("neotest").setup(opts)
+
+      -- Neotest 전용 진단 설정 (가상 텍스트로 에러 메시지 표시)
+      local neotest_ns = vim.api.nvim_create_namespace("neotest")
+      vim.diagnostic.config({
+        virtual_text = {
+          format = function(diagnostic)
+            return diagnostic.message:gsub("\n", " "):gsub("\t", " "):gsub("%s+", " ")
+          end,
+        },
+      }, neotest_ns)
 
       -- DAP UI 자동화 설정
       local dap, dapui = require("dap"), require("dapui")
@@ -227,15 +256,14 @@ return {
       dap.listeners.after.event_initialized["dapui_config"] = function() dapui.open() end
       dap.listeners.before.event_terminated["dapui_config"] = function() dapui.close() end
       dap.listeners.before.event_exited["dapui_config"] = function() dapui.close() end
-
-      require("neotest").setup(opts)
     end,
     keys = {
       { "<leader>tr", function() require("neotest").run.run() end, desc = "Run Nearest Test" },
       { "<leader>tf", function() require("neotest").run.run(vim.fn.expand("%")) end, desc = "Run File Tests" },
       { "<leader>td", function() require("neotest").run.run({ strategy = "dap" }) end, desc = "Debug Nearest Test" },
       { "<leader>ts", function() require("neotest").summary.toggle() end, desc = "Toggle Test Summary" },
-      { "<leader>to", function() require("neotest").output.open({ enter = true, auto_close = true }) end, desc = "Show Test Output" },
+      { "<leader>to", function() require("neotest").output.open({ enter = true, border = "rounded" }) end, desc = "Show Floating Output" },
+      { "<leader>tp", function() require("neotest").output_panel.toggle() end, desc = "Toggle Output Panel" },
     },
   },
 

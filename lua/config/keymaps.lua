@@ -49,6 +49,9 @@ keymap("n", "]g", "<Plug>(coc-diagnostic-next)", { silent = true, desc = "Next D
 -- [에러 목록 보기] 모든 에러 리스트 팝업 (COC 전용)
 keymap("n", "<leader>le", "<CMD>CocList diagnostics<CR>", { silent = true, desc = "Open COC Diagnostic List" })
 
+-- [에러 상세 보기] 현재 줄의 상세 에러 메시지 팝업
+keymap("n", "<leader>ld", "<CMD>call CocAction('diagnosticInfo')<CR>", { silent = true, desc = "Show Line Diagnostic Info" })
+
 -- [에러 목록 보기] Trouble 플러그인 연동 (이미 editor.lua에 등록됨)
 -- <leader>xx : 프로젝트 전체 에러 리스트
 -- <leader>xX : 현재 파일 에러 리스트

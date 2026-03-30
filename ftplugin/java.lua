@@ -32,16 +32,23 @@ if test_bundles_path ~= "" then
   end
 end
 
+local capabilities = vim.lsp.protocol.make_client_capabilities()
+local extendedClientCapabilities = require("jdtls").extendedClientCapabilities
+extendedClientCapabilities.resolveAdditionalTextEditsSupport = true
+
 local config = {
   cmd = { "jdtls", "-data", workspace_dir },
   root_dir = require("jdtls.setup").find_root({ ".git", "mvnw", "gradlew", "pom.xml", "build.gradle" }),
+  capabilities = capabilities,
   
   -- 중요: 번들을 jdtls 초기화 옵션에 넣습니다.
   init_options = {
     bundles = bundles,
+    extendedClientCapabilities = extendedClientCapabilities,
   },
 
   handlers = {
+    -- (기존 핸들러 유지)
     ["textDocument/publishDiagnostics"] = vim.lsp.with(
       vim.lsp.diagnostic.on_publish_diagnostics, {
         underline = true,
@@ -63,7 +70,32 @@ local config = {
       contentProvider = { preferred = "fernflower" },
       completion = { enabled = true },
       format = { enabled = true },
+      configuration = {
+        updateBuildConfiguration = "automatic", -- build.gradle 수정 시 자동 반영
+      },
+      eclipse = {
+        downloadSources = true,
+      },
+      maven = {
+        downloadSources = true,
+      },
+      implementationsCodeLens = {
+        enabled = true,
+      },
+      referencesCodeLens = {
+        enabled = true,
+      },
+      references = {
+        includeDecompiledSources = true,
+      },
       import = {
+        gradle = {
+          enabled = true,
+          wrapper = { enabled = true },
+        },
+        maven = {
+          enabled = true,
+        },
         exclusions = {
           "**/node_modules/**", "**/.git/**", "**/build/**", "**/target/**", "**/bin/**", "**/.metadata/**", "**/.settings/**"
         }
