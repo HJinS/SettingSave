@@ -44,6 +44,9 @@ opt.termguicolors = true
 -- 모든 마우스 기능 사용
 opt.mouse = "a"
 
+-- 마우스 스크롤 민감도 설정 (수직 1줄씩, 수평 2칸씩)
+opt.mousescroll = "ver:1,hor:2"
+
 -- 뷰 옵션에서 options 제거
 opt.viewoptions:remove("options")
 

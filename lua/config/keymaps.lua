@@ -12,6 +12,9 @@ keymap("n", "<C-k>", ":tabnext<CR>", { silent = true })
 keymap("n", "<C-h>", ":bp<CR>", { silent = true })
 keymap("n", "<C-l>", ":bn<CR>", { silent = true })
 
+-- <Ctrl + e> 최근 파일 목록 열기 (기본 스크롤 방지)
+keymap("n", "<C-e>", "<cmd>FzfLua oldfiles<CR>", { silent = true, desc = "Recent Files (FZF)" })
+
 -- <Shift + h, l> 를 눌러서 현재 버퍼 삭제
 keymap("n", "<S-h>", ":bp<bar>sp<bar>bn<bar>bd<CR>", { silent = true })
 keymap("n", "<S-l>", ":bp<bar>sp<bar>bn<bar>bd<CR>", { silent = true })

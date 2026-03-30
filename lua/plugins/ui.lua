@@ -96,7 +96,7 @@ return {
       dashboard = { enabled = true },
       notifier = { enabled = true, timeout = 3000 },
       quickfile = { enabled = true },
-      statuscolumn = { enabled = true },
+      statuscolumn = { enabled = false }, -- 마크 표시 방지를 위해 비활성화
       words = { enabled = true },
       styles = {
         notification = {
@@ -226,7 +226,10 @@ return {
   {
     "karb94/neoscroll.nvim",
     config = function()
-      require('neoscroll').setup()
+      require('neoscroll').setup({
+        -- 특정 파일 타입에서 neoscroll 비활성화 (트리 등에서 너무 민감하게 느껴질 수 있음)
+        excluded_filetypes = { "NvimTree", "aerial" },
+      })
     end
   },
 
@@ -251,12 +254,21 @@ return {
         on_attach = function(bufnr)
           -- 파일 로컬 단축키 설정 (필요시)
         end,
-        -- 창 너비 설정
+        -- 창 배치 및 너비 설정
         layout = {
           min_width = 30,
+          max_width = 40,
+          default_direction = "right", -- 오른쪽에 열리도록 설정
+          placement = "edge",          -- 전체 에디터의 오른쪽 끝에 배치
         },
+        -- 사용할 백엔드 (coc.nvim 사용 시 lsp보다 treesitter가 더 정확할 수 있음)
+        backends = { "treesitter", "lsp", "markdown", "man" },
         -- 기호 표시 설정
         show_guides = true,
+        -- 포커스 설정 (창을 열 때 자동으로 포커스 이동하지 않음)
+        attach_mode = "global",
+        -- 창 내에서 항목 선택 시 자동으로 닫히지 않도록(필요 시 토글로만) 설정
+        close_on_select = false,
       })
     end,
   },
