@@ -192,11 +192,11 @@ return {
     "ibhagwan/fzf-lua",
     dependencies = { "nvim-tree/nvim-web-devicons" },
     keys = {
-      { "<C-p>", function() require("fzf-lua").files() end, desc = "FZF Files" },
-      { "<C-g>", function() require("fzf-lua").git_files() end, desc = "FZF Git Files" },
-      { "<C-f>", function() require("fzf-lua").live_grep() end, desc = "FZF Live Grep (RG)" },
-      { "<C-o>", function() require("fzf-lua").buffers() end, desc = "FZF Buffers" },
-      { "<C-e>", function() require("fzf-lua").oldfiles() end, desc = "Recent Files" }, -- 최근 파일 단축키
+      { "<C-p>", "<cmd>FzfLua files<cr>", desc = "FZF Files", silent = true },
+      { "<C-g>", "<cmd>FzfLua git_files<cr>", desc = "FZF Git Files", silent = true },
+      { "<C-f>", "<cmd>FzfLua live_grep<cr>", desc = "FZF Live Grep (RG)", silent = true },
+      { "<C-o>", "<cmd>FzfLua buffers<cr>", desc = "FZF Buffers", silent = true },
+      { "<C-e>", "<cmd>FzfLua oldfiles<cr>", desc = "Recent Files", silent = true }, -- 최근 파일 단축키
     },
     config = function()
       local fzf = require("fzf-lua")
