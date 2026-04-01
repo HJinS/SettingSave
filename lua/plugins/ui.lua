@@ -47,6 +47,16 @@ return {
     end,
   },
 
+  -- LSP Progress (상태 표시)
+  {
+    "j-hui/fidget.nvim",
+    opts = {
+      notification = {
+        window = { winblend = 0 },
+      },
+    },
+  },
+
   -- Noice.nvim (UI 개편: 메시지, 커맨드라인, 팝업)
   {
     "folke/noice.nvim",
@@ -57,6 +67,11 @@ return {
     },
     opts = {
       lsp = {
+        progress = {
+          enabled = true,
+          format = "lsp_progress",
+          view = "mini", -- 우측 하단에 작게 플로팅으로 표시
+        },
         -- coc.nvim 사용 시 중복 방지를 위해 일부 기능 비활성화 또는 조정 가능
         override = {
           -- ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
@@ -144,6 +159,11 @@ return {
       "SmiteshP/nvim-navic",
     },
     config = function()
+      -- COC 상태 정보를 가져오는 함수 (인덱싱 진행률 등)
+      local function coc_status()
+        return vim.g.coc_status or ""
+      end
+
       -- COC 진단 정보를 가져오는 함수
       local function coc_diagnostic()
         local info = vim.b.coc_diagnostic_info
@@ -160,8 +180,9 @@ return {
       require("lualine").setup({
         options = {
           theme = "auto",
-          component_separators = "|",
+          component_separators = { left = "|", right = "|" },
           section_separators = { left = "", right = "" },
+          disabled_filetypes = { statusline = { "dashboard", "alpha", "ministarter" } },
         },
         sections = {
           lualine_a = { { "mode", separator = { left = "" }, right_padding = 2 } },
@@ -170,6 +191,10 @@ return {
             "branch" 
           },
           lualine_c = { 
+            { 
+              function() return vim.g.coc_status or "" end, 
+              color = { fg = "#fab387" } 
+            },
             { coc_diagnostic, color = { fg = "#ff6c6b" } },
             { 
               function() return navic.get_location() end, 
@@ -227,7 +252,8 @@ return {
     "karb94/neoscroll.nvim",
     config = function()
       require('neoscroll').setup({
-        -- 특정 파일 타입에서 neoscroll 비활성화 (트리 등에서 너무 민감하게 느껴질 수 있음)
+        -- 모든 기본 단축키 매핑 비활성화 (마우스 스크롤 애니메이션만 유지)
+        mappings = {},
         excluded_filetypes = { "NvimTree", "aerial" },
       })
     end
