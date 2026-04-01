@@ -14,7 +14,7 @@
 	"python.linting.pydocstyleEnabled": true,
 	"pyright.testing.provider": "pytest",
 	"java.saveActions.organizeImports": true,
-	"java.enabled": false,
+	"java.enabled": true,
 	"java.import.exclusions": [
 		"**/node_modules/**",
 		"**/.git/**",
@@ -22,59 +22,72 @@
 		"**/target/**",
 		"**/bin/**",
 		"**/.metadata/**",
-		"**/.settings/**"
+		"**/.settings/**",
+		"**/.gradle/**",
+		"**/.idea/**",
+		"**/out/**",
+		"**/dist/**"
 	],
 	"java.project.importIgnore": [
 		"**/node_modules/**",
 		"**/.git/**",
 		"**/build/**",
 		"**/target/**",
-		"**/bin/**"
+		"**/bin/**",
+		"**/.gradle/**",
+		"**/.idea/**"
 	],
-	"java.jdt.ls.java.home": "/Users/jin/.sdkman/candidates/java/21.0.6-tem",
-	"java.jdt.ls.vmargs": "-Xmx8G -Xms2G -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxInlineLevel=32 -XX:+UseStringDeduplication -XX:MaxGCPauseMillis=200",
-	"coc.preferences.maxCompleteItems": 100,
-	"coc.preferences.requestTimeout": 30000,
-	"diagnostic.maxWindowHeight": 20,
-	"coc.preferences.watchmanPath": "",
-	"coc.preferences.hoverTarget": "float",
-	"coc.preferences.diagnosticUpdateDelay": 500,
-	"sugar.triggerAfterInsertEnter": true,
-	"codeLens.enable": true,
-	"signature.enable": false,
-	"java.import.gradle.java.home": "/Users/jin/.sdkman/candidates/java/21.0.6-tem",
+	"java.import.exclusions": [
+		"**/node_modules/**",
+		"**/.git/**",
+		"**/build/**",
+		"**/target/**",
+		"**/bin/**",
+		"**/.metadata/**",
+		"**/.settings/**",
+		"**/.gradle/**",
+		"**/.idea/**",
+		"**/out/**",
+		"**/dist/**",
+		"**/documentation/**",
+		"**/SUPPORT.adoc",
+		"**/README.adoc"
+	],
+	"java.autobuild.enabled": false,
 	"java.import.gradle.enabled": true,
-	"java.autobuild.enabled": true,
-	"java.import.gradle.wrapper.enabled": true,
-	"java.configuration.updateBuildConfiguration": "automatic",
+	"java.import.maven.enabled": true,
+	"java.jdt.ls.java.home": "/Users/jin/.sdkman/candidates/java/21.0.10-tem",
+	"java.jdt.ls.vmargs": "-Xmx4G -Xms1G -XX:+UseG1GC -Dsun.zip.disableMemoryMapping=true",
+	"coc.preferences.maxCompleteItems": 100,
 	"java.configuration.runtimes": [
 		{
 			"name": "JavaSE-21",
-			"path": "/Users/jin/.sdkman/candidates/java/21.0.6-tem",
+			"path": "/Users/jin/.sdkman/candidates/java/21.0.10-tem",
 			"default": true
 		}
 	],
 	"languageserver": {
-		"terraform": {
-			"command": "terraform-ls",
-			"args": ["serve"],
-			"filetypes": [
-				"terraform",
-				"tf"
-			],
-			"initializationOptions": {},
-			"settings": {}
-		}
   },
 	"java.imports.gradle.wrapper.checksums": [
     {
       "sha256": "55243ef57851f12b070ad14f7f5bb8302daceeebc5bce5ece5fa6edb23e1145c",
       "allowed": true
+    },
+    {
+      "sha256": "*",
+      "allowed": true
     }
   ],
+  "java.import.gradle.wrapper.enabled": true,
+  "java.project.importOnFirstTime": "automatic",
+  "java.autobuild.enabled": true,
   "suggest.floatConfig": { "border": true, "rounded": true },
   "hover.floatConfig": { "border": true, "rounded": true },
   "diagnostic.floatConfig": { "border": true, "rounded": true },
   "signature.floatConfig": { "border": true, "rounded": true },
-  "list.floatConfig": { "border": true, "rounded": true }
+  "list.floatConfig": {
+    "border": true,
+    "rounded": true
+  },
+  "snippets.ultisnips.pythonPrompt": false
 }

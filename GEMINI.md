@@ -1,0 +1,95 @@
+# 🧠 SettingSave: AI Command & Context Center
+
+이 문서는 AI 어시스턴트(Gemini CLI, CodeCompanion 등)가 이 프로젝트의 특수한 환경을 완벽하게 이해하고 최적의 제안을 하기 위한 **마스터 가이드**입니다.
+
+---
+
+# 🏗️ 1. 일반 주의사항
+
+1. 모든 응답은 한국어로 할 것
+2. 특정 설정을 변경 할 시에 요구사항과 관련이 없는 다른 기능은 건드리지 않도록 할 것
+3. neovim 종료시 모든 관련 리소스 정리가 잘 되어야 할것
+4. 모든 설정을 변경 혹은 이슈 확인/해결 시에 initial_settings.sh 랑 GEMINI.md 업데이트 할 것
+
+## 🏗️ 1. 개발 환경 아키텍처 (Environment Models)
+
+### **[Model A: Editor Strategy]**
+
+- **Core**: Neovim (LazyVim 기반 커스텀 설정)
+- **LSP/Completion**: `coc.nvim` (Primary) - Java, Kotlin, Python 등 모든 언어 통합.
+- **Plugin Manager**: `lazy.nvim`
+- **Formatting**: `conform.nvim` (Auto-format on save 활성화)
+- **Key Binding Logic**:
+  - `c` 계열 명령어가 `d` (Delete without yank)로 매핑됨.
+  - `<C-t>`는 `nvim-tree` 전용.
+  - `<C-2>`는 하단 터미널 토글.
+  - `gd`, `gi`, `gr` 등은 `coc.nvim` 기반 전역 매핑 사용.
+
+### **[Model B: Java/Kotlin Development Strategy]**
+
+- **Language**: Modern Java (JDK 17, 21 권장) & Kotlin (jsDB)
+- **Tooling Strategy**:
+  - **Neovim**: Java 21 기반의 가벼운 프로젝트 및 `jsDB` 개발 전용.
+  - **IntelliJ**: Java 25+ 또는 거대 Spring Boot/Framework 프로젝트 전용.
+- **Build Tool**: Gradle (우선순위) 또는 Maven
+- **Testing**:
+  - Java: `coc-java` 명령 사용.
+  - Kotlin: Gradle Wrapper (`./gradlew test`) 기반 통합 런너 사용.
+  - 단축키: `<leader>tr` (현재 테스트), `<leader>tf` (파일 전체)로 자동 분기 처리.
+- **Debugging**: `nvim-dap` (Java 위주), Kotlin은 IntelliJ 권장.
+
+---
+
+## 🚫 2. 엄격한 금지 사항 (Hard Constraints)
+
+1. **TagBar 사용 금지**: 심볼 탐색은 반드시 `Telescope lsp_document_symbols`, `Trouble`, 또는 `Outline`을 제안할 것.
+2. **<C-t> 매핑 수정 금지**: 해당 키는 `nvim-tree`를 위해 예약됨.
+3. **Vimscript 지양**: 모든 설정 제안은 `Lua`로 작성하며, `lua/plugins/*.lua` 구조를 따를 것.
+4. **일반적인 d/c 설명 주의**: 사용자의 `c`는 삭제, `d`는 일반 동작임을 인지하고 가이드할 것.
+
+---
+
+## 🛠️ 4. 워크플로우 레시피 (Common Workflow Recipes)
+
+### **테스트 실행 통합 (Global)**
+
+- `<leader>tr`: 현재 커서의 테스트 실행 (Java: `coc-java`, Kotlin: `gradlew`)
+- `<leader>tf`: 현재 파일 전체 테스트 실행
+- Java 디버깅: `<leader>td`
+
+### **코드 포맷팅**
+
+`conform.nvim`이 설정되어 있으므로, 저장 시(`:w`) 자동 실행됨을 전제로 하되 수동 실행은 `require("conform").format()` 제안.
+
+---
+
+## 📝 5. 프로젝트 특이사항 (Project Quirks)
+
+- **jsDB**: Kotlin/Kotest 프로젝트이며 Neovim에서 `coc.nvim`을 통해 주력 개발함.
+- **nvim-tree**: 마지막 창일 때 자동으로 Neovim을 종료하도록 설정되어 있음.
+
+---
+
+## 🚀 6. 최근 개선 사항 및 완료된 이슈 (Status: Completed)
+
+### **[Resolved] Java 25 호환성 및 서버 멈춤 현상**
+
+- **조치**: Neovim `jdtls` 구동 엔진을 **Java 21 (21.0.10-tem)**로 고정하여 안정성 확보. Java 25 이상은 IntelliJ로 이원화.
+
+### **[Resolved] Kotlin/Java 테스트 인터페이스 통합**
+
+- **조치**: `lua/config/keymaps.lua`에 언어별 자동 분기 기능을 가진 테스트 런너 구현. Kotlin 프로젝트(`jsDB`)에서 별도 플러그인 없이 Kotest 실행 가능.
+
+### **[Resolved] nvim-tree 종료 편의성**
+
+- **조치**: `BufEnter` 이벤트를 통한 스마트 종료 로직 적용. `:q` 한 번으로 트리 창까지 포함해 전체 종료됨.
+
+### **[Issue] Kotlin/Kotest 테스트 실행 기능 오작동 (jsDB)**
+
+- **현황**: `lua/config/keymaps.lua`에 구현된 Kotlin 테스트 실행 로직이 `jsDB` 프로젝트에서 정상적으로 동작하지 않음.
+- **조치 내역**: Gradle Wrapper(`gradlew`) 자동 탐색 및 Kotest 테스트 이름 추출 로직을 추가했으나, 실제 실행 시 테스트가 제대로 트리거되지 않는 문제 발생.
+- **확인 필요**: Kotest의 백틱(`` ` ``) 기반 테스트 이름 인식 여부, 멀티 모듈 환경에서의 정확한 프로젝트 루트 탐색 로직 재점검 필요.
+
+---
+
+_이 가이드는 프로젝트의 발전과 함께 지속적으로 업데이트됩니다._

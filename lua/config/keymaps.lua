@@ -45,6 +45,15 @@ end, { nargs = "*" })
 
 -- <C-t> 는 나중에 nvim-tree 설정 파일에서 정의하겠습니다.
 
+-- [LSP 기능] coc.nvim 공통 매핑 (어떤 언어에서든 작동)
+keymap("n", "gd", "<Plug>(coc-definition)", { silent = true, desc = "Go to Definition (COC)" })
+keymap("n", "gy", "<Plug>(coc-type-definition)", { silent = true, desc = "Go to Type Definition (COC)" })
+keymap("n", "gi", "<Plug>(coc-implementation)", { silent = true, desc = "Go to Implementation (COC)" })
+keymap("n", "gr", "<Plug>(coc-references)", { silent = true, desc = "Go to References (COC)" })
+keymap("n", "K", ":call CocActionAsync('doHover')<CR>", { silent = true, desc = "Show Hover Info (COC)" })
+keymap("n", "<leader>rn", "<Plug>(coc-rename)", { silent = true, desc = "Rename Symbol" })
+keymap("n", "<leader>ca", "<Plug>(coc-codeaction-cursor)", { silent = true, desc = "Code Action" })
+
 -- [에러/경고 확인] 이전/다음 진단(Diagnostic) 이동
 keymap("n", "[g", "<Plug>(coc-diagnostic-prev)", { silent = true, desc = "Previous Diagnostic" })
 keymap("n", "]g", "<Plug>(coc-diagnostic-next)", { silent = true, desc = "Next Diagnostic" })
@@ -58,6 +67,50 @@ keymap("n", "<leader>ld", "<CMD>call CocAction('diagnosticInfo')<CR>", { silent 
 -- [에러 목록 보기] Trouble 플러그인 연동 (이미 editor.lua에 등록됨)
 -- <leader>xx : 프로젝트 전체 에러 리스트
 -- <leader>xX : 현재 파일 에러 리스트
+
+-- [테스트 실행 통합] Java는 coc-java, Kotlin은 Gradle Wrapper 사용 (jsDB 대응)
+local function run_test(scope)
+    local ft = vim.bo.filetype
+    if ft == "java" then
+        local cmd = (scope == "file") and "java.test.run.file" or "java.test.run"
+        vim.cmd("CocCommand " .. cmd)
+    elseif ft == "kotlin" then
+        -- 1. Gradle Wrapper 찾기 (상위 디렉토리 탐색)
+        local gradlew = vim.fn.findfile("gradlew", ".;")
+        if gradlew == "" then
+            print("gradlew를 찾을 수 없습니다. 프로젝트 루트에서 실행 중인지 확인하세요.")
+            return
+        end
+
+        local test_target = ""
+        if scope == "file" then
+            -- 파일 전체 테스트
+            test_target = "--tests *" .. vim.fn.expand("%:t:r") .. "*"
+        else
+            -- 현재 커서 위치의 테스트 (Kotest 대응)
+            local line = vim.api.nvim_get_current_line()
+            local test_name = line:match('"(.-)"') or line:match("'(.-)'")
+            if not test_name then
+                test_name = vim.fn.expand("<cword>")
+            end
+            test_target = "--tests *" .. test_name .. "*"
+        end
+
+        -- 2. 하단 터미널을 열고 Gradle 실행 (jsDB 프로젝트 대응)
+        vim.cmd("botright 10new")
+        local full_gradlew = vim.fn.fnamemodify(gradlew, ":p")
+        local project_root = vim.fn.fnamemodify(full_gradlew, ":h")
+        
+        -- 실행 시 절대 경로를 사용하고, 프로젝트 루트에서 실행되도록 보장
+        vim.fn.termopen("cd " .. project_root .. " && " .. full_gradlew .. " test " .. test_target)
+        vim.cmd("startinsert")
+    else
+        print("현재 파일타입(" .. ft .. ")은 테스트 실행을 지원하지 않습니다.")
+    end
+end
+
+keymap("n", "<leader>tr", function() run_test("nearest") end, { desc = "Run Nearest Test (COC/Gradle)" })
+keymap("n", "<leader>tf", function() run_test("file") end, { desc = "Run File Tests (COC/Gradle)" })
 
 -- [디버깅] 중단점 설정 (nvim-dap)
 keymap("n", "<leader>db", function() require("dap").toggle_breakpoint() end, { desc = "Toggle Breakpoint" })
