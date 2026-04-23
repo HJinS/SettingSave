@@ -8,16 +8,20 @@ local keymap = vim.keymap.set
 keymap("n", "<C-j>", ":tabprevious<CR>", { silent = true })
 keymap("n", "<C-k>", ":tabnext<CR>", { silent = true })
 
--- <Ctrl + h, l> 를 눌러서 이전, 다음 버퍼로 전환
-keymap("n", "<C-h>", ":bp<CR>", { silent = true })
-keymap("n", "<C-l>", ":bn<CR>", { silent = true })
+-- <Shift + h, l> 를 눌러서 이전, 다음 버퍼로 전환 (smart-splits와 충돌 방지)
+keymap("n", "<S-h>", ":bp<CR>", { silent = true, desc = "Previous Buffer" })
+keymap("n", "<S-l>", ":bn<CR>", { silent = true, desc = "Next Buffer" })
 
--- <Ctrl + e> 최근 파일 목록 열기 (기본 스크롤 방지)
+-- <Ctrl + e> 최근 파일 목록 열기 (FZF)
 keymap("n", "<C-e>", "<cmd>FzfLua oldfiles<CR>", { silent = true, desc = "Recent Files (FZF)" })
 
--- <Shift + h, l> 를 눌러서 현재 버퍼 삭제
-keymap("n", "<S-h>", ":bp<bar>sp<bar>bn<bar>bd<CR>", { silent = true })
-keymap("n", "<S-l>", ":bp<bar>sp<bar>bn<bar>bd<CR>", { silent = true })
+-- <leader>bd 를 눌러서 현재 버퍼 삭제
+keymap("n", "<leader>bd", ":bp<bar>sp<bar>bn<bar>bd<CR>", { silent = true, desc = "Delete Buffer" })
+
+-- <leader>1 ~ 9 를 눌러서 해당 순서의 버퍼로 즉시 이동
+for i = 1, 9 do
+    keymap("n", "<leader>" .. i, function() require("bufferline").go_to(i, true) end, { desc = "Go to buffer " .. i })
+end
 
 -- 하단 터미널 생성 (<Ctrl + 2>)
 keymap("n", "<C-2>", function()

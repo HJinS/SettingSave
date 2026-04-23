@@ -14,6 +14,64 @@ return {
     },
   },
 
+  -- Smart-Splits (현대적인 창 이동 및 크기 조절)
+  {
+    "mrjones2014/smart-splits.nvim",
+    opts = {},
+    keys = {
+      { "<A-h>", function() require("smart-splits").resize_left() end, desc = "Resize Left" },
+      { "<A-j>", function() require("smart-splits").resize_down() end, desc = "Resize Down" },
+      { "<A-k>", function() require("smart-splits").resize_up() end, desc = "Resize Up" },
+      { "<A-l>", function() require("smart-splits").resize_right() end, desc = "Resize Right" },
+      { "<C-h>", function() require("smart-splits").move_cursor_left() end, desc = "Move Left" },
+      { "<C-j>", function() require("smart-splits").move_cursor_down() end, desc = "Move Down" },
+      { "<C-k>", function() require("smart-splits").move_cursor_up() end, desc = "Move Up" },
+      { "<C-l>", function() require("smart-splits").move_cursor_right() end, desc = "Move Right" },
+    },
+  },
+
+  -- Multi-Cursor (현대적인 멀티 커서)
+  {
+    "jake-stewart/multicursor.nvim",
+    branch = "1.0", -- 안정적인 1.0 브랜치 사용 권장
+    config = function()
+      local mc = require("multicursor-nvim")
+      mc.setup()
+
+      local set = vim.keymap.set
+
+      -- 커서 추가 및 이동
+      set({ "n", "v" }, "<leader>mj", function() mc.lineAddCursor(1) end, { desc = "Add Cursor Down" })
+      set({ "n", "v" }, "<leader>mk", function() mc.lineAddCursor(-1) end, { desc = "Add Cursor Up" })
+      set({ "n", "v" }, "<leader>mn", function() mc.matchAddCursor(1) end, { desc = "Add Cursor for Next Match" })
+      set({ "n", "v" }, "<leader>mN", function() mc.matchAddCursor(-1) end, { desc = "Add Cursor for Prev Match" })
+      
+      -- 현재 일치하는 단어 모두 커서 추가
+      set({ "n", "v" }, "<leader>ma", mc.matchAllAddCursors, { desc = "Add Cursors for All Matches" })
+
+      -- 커서 해제
+      set("n", "<Esc>", function()
+        if not mc.cursorsEnabled() then
+          mc.enableCursors()
+        elseif mc.hasCursors() then
+          mc.clearCursors()
+        else
+          vim.cmd("noh")
+        end
+      end, { desc = "Clear Cursors / Stop Highlight" })
+    end,
+  },
+
+  -- TreeSJ (코드 블록 Split/Join 토글)
+  {
+    "Wansmer/treesj",
+    dependencies = { "nvim-treesitter/nvim-treesitter" },
+    keys = {
+      { "<leader>m", function() require("treesj").toggle() end, desc = "Toggle TreeSJ (Split/Join)" },
+    },
+    opts = { use_default_keymaps = false },
+  },
+
   -- Oil (텍스트 버퍼 방식 파일 매니저)
   {
     "stevearc/oil.nvim",
@@ -52,6 +110,30 @@ return {
       { "<leader>cl", "<cmd>Trouble lsp toggle focus=false win.position=right<cr>", desc = "LSP Definitions / references / ... (Trouble)" },
       { "<leader>xL", "<cmd>Trouble loclist toggle<cr>", desc = "Location List (Trouble)" },
       { "<leader>xQ", "<cmd>Trouble qflist toggle<cr>", desc = "Quickfix List (Trouble)" },
+    },
+  },
+
+  -- Git Conflict (깔쌈한 충돌 해결 도구)
+  {
+    "akinsho/git-conflict.nvim",
+    version = "*",
+    config = function()
+      require("git-conflict").setup({
+        default_mappings = false, -- 사용자 정의 단축키 사용을 위해 기본 매핑 비활성화
+        highlights = {
+          incoming = "DiffText",
+          current = "DiffAdd",
+        },
+      })
+    end,
+    keys = {
+      { "[x", "<Plug>(git-conflict-prev-conflict)", desc = "Previous Conflict" },
+      { "]x", "<Plug>(git-conflict-next-conflict)", desc = "Next Conflict" },
+      { "<leader>gco", "<Plug>(git-conflict-ours)", desc = "Conflict: Choose Ours" },
+      { "<leader>gct", "<Plug>(git-conflict-theirs)", desc = "Conflict: Choose Theirs" },
+      { "<leader>gcb", "<Plug>(git-conflict-both)", desc = "Conflict: Choose Both" },
+      { "<leader>gcn", "<Plug>(git-conflict-none)", desc = "Conflict: Choose None" },
+      { "<leader>gcq", "<cmd>GitConflictListQf<cr>", desc = "Conflict: List to Quickfix" },
     },
   },
 

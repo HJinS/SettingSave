@@ -20,8 +20,6 @@
 
 ## 📂 파일 탐색 및 프로젝트 관리
 
-현대적인 탐색 도구들을 상황에 맞게 골라 사용할 수 있습니다.
-
 | 단축키 | 도구 | 사용법 |
 | :--- | :--- | :--- |
 | `<C-t>` | **Nvim-Tree** | 왼쪽 사이드바 탐색기 토글 |
@@ -34,63 +32,65 @@
 
 ---
 
-## 🪟 화면 분할 및 창 관리 (Windows)
+## 🪟 화면 분할 및 창 관리 (Smart-Splits)
 
-화면을 나누어 여러 파일을 동시에 보거나 관리할 때 사용합니다. (현재 Neovim 기본 단축키를 사용합니다.)
+`Smart-Splits` 도입으로 창 이동과 크기 조절이 훨씬 직관적입니다. (터미널 창과도 연동 가능)
 
 | 단축키 | 동작 | 설명 |
 | :--- | :--- | :--- |
+| `<C-h/j/k/l>` | **창 이동** | 왼쪽/아래/위/오른쪽 창으로 즉시 이동 (기존 `<C-w>` 대체) |
+| `<A-h/j/k/l>` | **크기 조절** | Alt + 방향키로 활성 창의 너비/높이를 조절합니다. |
 | `<C-w>s` | **수평 분할** | 현재 창을 위아래로 나눕니다. |
 | `<C-w>v` | **수직 분할** | 현재 창을 좌우로 나눕니다. |
-| `<C-w>q` | **창 닫기** | 현재 활성화된 창을 닫습니다. (또는 `:q`) |
-| `<C-w>w` | **창 순환** | 다음 창으로 커서를 이동합니다. |
-| `<C-w>h/j/k/l` | **방향 이동** | 왼쪽/아래/위/오른쪽 창으로 즉시 이동합니다. |
 | `<leader>dc` | **비교(Diff)** | 현재 파일을 다른 파일과 선택하여 수직 분할로 비교합니다. |
 
 ---
 
 ## 📑 버퍼 및 탭 관리 (Buffers & Tabs)
 
-열려 있는 파일(버퍼)과 레이아웃(탭) 사이를 빠르게 이동합니다.
-
 | 단축키 | 대상 | 동작 |
 | :--- | :--- | :--- |
-| `<C-h>` / `<C-l>` | **버퍼** | 이전/다음 버퍼(파일)로 즉시 전환 |
-| `<C-j>` / `<C-k>` | **탭** | 이전/다음 탭 레이아웃으로 이동 |
-| `<S-h>` / `<S-l>` | **닫기** | 현재 버퍼를 안전하게 닫기 (화면 레이아웃 유지) |
+| `<S-h>` / `<S-l>` | **버퍼 이동** | 이전/다음 버퍼(파일)로 즉시 전환 |
+| `<leader>1~9` | **버퍼 점프** | 상단 바에 표시된 숫자로 즉시 이동 |
+| `<leader>bd` | **닫기** | 현재 버퍼를 안전하게 닫기 (화면 레이아웃 유지) |
+| `<C-j>` / `<C-k>` | **탭 이동** | 이전/다음 탭 레이아웃으로 이동 |
 | `<leader>bb` | **목록** | 현재 열려 있는 모든 버퍼 목록 보기 |
 
 ---
 
-## 💻 코드 개발 및 LSP (Java/Kotlin/Python)
+## 💻 코드 개발 및 AI Assistant
 
-`coc.nvim`을 기반으로 강력한 IDE 기능을 제공합니다.
-
-### 탐색 및 확인
-*   `gd`: **Go to Definition** - 정의로 이동
+### 🔍 탐색 및 확인 (COC)
+*   `gd`: **Definition** - 정의로 이동
 *   `gy`: **Type Definition** - 타입 정의로 이동
 *   `gi`: **Implementation** - 인터페이스 구현체로 이동
 *   `gr`: **References** - 사용된 모든 곳 목록 확인
 *   `K`: **Hover Docs** - 심볼의 문서나 타입 정보를 팝업으로 확인
 
-### 편집 및 리팩토링
-*   `<leader>rn`: **Rename** - 심볼 이름 변경 (LSP 기반, 프로젝트 전체 반영)
-*   `:%s/old/new/g`: **전체 변경** - 현재 파일의 `old`를 `new`로 일괄 변경 (Vim 기본)
-*   `:%s/old/new/gc`: **확인하며 변경** - 하나씩 확인(y/n)하며 일괄 변경
-*   `<leader>sr`: **Grug-far** - 프로젝트 전체 찾기 및 바꾸기 (강력한 UI 제공)
+### 📝 편집 및 리팩토링
+*   `:%s/old/new/g`: **전체 치환** - 현재 파일 내 `old`를 `new`로 모두 변경
+*   `<leader>rn`: **Rename** - 심볼 이름 변경 (프로젝트 전체 반영)
 *   `<leader>ca`: **Code Action** - 퀵픽스, 임포트 추가 등
-*   `<leader>re`: **Extract Function** - (Visual 모드) 선택 영역을 함수로 추출
-*   `<leader>rv`: **Extract Variable** - (Visual 모드) 선택 영역을 변수로 추출
 *   `<leader>co`: **Organize Imports** - (Java) 불필요한 임포트 제거 및 정렬
+*   `<leader>sr`: **Grug-far** - 프로젝트 전체 찾기 및 바꾸기 (강력한 UI 제공)
 *   `gcc` / `gc`: **Comment** - 한 줄 또는 블록 주석 토글
+*   `<leader>re`: **Extract Function** - (Visual 모드) 함수 추출
+*   `<leader>rv`: **Extract Variable** - (Visual 모드) 변수 추출
+*   `<leader>ri`: **Inline Variable** - 변수 인라인화
 
-> **💡 Tip: 현재 단어 즉시 수정하기**
-> 수정할 단어 위에 커서를 두고 `:%s/` 입력 후 `<C-r><C-w>`를 누르면 현재 단어가 자동 입력됩니다. 그 뒤에 `/바꿀단어/g`를 붙여 완성하세요.
+### 🤖 AI 및 자동화
+*   `<leader>aa`: **Avante Ask** - (Cursor IDE 스타일) 코드 수정 및 질문
+*   `<leader>ae`: **Avante Edit** - (Visual 모드) 선택 영역 AI 수정 제안
+*   `<leader>a`: **AI Chat** - CodeCompanion 채팅창 토글
+*   `<leader>m`: **TreeSJ Toggle** - 코드 블록 한 줄로 합치기 / 펼치기
+*   `<leader>mj / mk`: **Multi-Cursor Add** - 아래 / 위로 커서 추가
+*   `<leader>mn / ma`: **Multi-Cursor Match** - 다음 일치 단어 / 모든 일치 단어에 커서 추가
+*   `Esc`: **Clear Cursors** - 멀티 커서 해제
 
-### Surround (감싸기 편집)
-*   `ysiw(`: 단어를 `(`로 감싸기 (**Y**ou **S**urround **I**nner **W**ord)
-*   `ds"`: 감싸고 있는 `"` 삭제 (**D**elete **S**urround)
-*   `cs"'`: `" `를 `'`로 변경 (**C**hange **S**urround)
+### 괄호 감싸기 (Surround)
+*   `ysiw(`: 단어를 `(`로 감싸기
+*   `ds"`: 감싸고 있는 `"` 삭제
+*   `cs"'`: `" `를 `'`로 변경
 
 ---
 
@@ -114,18 +114,22 @@
 | `<leader>gd` | **Diffview** | 현재 변경 사항을 시각적으로 리뷰 |
 | `<leader>gh` | **History** | 파일의 수정 이력(History) 확인 |
 | `<leader>gl` | **Blame** | 현재 줄을 누가 수정했는지 확인 |
+| `[x` / `]x` | **Conflict Move** | 이전/다음 Git 충돌 위치로 이동 |
+| `<leader>gco` | **Conflict Ours** | 충돌 해결: 우리 쪽(Ours) 코드 선택 |
+| `<leader>gct` | **Conflict Theirs**| 충돌 해결: 그쪽(Theirs) 코드 선택 |
+| `<leader>gcb` | **Conflict Both** | 충돌 해결: 양쪽 코드 모두 유지 |
 | `<C-2>` | **Terminal** | 하단에 작은 터미널 토글 |
 | `to` | **ToggleTerm** | 중앙 플로팅 터미널 토글 |
 
 ---
 
-## ⌨️ 기타 유틸리티
+## ✨ 비주얼 및 특수 효과
 
-*   `s`: **Flash Jump** - 화면에 보이는 특정 단어로 즉시 점프
-*   `<leader>u`: **Undotree** - 파일의 모든 수정 이력을 트리 형태로 시각화 (실수 복구 최강)
-*   `<leader>sr`: **Grug-far** - 프로젝트 전체 찾기 및 바꾸기 (강력한 UI)
-*   `<leader>a`: **AI Assistant** - CodeCompanion 채팅창 토글
-*   `<leader>dc`: **Diff Compare** - 현재 파일을 다른 파일과 선택 비교
+*   **Smear Cursor**: 커서 이동 시 부드러운 잉크 번짐 효과 적용
+*   **Colorful Winsep**: 현재 활성화된 창의 경계선 강조
+*   **Snacks Scroll**: 현대적인 스무스 스크롤 애니메이션 (neoscroll 대체)
+*   **Flash Jump (`s`)**: 화면 내 어디든 초고속 점프
+*   **Undotree (`<leader>u`)**: 수정 이력 트리 시각화
 
 ---
 

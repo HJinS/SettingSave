@@ -73,6 +73,49 @@ return {
     end,
   },
 
+  -- Avante.nvim (Cursor-like AI Experience)
+  {
+    "yetone/avante.nvim",
+    event = "VeryLazy",
+    lazy = false,
+    version = false, -- 최신 기능 사용을 위해 마스터 브랜치 권장
+    opts = {
+      provider = "openai", -- 기본적으로 openai 구조를 따르는 다른 모델 사용 가능
+      auto_suggestions_provider = "openai",
+    },
+    build = "make",
+    dependencies = {
+      "stevearc/dressing.nvim",
+      "nvim-lua/plenary.nvim",
+      "MunifTanjim/nui.nvim",
+      "hrsh7th/nvim-cmp",
+      "nvim-tree/nvim-web-devicons",
+      "zbirenbaum/copilot.lua",
+      {
+        "HakonHarnes/img-clip.nvim",
+        event = "VeryLazy",
+        opts = {
+          default = {
+            embed_image_as_base64 = false,
+            prompt_for_file_name = false,
+            drag_and_drop = { insert_mode = true },
+            use_absolute_path = true,
+          },
+        },
+      },
+      {
+        "MeanderingProgrammer/render-markdown.nvim",
+        opts = { file_types = { "markdown", "Avante" } },
+        ft = { "markdown", "Avante" },
+      },
+    },
+    keys = {
+      { "<leader>aa", function() require("avante.api").ask() end, desc = "Avante Ask", mode = { "n", "v" } },
+      { "<leader>ar", function() require("avante.api").refresh() end, desc = "Avante Refresh" },
+      { "<leader>ae", function() require("avante.api").edit() end, desc = "Avante Edit", mode = "v" },
+    },
+  },
+
   -- DAP (디버깅 도구)
   {
     "mfussenegger/nvim-dap",
@@ -177,8 +220,16 @@ return {
       spec = {
         { "<leader>t", group = "test" },
         { "<leader>c", group = "code/ai", mode = { "n", "v" } },
+        { "<leader>a", group = "avante", mode = { "n", "v" } },
+        { "<leader>b", group = "buffer" },
+        { "<leader>l", group = "lsp/coc" },
+        { "<leader>m", group = "multi-cursor/treesj" },
         { "<leader>r", group = "refactor", mode = { "n", "x" } },
         { "<leader>d", group = "debug" },
+        { "<leader>g", group = "git" },
+        { "<leader>gc", group = "conflict" },
+        { "<leader>s", group = "search" },
+        { "<leader>x", group = "trouble" },
       },
     },
   },
