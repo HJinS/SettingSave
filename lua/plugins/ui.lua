@@ -113,6 +113,7 @@ return {
       quickfile = { enabled = true },
       statuscolumn = { enabled = false }, -- 마크 표시 방지를 위해 비활성화
       words = { enabled = true },
+      scroll = { enabled = true }, -- 스무스 스크롤 활성화
       styles = {
         notification = {
           wo = { wrap = true }
@@ -122,6 +123,54 @@ return {
     keys = {
       { "<leader>n",  function() Snacks.notifier.show_history() end, desc = "Notification History" },
       { "<leader>un", function() Snacks.notifier.hide() end, desc = "Dismiss All Notifications" },
+    },
+  },
+
+  -- Smear Cursor (깔쌈한 커서 애니메이션)
+  {
+    "sphamba/smear-cursor.nvim",
+    opts = {
+      cursor_color = "#d20f39", -- Catppuccin Latte Red
+      stiffness = 0.8,
+      trailing_stiffness = 0.5,
+    },
+  },
+
+  -- Colorful Window Separators (현재 창 경계선 강조)
+  {
+    "nvim-zh/colorful-winsep.nvim",
+    config = true,
+    event = { "WinNew" },
+  },
+
+  -- Dropbar (클릭 가능한 브레드크럼)
+  {
+    "Bekaboo/dropbar.nvim",
+    dependencies = {
+      "nvim-telescope/telescope-fzf-native.nvim",
+      "nvim-tree/nvim-web-devicons",
+    },
+    config = function()
+      require("dropbar").setup()
+    end,
+  },
+
+  -- Modes (모드별 라인 색상 강조)
+  {
+    "mvllow/modes.nvim",
+    tag = "v0.2.0",
+    opts = {
+      colors = {
+        copy = "#f5a97f", -- Catppuccin Peach
+        delete = "#ed8796", -- Catppuccin Red
+        insert = "#8bd5ca", -- Catppuccin Teal
+        visual = "#c6a0f6", -- Catppuccin Mauve
+      },
+      line_opacity = 0.15,
+      set_cursorline = true,
+      set_cursorcolumn = false,
+      set_number = true,
+      ignore_filetypes = { "NvimTree", "TelescopePrompt" },
     },
   },
 
@@ -218,6 +267,7 @@ return {
       require("bufferline").setup({
         options = {
           mode = "buffers",
+          numbers = "ordinal", -- 상단 바에 순서대로 번호 표시
           separator_style = "slant",
           offsets = { { filetype = "NvimTree", text = "File Explorer", text_align = "left", separator = true } },
         },
@@ -245,18 +295,6 @@ return {
     dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
     opts = {},
     ft = { "markdown" },
-  },
-
-  -- Neoscroll (부드러운 스크롤 애니메이션)
-  {
-    "karb94/neoscroll.nvim",
-    config = function()
-      require('neoscroll').setup({
-        -- 모든 기본 단축키 매핑 비활성화 (마우스 스크롤 애니메이션만 유지)
-        mappings = {},
-        excluded_filetypes = { "NvimTree", "aerial" },
-      })
-    end
   },
 
   -- Nvim-Colorizer (코드 내 색상 시각화)
