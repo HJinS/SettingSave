@@ -4,38 +4,61 @@ return {
   lazy = false,
   dependencies = { "nvim-tree/nvim-web-devicons" },
   config = function()
+    local api = require("nvim-tree.api")
+
     require("nvim-tree").setup({
-      sync_root_with_cwd = false, -- 루트 고정 (스택 방지)
-      respect_buf_cwd = false,
-      update_focused_file = {
-        enable = true,
-        update_root = false, -- 포커스는 하되 루트는 바꾸지 않음
-      },
+      on_attach = function(bufnr)
+        api.config.mappings.default_on_attach(bufnr)
+        -- 버퍼가 목록에 남지 않도록 설정
+        vim.api.nvim_buf_set_option(bufnr, "buflisted", false)
+        vim.api.nvim_buf_set_option(bufnr, "bufhidden", "wipe")
+      end,
+      sync_root_with_cwd = true,
+      respect_buf_cwd = true,
       view = {
         width = 30,
         side = "left",
       },
-      renderer = {
-        group_empty = true,
-        highlight_opened_files = "all",
+      actions = {
+        open_file = {
+          quit_on_open = false,
+        },
       },
-      -- 세션 복원 시 트리가 꼬이는 것을 방지하기 위해 
-      -- nvim-tree가 이미 열려 있으면 다시 열지 않도록 설정
     })
 
-    -- [해결] 마지막 창이 nvim-tree일 때 자동으로 Neovim 종료
+    -- [핵심] 스택 방지용 커스텀 토글 함수
+    local function smart_tree_toggle()
+      if api.tree.is_visible() then
+        api.tree.close()
+        -- 닫은 후 혹시 남아있을지 모르는 NvimTree 타입의 모든 버퍼 삭제
+        vim.schedule(function()
+          for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+            if vim.api.nvim_buf_get_option(buf, "filetype") == "NvimTree" then
+              vim.cmd("silent! bwipeout " .. buf)
+            end
+          end
+        end)
+      else
+        api.tree.open()
+        vim.cmd("wincmd p")
+      end
+    end
+
+    -- [핵심] 종료 시 트리 무시 로직
     vim.api.nvim_create_autocmd("BufEnter", {
       group = vim.api.nvim_create_augroup("NvimTreeClose", { clear = true }),
-      pattern = "*",
       callback = function()
-        local layout = vim.api.nvim_call_function("winlayout", {})
-        if layout[1] == "leaf" and vim.api.nvim_buf_get_option(vim.api.nvim_win_get_buf(layout[2]), "filetype") == "NvimTree" and layout[3] == nil then
-          vim.cmd("confirm quit")
+        local wins = vim.api.nvim_list_wins()
+        if #wins == 1 then
+          local buf = vim.api.nvim_win_get_buf(wins[1])
+          if vim.api.nvim_buf_get_option(buf, "filetype") == "NvimTree" then
+            vim.cmd("silent! qa")
+          end
         end
       end,
     })
 
-    -- 단축키
-    vim.keymap.set("n", "<C-t>", ":NvimTreeToggle<CR>", { silent = true })
+    -- 단축키 매핑 (커스텀 함수 사용)
+    vim.keymap.set("n", "<C-t>", smart_tree_toggle, { silent = true, desc = "Smart NvimTree Toggle" })
   end,
 }

@@ -52,6 +52,10 @@ return {
       keyset("n", "<leader>rn", "<Plug>(coc-rename)", { silent = true, desc = "Rename" })
       keyset("n", "<leader>qf", "<Plug>(coc-fix-current)", { silent = true, desc = "Quickfix" })
 
+      -- 코드 액션 및 임포트 정리
+      keyset("n", "<leader>ca", "<Plug>(coc-codeaction-cursor)", { silent = true, desc = "Code Action (Cursor)" })
+      keyset("n", "<leader>co", ":call CocAction('organizeImport')<CR>", { silent = true, desc = "Organize Imports" })
+
       -- 자동완성 TAB 설정
       function _G.check_back_space()
         local col = vim.fn.col('.') - 1
@@ -61,7 +65,11 @@ return {
       local opts_expr = { silent = true, noremap = true, expr = true, replace_keycodes = false }
       keyset("i", "<TAB>", 'coc#pum#visible() ? coc#pum#next(1) : v:lua.check_back_space() ? "<TAB>" : coc#refresh()', opts_expr)
       keyset("i", "<S-TAB>", 'coc#pum#visible() ? coc#pum#prev(1) : "<C-h>"', opts_expr)
-      keyset("i", "<CR>", 'coc#pum#visible() ? coc#pum#confirm() : "<C-g>u<CR><c-r>=coc#on_enter()<CR>"', opts_expr)
+
+      -- Enter 매핑: Vimscript 함수를 직접 사용하여 충돌 방지
+      vim.cmd([[
+        inoremap <silent><expr> <cr> coc#pum#visible() ? coc#pum#confirm() : "\<C-g>u\<CR>\<c-r>=coc#on_enter()\<CR>"
+      ]])
     end,
   },
 
@@ -109,7 +117,18 @@ return {
   { "numToStr/Comment.nvim", opts = {}, lazy = false },
 
   -- Autopairs (괄호 자동 닫기)
-  { "windwp/nvim-autopairs", event = "InsertEnter", opts = {} },
+  { 
+    "windwp/nvim-autopairs", 
+    event = "InsertEnter", 
+    config = function()
+      require("nvim-autopairs").setup({
+        check_ts = true,
+        disable_filetype = { "TelescopePrompt" },
+        -- nvim-autopairs가 Enter를 가로채지 않도록 강제 (coc가 처리하게 함)
+        map_cr = false, 
+      })
+    end
+  },
 
   -- Refactoring.nvim (코드 리팩토링 자동화)
   {
