@@ -1,4 +1,5 @@
 {
+	"coc.preferences.rootPatterns": [".git", "gradlew", "build.gradle.kts", "build.gradle", "pom.xml"],
 	"diagnostic.errorSign": "✖",
 	"diagnostic.hintSign": "➤",
 	"diagnostic.infoSign": "ℹ",
@@ -56,18 +57,8 @@
 	"java.autobuild.enabled": false,
 	"java.import.gradle.enabled": true,
 	"java.import.maven.enabled": true,
-	"java.jdt.ls.java.home": "/Users/jin/.sdkman/candidates/java/21.0.10-tem",
 	"java.jdt.ls.vmargs": "-Xmx4G -Xms1G -XX:+UseG1GC -Dsun.zip.disableMemoryMapping=true",
 	"coc.preferences.maxCompleteItems": 100,
-	"java.configuration.runtimes": [
-		{
-			"name": "JavaSE-21",
-			"path": "/Users/jin/.sdkman/candidates/java/21.0.10-tem",
-			"default": true
-		}
-	],
-	"languageserver": {
-  },
 	"java.imports.gradle.wrapper.checksums": [
     {
       "sha256": "55243ef57851f12b070ad14f7f5bb8302daceeebc5bce5ece5fa6edb23e1145c",
@@ -80,14 +71,20 @@
   ],
   "java.import.gradle.wrapper.enabled": true,
   "java.project.importOnFirstTime": "automatic",
-  "java.autobuild.enabled": true,
-  "suggest.floatConfig": { "border": true, "rounded": true },
-  "hover.floatConfig": { "border": true, "rounded": true },
-  "diagnostic.floatConfig": { "border": true, "rounded": true },
-  "signature.floatConfig": { "border": true, "rounded": true },
-  "list.floatConfig": {
-    "border": true,
-    "rounded": true
-  },
-  "snippets.ultisnips.pythonPrompt": false
+  "java.import.gradle.offline.enabled": false,
+  "kotlin.import.gradle.enabled": true,
+  "kotlin.completion.autoImport.enabled": true,
+  "kotlin.indexing.enabled": true,
+  "kotlin.externalSources.enabled": true,
+  "kotlin.compiler.jvm.target": "21",
+  "kotlin.trace.server": "verbose",
+  "suggest.noselect": false,
+  "suggest.enablePreselect": true,
+  "suggest.selection": "recentlyUsed",
+  "suggest.timeout": 500,
+  "suggest.detailField": "preview",
+  "suggest.labelMaxLength": 60,
+  "javascript.suggest.autoImports": true,
+  "typescript.suggest.autoImports": true,
+  "python.analysis.indexing": true
 }

@@ -10,6 +10,7 @@
 2. 특정 설정을 변경 할 시에 요구사항과 관련이 없는 다른 기능은 건드리지 않도록 할 것
 3. neovim 종료시 모든 관련 리소스 정리가 잘 되어야 할것
 4. 모든 설정을 변경 혹은 이슈 확인/해결 시에 initial_settings.sh 랑 GEMINI.md 업데이트 할 것
+5. 단축키 변경 사항이 있을 경우 README.md 에 설명 업데이트 할 것
 
 ## 🏗️ 1. 개발 환경 아키텍처 (Environment Models)
 
@@ -80,9 +81,19 @@
 
 - **조치**: `lua/config/keymaps.lua`에 언어별 자동 분기 기능을 가진 테스트 런너 구현. Kotlin 프로젝트(`jsDB`)에서 별도 플러그인 없이 Kotest 실행 가능.
 
-### **[Resolved] nvim-tree 종료 편의성**
+### **[Resolved] nvim-tree 종료 편의성 및 스택 문제**
 
-- **조치**: `BufEnter` 이벤트를 통한 스마트 종료 로직 적용. `:q` 한 번으로 트리 창까지 포함해 전체 종료됨.
+- **조치**: `smart_tree_toggle` 커스텀 함수를 도입하여 트리를 닫을 때 `NvimTree` 버퍼를 강제 삭제(`bwipeout`)함으로써 `:q`를 여러 번 해야 했던 스택 문제 해결. 또한 트리를 열 때 커서가 편집기에 유지되도록 개선.
+### **[Resolved] 자동완성(coc.nvim) 편의성 개선**
+
+- **조치**: `suggest.noselect: false` 및 `recentlyUsed` 설정을 통해 자동완성 목록이 뜨면 첫 번째 항목이 즉시 선택되어 `<Enter>`만으로 바로 입력 가능하도록 개선.
+
+### [Update] 사용자 가이드(README.md) 보강
+
+- **조치**: 화면 분할(Windows), 버퍼 및 탭 관리 단축키 섹션을 추가하여 실무 활용도를 높임.
+- **조치**: Neovim 단어 일괄 수정 가이드 추가. Vim 기본 명령어(`:%s`), LSP 기반 Rename(`<leader>rn`), 프로젝트 전체 변경(`Grug-far`) 설명을 추가하고 `<C-r><C-w>`를 활용한 팁 포함.
+
+---
 
 ### **[Issue] Kotlin/Kotest 테스트 실행 기능 오작동 (jsDB)**
 
