@@ -21,7 +21,8 @@
 - **Plugin Manager**: `lazy.nvim`
 - **Formatting**: `conform.nvim` (Auto-format on save 활성화)
 - **Key Binding Logic**:
-  - `c` 계열 명령어가 `d` (Delete without yank)로 매핑됨.
+  - `Q` 또는 `<leader>bd`는 레이아웃을 유지하며 버퍼를 삭제(`Snacks.bufdelete`).
+  - `c`와 `d`는 Vim 기본 동작(Change/Delete)을 따름.
   - `<C-t>`는 `nvim-tree` 전용.
   - `<C-2>`는 하단 터미널 토글.
   - `gd`, `gi`, `gr` 등은 `coc.nvim` 기반 전역 매핑 사용.
@@ -46,7 +47,7 @@
 1. **TagBar 사용 금지**: 심볼 탐색은 반드시 `Telescope lsp_document_symbols`, `Trouble`, 또는 `Outline`을 제안할 것.
 2. **<C-t> 매핑 수정 금지**: 해당 키는 `nvim-tree`를 위해 예약됨.
 3. **Vimscript 지양**: 모든 설정 제안은 `Lua`로 작성하며, `lua/plugins/*.lua` 구조를 따를 것.
-4. **일반적인 d/c 설명 주의**: 사용자의 `c`는 삭제, `d`는 일반 동작임을 인지하고 가이드할 것.
+4. **c/d 매핑 주의**: 과거 `c`를 `d`로 매핑했으나 현재는 표준 Vim 동작을 사용하므로, 관련 가이드 시 표준 동작(Change/Delete)을 전제로 할 것.
 
 ---
 
@@ -87,6 +88,11 @@
 ### **[Resolved] 자동완성(coc.nvim) 편의성 개선**
 
 - **조치**: `suggest.noselect: false` 및 `recentlyUsed` 설정을 통해 자동완성 목록이 뜨면 첫 번째 항목이 즉시 선택되어 `<Enter>`만으로 바로 입력 가능하도록 개선.
+
+### **[Resolved] 버퍼 관리 편의성 및 편집 표준화**
+
+- **조치**: `Snacks.bufdelete`를 도입하여 `Q` 또는 `<leader>bd`로 창 레이아웃 깨짐 없이 버퍼를 닫을 수 있도록 개선. `<leader>bo`를 통해 현재 버퍼 외 모두 닫기 기능 추가.
+- **조치**: `c`를 `d`로 강제 매핑했던 설정을 삭제하여 Vim 표준 동작(Change 후 입력 모드 전환)으로 복구.
 
 ### [Update] 사용자 가이드(README.md) 보강
 

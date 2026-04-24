@@ -15,8 +15,10 @@ keymap("n", "<S-l>", ":bn<CR>", { silent = true, desc = "Next Buffer" })
 -- <Ctrl + e> 최근 파일 목록 열기 (FZF)
 keymap("n", "<C-e>", "<cmd>FzfLua oldfiles<CR>", { silent = true, desc = "Recent Files (FZF)" })
 
--- <leader>bd 를 눌러서 현재 버퍼 삭제
-keymap("n", "<leader>bd", ":bp<bar>sp<bar>bn<bar>bd<CR>", { silent = true, desc = "Delete Buffer" })
+-- 버퍼 관리 (Snacks.bufdelete 활용 - 레이아웃 유지)
+keymap("n", "Q", function() Snacks.bufdelete() end, { desc = "Delete Buffer" })
+keymap("n", "<leader>bd", function() Snacks.bufdelete() end, { desc = "Delete Buffer" })
+keymap("n", "<leader>bo", function() Snacks.bufdelete.other() end, { desc = "Delete Other Buffers" })
 
 -- <leader>1 ~ 9 를 눌러서 해당 순서의 버퍼로 즉시 이동
 for i = 1, 9 do
@@ -32,12 +34,6 @@ keymap("n", "<C-2>", function()
     vim.opt_local.number = false
     vim.fn.feedkeys("iLS_COLORS=$LS_COLORS:'di=1;33:ln=36'\r", "n")
 end, { silent = true, desc = "Bottom Terminal Setup" })
-
--- yank 에 영향을 주는 d/c 명령 수정 (기존 init.vim 설정 유지)
-keymap("n", "c", "d", { noremap = true })
-keymap("v", "c", "d", { noremap = true })
-keymap("n", "cc", "dd", { noremap = true })
-keymap("n", "C", "Dv;", { noremap = true })
 
 -- 프로젝트 검색 단축 명령어 (기존 init.vim 설정 복구)
 vim.api.nvim_create_user_command("PR", "Telescope neovim-project discover", {})
