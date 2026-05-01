@@ -127,15 +127,6 @@ return {
     },
   },
 
-  -- Smear Cursor (깔쌈한 커서 애니메이션)
-  {
-    "sphamba/smear-cursor.nvim",
-    opts = {
-      cursor_color = "#d20f39", -- Catppuccin Latte Red
-      stiffness = 0.8,
-      trailing_stiffness = 0.5,
-    },
-  },
 
   -- Colorful Window Separators (현재 창 경계선 강조)
   {
@@ -196,7 +187,7 @@ return {
     end,
     opts = {
       highlight = true,
-      separator = " > ",
+      separator = "  ", -- > 대신 안전한 아이콘 사용
       depth_limit = 5,
     },
   },
@@ -209,9 +200,11 @@ return {
       "SmiteshP/nvim-navic",
     },
     config = function()
-      -- COC 상태 정보를 가져오는 함수 (인덱싱 진행률 등)
+      -- COC 상태 정보를 가져오는 함수 (인덱싱 진행률 등) - 안전하게 처리
       local function coc_status()
-        return vim.g.coc_status or ""
+        local status = vim.g.coc_status or ""
+        -- 제어 문자 및 문제가 될 수 있는 문자 제거 (E539 방지)
+        return status:gsub("[<>]", "")
       end
 
       -- COC 진단 정보를 가져오는 함수
@@ -242,7 +235,7 @@ return {
           },
           lualine_c = { 
             { 
-              function() return vim.g.coc_status or "" end, 
+              coc_status, 
               color = { fg = "#fab387" } 
             },
             { coc_diagnostic, color = { fg = "#ff6c6b" } },

@@ -94,6 +94,16 @@
 - **조치**: `Snacks.bufdelete`를 도입하여 `Q` 또는 `<leader>bd`로 창 레이아웃 깨짐 없이 버퍼를 닫을 수 있도록 개선. `<leader>bo`를 통해 현재 버퍼 외 모두 닫기 기능 추가.
 - **조치**: `c`를 `d`로 강제 매핑했던 설정을 삭제하여 Vim 표준 동작(Change 후 입력 모드 전환)으로 복구.
 
+### **[Known Issue] Kotlin 'JAVA_MODULE_DOES_NOT_EXPORT_PACKAGE' 에러**
+
+- **현상**: Neovim에서 Kotlin 개발 시 JDK 17+ 모듈 시스템 캡슐화로 인해 `java.base`가 `kotlin.collections`를 내보내지 않는다는 에러 발생.
+- **원인 분석**: KLS(Kotlin Language Server)와 JDK 21 간의 내부 매핑 버그로 판단됨. 설정(`vmargs`, `java.home` 등)으로는 해결에 한계가 있음.
+- **권장 조치**: 
+    - 파일 상단에 `@file:Suppress("JAVA_MODULE_DOES_NOT_EXPORT_PACKAGE")` 추가.
+    - `coc-settings.json`에는 최소한의 핵심 `--add-opens` 설정 유지.
+    - 향후 KLS 또는 `coc-kotlin` 업데이트 시 재검증 필요.
+- **현재 상태**: [In Progress] (사용자 확인 전까지 유지)
+
 ### [Update] 사용자 가이드(README.md) 보강
 
 - **조치**: 화면 분할(Windows), 버퍼 및 탭 관리 단축키 섹션을 추가하여 실무 활용도를 높임.
@@ -101,11 +111,13 @@
 
 ---
 
-### **[Issue] Kotlin/Kotest 테스트 실행 기능 오작동 (jsDB)**
+### **[Resolved] 커서 설정 최적화 및 플러그인 정리**
 
-- **현황**: `lua/config/keymaps.lua`에 구현된 Kotlin 테스트 실행 로직이 `jsDB` 프로젝트에서 정상적으로 동작하지 않음.
-- **조치 내역**: Gradle Wrapper(`gradlew`) 자동 탐색 및 Kotest 테스트 이름 추출 로직을 추가했으나, 실제 실행 시 테스트가 제대로 트리거되지 않는 문제 발생.
-- **확인 필요**: Kotest의 백틱(`` ` ``) 기반 테스트 이름 인식 여부, 멀티 모듈 환경에서의 정확한 프로젝트 루트 탐색 로직 재점검 필요.
+- **조치**: 커서 애니메이션 플러그인(`smear-cursor`, `smoothcursor`)을 테스트 후, 사용자 요청에 따라 모두 제거하여 순정 커서 상태 유지 및 불필요한 리소스 사용 방지.
+
+### **[Resolved] Obsidian 설치 및 폰트 설정 자동화**
+
+- **조치**: `initial-config.sh`에 Obsidian 설치(`brew cask`) 및 `obsidian-font-setting.css` 심볼릭 링크 설정을 추가하여 초기 환경 구축 자동화.
 
 ---
 

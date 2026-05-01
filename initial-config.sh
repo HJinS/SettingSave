@@ -7,10 +7,10 @@
 # 1. 패키지 매니저 및 기본 도구 설치 (Homebrew)
 echo "Installing base packages..."
 brew install git zsh pyenv pyenv-virtualenv awscli kubectl kubecolor k9s vim nvm fzf krew openssl node bash bat
-brew install ripgrep fd stylua lazygit tree-sitter tree-sitter-cli
+brew install ripgrep fd stylua lazygit tree-sitter tree-sitter-cli gemini-cli
 
 # 2. GUI 애플리케이션 설치
-brew install --cask kitty font-noto-nerd-font font-0xproto-nerd-font karabiner-elements rectangle
+brew install --cask kitty font-noto-nerd-font font-0xproto-nerd-font karabiner-elements rectangle obsidian google-gemini claude claude-code
 
 # 3. Oh My Zsh 설치
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
@@ -19,7 +19,7 @@ if [ ! -d "$HOME/.oh-my-zsh" ]; then
 fi
 
 # 4. 설정 디렉토리 생성
-mkdir -p ~/.config/kitty ~/.config/karabiner ~/.config/nvim ~/.config/coc
+mkdir -p ~/.config/kitty ~/.config/karabiner ~/.config/nvim ~/.config/coc ~/.config/obsidian/snippets
 
 # 5. 설정 파일 심볼릭 링크 생성 (강제 적용)
 echo "Creating symbolic links..."
@@ -27,6 +27,7 @@ ln -sf $(pwd)/.zshrc ~/.zshrc
 ln -sf $(pwd)/karabiner.json ~/.config/karabiner/karabiner.json
 ln -sf $(pwd)/kitty.conf ~/.config/kitty/kitty.conf
 ln -sf $(pwd)/coc-settings.json ~/.config/nvim/coc-settings.json
+ln -sf $(pwd)/obsidian-font-setting.css ~/.config/obsidian/snippets/obsidian-font-setting.css
 
 # 6. Neovim 설정 링크
 if [ -d ~/.config/nvim ] && [ ! -L ~/.config/nvim ]; then
