@@ -1,90 +1,57 @@
 {
-	"coc.preferences.rootPatterns": [".git", "gradlew", "build.gradle.kts", "build.gradle", "pom.xml"],
-	"diagnostic.errorSign": "✖",
-	"diagnostic.hintSign": "➤",
-	"diagnostic.infoSign": "ℹ",
-	"diagnostic.warningSign": "⚠",
-	"pyright.enable": true,
-	"python.analysis.diagnosticSeverityOverrides": {
-		"reportGeneralTypeIssues": false,
-		"reportFunctionMemberAccess": false,
-		"reportOptionalMemberAccess": false,
-		"reportOptionalCall": false
-	},
-	"python.linting.flake8Enabled": true,
-	"python.linting.pydocstyleEnabled": true,
-	"pyright.testing.provider": "pytest",
-	"java.saveActions.organizeImports": true,
-	"java.enabled": true,
-	"java.import.exclusions": [
-		"**/node_modules/**",
-		"**/.git/**",
-		"**/build/**",
-		"**/target/**",
-		"**/bin/**",
-		"**/.metadata/**",
-		"**/.settings/**",
-		"**/.gradle/**",
-		"**/.idea/**",
-		"**/out/**",
-		"**/dist/**"
-	],
-	"java.project.importIgnore": [
-		"**/node_modules/**",
-		"**/.git/**",
-		"**/build/**",
-		"**/target/**",
-		"**/bin/**",
-		"**/.gradle/**",
-		"**/.idea/**"
-	],
-	"java.import.exclusions": [
-		"**/node_modules/**",
-		"**/.git/**",
-		"**/build/**",
-		"**/target/**",
-		"**/bin/**",
-		"**/.metadata/**",
-		"**/.settings/**",
-		"**/.gradle/**",
-		"**/.idea/**",
-		"**/out/**",
-		"**/dist/**",
-		"**/documentation/**",
-		"**/SUPPORT.adoc",
-		"**/README.adoc"
-	],
-	"java.autobuild.enabled": false,
-	"java.import.gradle.enabled": true,
-	"java.import.maven.enabled": true,
-	"java.jdt.ls.vmargs": "-Xmx4G -Xms1G -XX:+UseG1GC -Dsun.zip.disableMemoryMapping=true",
-	"coc.preferences.maxCompleteItems": 100,
-	"java.imports.gradle.wrapper.checksums": [
-    {
-      "sha256": "55243ef57851f12b070ad14f7f5bb8302daceeebc5bce5ece5fa6edb23e1145c",
-      "allowed": true
-    },
-    {
-      "sha256": "*",
-      "allowed": true
-    }
+  "coc.preferences.rootPatterns": [
+    ".git",
+    "gradlew",
+    "build.gradle.kts",
+    "build.gradle",
+    "pom.xml"
   ],
-  "java.import.gradle.wrapper.enabled": true,
-  "java.project.importOnFirstTime": "automatic",
-  "java.import.gradle.offline.enabled": false,
-  "kotlin.import.gradle.enabled": true,
-  "kotlin.completion.autoImport.enabled": true,
-  "kotlin.indexing.enabled": true,
-  "kotlin.externalSources.enabled": true,
-  "kotlin.compiler.jvm.target": "21",
-  "kotlin.trace.server": "verbose",
+  "coc.preferences.maxCompleteItems": 100,
+  "diagnostic.errorSign": "✖",
+  "diagnostic.hintSign": "➤",
+  "diagnostic.infoSign": "ℹ",
+  "diagnostic.warningSign": "⚠",
   "suggest.noselect": false,
   "suggest.enablePreselect": true,
   "suggest.selection": "recentlyUsed",
   "suggest.timeout": 500,
   "suggest.detailField": "preview",
   "suggest.labelMaxLength": 60,
+
+  "java.enabled": true,
+  "java.home": "~/.sdkman/candidates/java/21.0.6-tem",
+  "java.jdt.ls.java.home": "~/.sdkman/candidates/java/21.0.6-tem",
+  "java.autobuild.enabled": false,
+  "java.import.gradle.enabled": true,
+  "java.import.maven.enabled": true,
+  "java.import.gradle.wrapper.enabled": true,
+  "java.project.importOnFirstTime": "automatic",
+  "java.saveActions.organizeImports": false,
+  "java.configuration.runtimes": [
+    {
+      "name": "JavaSE-21",
+      "path": "~/.sdkman/candidates/java/21.0.6-tem",
+      "default": true
+    }
+  ],
+  "java.import.exclusions": [
+    "**/node_modules/**",
+    "**/.git/**",
+    "**/build/**",
+    "**/target/**",
+    "**/.gradle/**",
+    "**/.idea/**",
+    "**/.metadata/**"
+  ],
+
+  "kotlin.compiler.jvm.target": "21",
+  "kotlin.import.gradle.enabled": true,
+  "kotlin.languageServer.vmargs": "-Xmx2G -Xms1G --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED",
+  "kotlin.languageServer.enabled": true,
+
+  "pyright.enable": true,
+  "python.analysis.indexing": true,
+  "python.linting.flake8Enabled": true,
   "javascript.suggest.autoImports": true,
-  "typescript.suggest.autoImports": true,
-  "python.analysis.indexing": true
+  "typescript.suggest.autoImports": true
 }
