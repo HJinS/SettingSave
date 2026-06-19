@@ -85,15 +85,26 @@ local function run_test(scope)
         local test_target = ""
         if scope == "file" then
             -- 파일 전체 테스트
-            test_target = "--tests *" .. vim.fn.expand("%:t:r") .. "*"
+            test_target = "--tests \"*" .. vim.fn.expand("%:t:r") .. "*\""
         else
             -- 현재 커서 위치의 테스트 (Kotest 대응)
             local line = vim.api.nvim_get_current_line()
             local test_name = line:match('"(.-)"') or line:match("'(.-)'")
+            
+            -- 만약 현재 줄에서 못 찾으면 위로 올라가면서 검색 (Kotest nested spec 대응)
+            if not test_name then
+                local curr_line = vim.api.nvim_win_get_cursor(0)[1]
+                for i = curr_line, 1, -1 do
+                    local l = vim.api.nvim_buf_get_lines(0, i-1, i, false)[1]
+                    test_name = l:match('"(.-)"') or l:match("'(.-)'")
+                    if test_name then break end
+                end
+            end
+
             if not test_name then
                 test_name = vim.fn.expand("<cword>")
             end
-            test_target = "--tests *" .. test_name .. "*"
+            test_target = "--tests \"*" .. test_name .. "*\""
         end
 
         -- 2. 하단 터미널을 열고 Gradle 실행 (jsDB 프로젝트 대응)
@@ -101,8 +112,16 @@ local function run_test(scope)
         local full_gradlew = vim.fn.fnamemodify(gradlew, ":p")
         local project_root = vim.fn.fnamemodify(full_gradlew, ":h")
         
-        -- 실행 시 절대 경로를 사용하고, 프로젝트 루트에서 실행되도록 보장
-        vim.fn.termopen("cd " .. project_root .. " && " .. full_gradlew .. " test " .. test_target)
+        -- 상세 로그 출력을 위한 Gradle 인자 추가
+        local gradle_args = "-i -Pkotest.tags.active=true" -- -i (info) 추가
+        
+        -- SDKMAN 환경 로드 및 실행 명령 (Java 21 보장)
+        local cmd = string.format(
+            "source $HOME/.sdkman/bin/sdkman-init.sh && sdk use java 21.0.10-tem > /dev/null && cd %s && %s test %s %s",
+            project_root, full_gradlew, test_target, gradle_args
+        )
+
+        vim.fn.termopen({"bash", "-c", cmd})
         vim.cmd("startinsert")
     else
         print("현재 파일타입(" .. ft .. ")은 테스트 실행을 지원하지 않습니다.")

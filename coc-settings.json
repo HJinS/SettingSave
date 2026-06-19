@@ -53,5 +53,11 @@
   "python.analysis.indexing": true,
   "python.linting.flake8Enabled": true,
   "javascript.suggest.autoImports": true,
-  "typescript.suggest.autoImports": true
+  "typescript.suggest.autoImports": true,
+  "java.imports.gradle.wrapper.checksums": [
+    {
+      "sha256": "55243ef57851f12b070ad14f7f5bb8302daceeebc5bce5ece5fa6edb23e1145c",
+      "allowed": true
+    }
+  ]
 }
