@@ -115,9 +115,27 @@
 
 - **조치**: 커서 애니메이션 플러그인(`smear-cursor`, `smoothcursor`)을 테스트 후, 사용자 요청에 따라 모두 제거하여 순정 커서 상태 유지 및 불필요한 리소스 사용 방지.
 
+### **[Resolved] Kotlin 빌드 및 Quickfix 연동**
+
+- **조치**: `ftplugin/kotlin.lua`를 생성하여 Kotlin 파일에서 `:make` 실행 시 Gradle 빌드(`assemble`)가 수행되도록 설정.
+- **조치**: 빌드 에러를 파싱할 수 있도록 `errorformat`을 설정하여, 빌드 실패 시 `<leader>xQ` (Trouble Quickfix)를 통해 즉시 에러 위치로 이동 가능하게 개선.
+
 ### **[Resolved] Obsidian 설치 및 폰트 설정 자동화**
 
 - **조치**: `initial-config.sh`에 Obsidian 설치(`brew cask`) 및 `obsidian-font-setting.css` 심볼릭 링크 설정을 추가하여 초기 환경 구축 자동화.
+
+### **[Resolved] Kotlin 테스트 실행(Kotest) 신뢰성 및 시인성 개선**
+
+- **현상**: `<leader>tr`, `<leader>tf` 실행 시 Kotlin 테스트를 찾지 못하거나, 결과가 터미널에 명확히 표시되지 않음. 시스템 기본 Java 버전(25)과 프로젝트 버전(21) 충돌 발생.
+- **원인**: 
+    - `--tests` 인자에 따옴표가 없어 쉘 오동작.
+    - Gradle 기본 테스트 로그 수준이 낮아 성공/실패 상세 내용이 표시되지 않음.
+    - 프로젝트별 Java 버전(SDKMAN)이 Neovim 실행 환경에 반영되지 않음.
+- **조치**: 
+    - `lua/config/keymaps.lua`의 `run_test` 함수 개선:
+        - `--tests` 인자를 따옴표(`" "`)로 감싸고, 위로 올라가며 테스트 이름을 찾는 로직 추가 (Kotest 중첩 구조 대응).
+        - Gradle 실행 시 `-i` (info) 옵션을 추가하여 상세 테스트 결과 출력.
+        - 실행 전 `sdk use java 21.0.10-tem` 명령을 강제하여 프로젝트에 맞는 Java 버전 보장.
 
 ---
 

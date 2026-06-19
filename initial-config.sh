@@ -7,10 +7,10 @@
 # 1. 패키지 매니저 및 기본 도구 설치 (Homebrew)
 echo "Installing base packages..."
 brew install git zsh pyenv pyenv-virtualenv awscli kubectl kubecolor k9s vim nvm fzf krew openssl node bash bat
-brew install ripgrep fd stylua lazygit tree-sitter tree-sitter-cli gemini-cli
+brew install ripgrep fd stylua lazygit tree-sitter tree-sitter-cli gemini-cli gh
 
 # 2. GUI 애플리케이션 설치
-brew install --cask kitty font-noto-nerd-font font-0xproto-nerd-font karabiner-elements rectangle obsidian google-gemini claude claude-code
+brew install --cask kitty font-noto-nerd-font font-0xproto-nerd-font karabiner-elements rectangle obsidian google-gemini claude claude-code docker
 
 # 3. Oh My Zsh 설치
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
@@ -35,7 +35,11 @@ if [ -d ~/.config/nvim ] && [ ! -L ~/.config/nvim ]; then
 fi
 ln -sf $(pwd)/init.lua ~/.config/nvim/init.lua
 ln -sf $(pwd)/lua ~/.config/nvim/lua
-ln -sf $(pwd)/ftplugin ~/.config/nvim/ftplugin
+
+# ftplugin 디렉토리 처리 (이미 존재하면 내부 파일들을 링크)
+mkdir -p ~/.config/nvim/ftplugin
+ln -sf $(pwd)/ftplugin/java.lua ~/.config/nvim/ftplugin/java.lua
+ln -sf $(pwd)/ftplugin/kotlin.lua ~/.config/nvim/ftplugin/kotlin.lua
 
 # 7. 런타임 및 프로바이더 설치
 echo "Installing runtimes and providers..."
@@ -65,6 +69,7 @@ nvim --headless +"Lazy! sync" \
 # 10. Kotlin 및 기타 도구 추가 설치
 echo "Installing Kotlin Language Server & Debugger..."
 brew install kotlin-language-server
+# Kotlin 빌드 지원 (:make) 및 Quickfix 연동 설정 완료 (ftplugin/kotlin.lua)
 # npm install -g kotlin-debug-adapter # 필요한 경우 수동 설치
 
 # 11. 마무리

@@ -67,3 +67,6 @@ export sdkman_auto_env=true
 
 # Powerlevel10k 커스텀 프롬프트 로드
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+# OneCLI
+export PATH="/Users/jin/.local/bin:$PATH"

@@ -102,10 +102,12 @@
 
 | 단축키 | 동작 | 설명 |
 | :--- | :--- | :--- |
+| `:make` | **Build** | Kotlin: Gradle 빌드 실행 (에러 발생 시 Quickfix 등록) |
 | `<leader>tr` | **Run Test** | 현재 커서 위치의 테스트 실행 (Java/Kotlin 자동 분기) |
 | `<leader>tf` | **Run File** | 현재 파일의 모든 테스트 실행 |
 | `<leader>td` | **Debug Test** | (Java) 현재 테스트를 디버그 모드로 실행 |
 | `<leader>xx` | **Trouble** | 프로젝트 전체 에러/경고 목록 보기 |
+| `<leader>xQ` | **Quickfix** | 빌드 에러 목록 보기 (Trouble UI) |
 | `[g` / `]g` | **Diagnostic** | 이전/다음 에러 위치로 즉시 이동 |
 
 ---
