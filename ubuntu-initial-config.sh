@@ -60,6 +60,10 @@ unzip -o /tmp/NotoSansMNerdFont.zip -d "$FONT_DIR/NotoSansM"
 unzip -o /tmp/0xProtoNerdFont.zip -d "$FONT_DIR/0xProto"
 fc-cache -fv
 
+# 설치된 폰트 이름 확인 (kitty.conf의 font_family에 이 이름을 사용해야 함)
+echo "=== 설치된 NotoSansM Nerd Font 이름 확인 ==="
+fc-list | grep -i "noto" | grep -i "nerd" | sort
+
 # 3. Oh My Zsh 설치
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
     echo "Installing Oh My Zsh..."
@@ -73,7 +77,7 @@ if [ ! -d "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k" ]; then
 fi
 
 # 5. 설정 디렉토리 생성
-mkdir -p ~/.config/kitty ~/.config/nvim ~/.config/coc ~/.local/bin
+mkdir -p ~/.config/kitty ~/.local/bin
 
 # 6. 설정 파일 심볼릭 링크 생성
 echo "Creating symbolic links..."
@@ -85,17 +89,16 @@ ln -sf "$REPO_DIR/.zshrc.ubuntu" ~/.zshrc
 # kitty: linux 전용 conf 사용
 ln -sf "$REPO_DIR/kitty.conf.linux" ~/.config/kitty/kitty.conf
 
-# coc-settings
-ln -sf "$REPO_DIR/coc-settings.json" ~/.config/nvim/coc-settings.json
-
 # 7. Neovim 설정 링크
+# 기존 nvim 설정 디렉토리가 있으면 백업 후 재생성
 if [ -d ~/.config/nvim ] && [ ! -L ~/.config/nvim ]; then
     mv ~/.config/nvim ~/.config/nvim_backup_$(date +%Y%m%d_%H%M%S)
 fi
+mkdir -p ~/.config/nvim/ftplugin
+
 ln -sf "$REPO_DIR/init.lua" ~/.config/nvim/init.lua
 ln -sf "$REPO_DIR/lua" ~/.config/nvim/lua
-
-mkdir -p ~/.config/nvim/ftplugin
+ln -sf "$REPO_DIR/coc-settings.json" ~/.config/nvim/coc-settings.json
 ln -sf "$REPO_DIR/ftplugin/java.lua" ~/.config/nvim/ftplugin/java.lua
 ln -sf "$REPO_DIR/ftplugin/kotlin.lua" ~/.config/nvim/ftplugin/kotlin.lua
 
@@ -139,7 +142,7 @@ if ! command -v keyd &>/dev/null; then
     }
 fi
 sudo mkdir -p /etc/keyd
-sudo cp "$REPO_DIR/keyd/default.conf" /etc/keyd/default.conf
+sudo ln -sf "$REPO_DIR/keyd/default.conf" /etc/keyd/default.conf
 sudo systemctl enable --now keyd
 
 # 13. kubecolor 설치
