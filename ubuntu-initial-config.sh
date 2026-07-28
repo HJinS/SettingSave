@@ -121,7 +121,6 @@ source "$NVM_DIR/nvm.sh"
 
 nvm install --lts
 npm install -g @fsouza/prettierd neovim
-pip3 install pynvim
 
 # 11. SDKMAN 설치 및 Java 21 설정
 if [ ! -d "$HOME/.sdkman" ]; then
