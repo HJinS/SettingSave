@@ -147,18 +147,26 @@ sudo systemctl enable --now keyd
 
 # 13. kubecolor 설치
 if ! command -v kubecolor &>/dev/null; then
-    KUBECOLOR_VERSION=$(curl -s https://api.github.com/repos/kubecolor/kubecolor/releases/latest | grep '"tag_name"' | cut -d'"' -f4)
-    curl -Lo /tmp/kubecolor.tar.gz \
-        "https://github.com/kubecolor/kubecolor/releases/download/${KUBECOLOR_VERSION}/kubecolor_linux_amd64.tar.gz"
-    tar -xzf /tmp/kubecolor.tar.gz -C ~/.local/bin kubecolor
+    KUBECOLOR_VERSION=$(curl -sf https://api.github.com/repos/kubecolor/kubecolor/releases/latest | grep '"tag_name"' | cut -d'"' -f4)
+    if [ -n "$KUBECOLOR_VERSION" ]; then
+        curl -fLo /tmp/kubecolor.tar.gz \
+            "https://github.com/kubecolor/kubecolor/releases/download/${KUBECOLOR_VERSION}/kubecolor_linux_amd64.tar.gz"
+        tar -xzf /tmp/kubecolor.tar.gz -C ~/.local/bin kubecolor
+    else
+        echo "Warning: kubecolor 버전을 가져오지 못했습니다. 수동 설치 필요."
+    fi
 fi
 
 # 14. lazygit 설치
 if ! command -v lazygit &>/dev/null; then
-    LAZYGIT_VERSION=$(curl -s https://api.github.com/repos/jesseduffield/lazygit/releases/latest | grep '"tag_name"' | cut -d'"' -f4)
-    curl -Lo /tmp/lazygit.tar.gz \
-        "https://github.com/jesseduffield/lazygit/releases/download/${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION#v}_Linux_x86_64.tar.gz"
-    tar -xzf /tmp/lazygit.tar.gz -C ~/.local/bin lazygit
+    LAZYGIT_VERSION=$(curl -sf https://api.github.com/repos/jesseduffield/lazygit/releases/latest | grep '"tag_name"' | cut -d'"' -f4)
+    if [ -n "$LAZYGIT_VERSION" ]; then
+        curl -fLo /tmp/lazygit.tar.gz \
+            "https://github.com/jesseduffield/lazygit/releases/download/${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION#v}_Linux_x86_64.tar.gz"
+        tar -xzf /tmp/lazygit.tar.gz -C ~/.local/bin lazygit
+    else
+        echo "Warning: lazygit 버전을 가져오지 못했습니다. 수동 설치 필요."
+    fi
 fi
 
 # 15. kubectl krew 플러그인
@@ -166,11 +174,15 @@ export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 kubectl krew install ctx ns 2>/dev/null || true
 
 # 16. Kotlin Language Server 설치
-KLS_VERSION=$(curl -s https://api.github.com/repos/fwcd/kotlin-language-server/releases/latest | grep '"tag_name"' | cut -d'"' -f4)
-curl -Lo /tmp/kotlin-language-server.zip \
-    "https://github.com/fwcd/kotlin-language-server/releases/download/${KLS_VERSION}/server.zip"
-unzip -o /tmp/kotlin-language-server.zip -d ~/.local/kotlin-language-server
-ln -sf ~/.local/kotlin-language-server/bin/kotlin-language-server ~/.local/bin/kotlin-language-server
+KLS_VERSION=$(curl -sf https://api.github.com/repos/fwcd/kotlin-language-server/releases/latest | grep '"tag_name"' | cut -d'"' -f4)
+if [ -n "$KLS_VERSION" ]; then
+    curl -fLo /tmp/kotlin-language-server.zip \
+        "https://github.com/fwcd/kotlin-language-server/releases/download/${KLS_VERSION}/server.zip"
+    unzip -o /tmp/kotlin-language-server.zip -d ~/.local/kotlin-language-server
+    ln -sf ~/.local/kotlin-language-server/bin/kotlin-language-server ~/.local/bin/kotlin-language-server
+else
+    echo "Warning: Kotlin Language Server 버전을 가져오지 못했습니다. 수동 설치 필요."
+fi
 
 # 17. Neovim 플러그인 및 COC 익스텐션 설치
 echo "Setting up Neovim plugins and CoC extensions..."
