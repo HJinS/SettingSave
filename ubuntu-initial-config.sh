@@ -28,7 +28,7 @@ echo "=========================================="
 echo ""
 
 # 1. 시스템 패키지 업데이트 및 기본 도구 설치
-echo "[1/19] 시스템 패키지 업데이트..."
+echo "[1/20] 시스템 패키지 업데이트..."
 for i in 1 2 3; do
     sudo apt update && break
     echo "  apt update 실패 ($i/3), 5초 후 재시도..."
@@ -46,10 +46,10 @@ sudo apt install -y \
     python3-pip python3-venv \
     awscli \
     xclip wl-clipboard
-echo "[1/19] 완료"
+echo "[1/20] 완료"
 
 # 2. kubectl 설치
-echo "[2/19] kubectl 설치..."
+echo "[2/20] kubectl 설치..."
 sudo mkdir -p /etc/apt/keyrings
 curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.31/deb/Release.key | \
     sudo gpg --yes --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
@@ -57,14 +57,14 @@ echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.
     sudo tee /etc/apt/sources.list.d/kubernetes.list
 sudo apt update
 sudo apt install -y kubectl
-echo "[2/19] 완료"
+echo "[2/20] 완료"
 
 mkdir -p ~/.local/bin
 ln -sf $(which fdfind) ~/.local/bin/fd 2>/dev/null || true
 ln -sf $(which batcat) ~/.local/bin/bat 2>/dev/null || true
 
 # 3. Nerd Fonts 설치
-echo "[3/19] Nerd Fonts 다운로드 및 설치..."
+echo "[3/20] Nerd Fonts 다운로드 및 설치..."
 FONT_DIR="$HOME/.local/share/fonts"
 mkdir -p "$FONT_DIR"
 
@@ -79,31 +79,31 @@ curl -Lo /tmp/0xProtoNerdFont.zip \
 unzip -o /tmp/NotoSansMNerdFont.zip -d "$FONT_DIR/NotoSansM"
 unzip -o /tmp/0xProtoNerdFont.zip -d "$FONT_DIR/0xProto"
 sudo -u "$SUDO_USER" HOME="$HOME" fc-cache -fv
-echo "[3/19] 완료"
+echo "[3/20] 완료"
 echo "  설치된 Noto Nerd Font 이름 (kitty font_family에 사용):"
 fc-list | grep -i "noto" | grep -i "nerd" | awk -F: '{print "    " $2}' | sort -u
 
 # 4. Oh My Zsh 설치
-echo "[4/19] Oh My Zsh 설치..."
+echo "[4/20] Oh My Zsh 설치..."
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
     sudo -u "$SUDO_USER" HOME="$HOME" sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
-    echo "[4/19] 완료"
+    echo "[4/20] 완료"
 else
-    echo "[4/19] 이미 설치됨, 스킵"
+    echo "[4/20] 이미 설치됨, 스킵"
 fi
 
 # 5. Powerlevel10k 설치
-echo "[5/19] Powerlevel10k 설치..."
+echo "[5/20] Powerlevel10k 설치..."
 if [ ! -d "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k" ]; then
     sudo -u "$SUDO_USER" HOME="$HOME" git clone --depth=1 https://github.com/romkatv/powerlevel10k.git \
         "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k"
-    echo "[5/19] 완료"
+    echo "[5/20] 완료"
 else
-    echo "[5/19] 이미 설치됨, 스킵"
+    echo "[5/20] 이미 설치됨, 스킵"
 fi
 
 # 6. 심볼릭 링크 생성
-echo "[6/19] 심볼릭 링크 생성..."
+echo "[6/20] 심볼릭 링크 생성..."
 REPO_DIR=$(pwd)
 echo "  REPO_DIR: $REPO_DIR"
 
@@ -114,10 +114,10 @@ echo "  ~/.zshrc 완료"
 
 ln -sf "$REPO_DIR/kitty.conf.linux" ~/.config/kitty/kitty.conf
 echo "  ~/.config/kitty/kitty.conf 완료"
-echo "[6/19] 완료"
+echo "[6/20] 완료"
 
 # 7. Neovim 설정 링크
-echo "[7/19] Neovim 설정 링크 생성..."
+echo "[7/20] Neovim 설정 링크 생성..."
 if [ -d ~/.config/nvim ] && [ ! -L ~/.config/nvim ]; then
     mv ~/.config/nvim ~/.config/nvim_backup_$(date +%Y%m%d_%H%M%S)
     echo "  기존 nvim 설정 백업 완료"
@@ -129,38 +129,38 @@ ln -sf "$REPO_DIR/lua" ~/.config/nvim/lua
 ln -sf "$REPO_DIR/coc-settings.json" ~/.config/nvim/coc-settings.json
 ln -sf "$REPO_DIR/ftplugin/java.lua" ~/.config/nvim/ftplugin/java.lua
 ln -sf "$REPO_DIR/ftplugin/kotlin.lua" ~/.config/nvim/ftplugin/kotlin.lua
-echo "[7/19] 완료"
+echo "[7/20] 완료"
 
 # 8. NVM 설치
-echo "[8/19] NVM 설치..."
+echo "[8/20] NVM 설치..."
 if [ ! -d "$HOME/.nvm" ]; then
     sudo -u "$SUDO_USER" HOME="$HOME" bash -c "curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash"
-    echo "[8/19] 완료"
+    echo "[8/20] 완료"
 else
-    echo "[8/19] 이미 설치됨, 스킵"
+    echo "[8/20] 이미 설치됨, 스킵"
 fi
 
 # 9. Pyenv 설치
-echo "[9/19] Pyenv 설치..."
+echo "[9/20] Pyenv 설치..."
 if [ ! -d "$HOME/.pyenv" ]; then
     sudo -u "$SUDO_USER" HOME="$HOME" bash -c "curl https://pyenv.run | bash"
-    echo "[9/19] 완료"
+    echo "[9/20] 완료"
 else
-    echo "[9/19] 이미 설치됨, 스킵"
+    echo "[9/20] 이미 설치됨, 스킵"
 fi
 
 # 10. Node LTS 및 npm 패키지
-echo "[10/19] Node LTS 및 npm 패키지 설치..."
+echo "[10/20] Node LTS 및 npm 패키지 설치..."
 sudo -u "$SUDO_USER" HOME="$HOME" bash -c "
     export NVM_DIR=\"$HOME/.nvm\"
     source \"\$NVM_DIR/nvm.sh\"
     nvm install --lts
     npm install -g @fsouza/prettierd neovim
 "
-echo "[10/19] 완료"
+echo "[10/20] 완료"
 
 # 11. SDKMAN 및 Java 21
-echo "[11/19] SDKMAN 및 Java 21 설치..."
+echo "[11/20] SDKMAN 및 Java 21 설치..."
 if [ ! -d "$HOME/.sdkman" ]; then
     sudo -u "$SUDO_USER" HOME="$HOME" bash -c "curl -s 'https://get.sdkman.io' | bash"
 fi
@@ -168,10 +168,10 @@ sudo -u "$SUDO_USER" HOME="$HOME" bash -c "
     source \"$HOME/.sdkman/bin/sdkman-init.sh\"
     sdk install java 21.0.10-tem || echo '  Java 21 이미 설치됨'
 "
-echo "[11/19] 완료"
+echo "[11/20] 완료"
 
 # 12. keyd
-echo "[12/19] keyd 설치 및 설정..."
+echo "[12/20] keyd 설치 및 설정..."
 if ! command -v keyd &>/dev/null; then
     sudo apt install -y keyd 2>/dev/null || {
         git clone https://github.com/rvaiya/keyd /tmp/keyd
@@ -182,39 +182,39 @@ fi
 sudo mkdir -p /etc/keyd
 sudo ln -sf "$REPO_DIR/keyd/default.conf" /etc/keyd/default.conf
 sudo systemctl enable --now keyd
-echo "[12/19] 완료"
+echo "[12/20] 완료"
 
 # 13. kubecolor
-echo "[13/19] kubecolor 설치..."
+echo "[13/20] kubecolor 설치..."
 if ! command -v kubecolor &>/dev/null; then
     KUBECOLOR_DEB_VERSION=$(wget -q -O- https://kubecolor.github.io/packages/deb/version)
     KUBECOLOR_ARCH=$(dpkg --print-architecture)
     wget -O /tmp/kubecolor.deb \
         "https://kubecolor.github.io/packages/deb/pool/main/k/kubecolor/kubecolor_${KUBECOLOR_DEB_VERSION}_${KUBECOLOR_ARCH}.deb"
     sudo dpkg -i /tmp/kubecolor.deb
-    echo "[13/19] 완료"
+    echo "[13/20] 완료"
 else
-    echo "[13/19] 이미 설치됨, 스킵"
+    echo "[13/20] 이미 설치됨, 스킵"
 fi
 
 # 14. lazygit
-echo "[14/19] lazygit 설치..."
+echo "[14/20] lazygit 설치..."
 if ! command -v lazygit &>/dev/null; then
     LAZYGIT_VERSION=$(curl -sf https://api.github.com/repos/jesseduffield/lazygit/releases/latest | grep '"tag_name"' | cut -d'"' -f4)
     if [ -n "$LAZYGIT_VERSION" ]; then
         curl -fLo /tmp/lazygit.tar.gz \
             "https://github.com/jesseduffield/lazygit/releases/download/${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION#v}_Linux_x86_64.tar.gz"
         tar -xzf /tmp/lazygit.tar.gz -C ~/.local/bin lazygit
-        echo "[14/19] 완료"
+        echo "[14/20] 완료"
     else
-        echo "[14/19] Warning: 버전을 가져오지 못했습니다. 수동 설치 필요."
+        echo "[14/20] Warning: 버전을 가져오지 못했습니다. 수동 설치 필요."
     fi
 else
-    echo "[14/19] 이미 설치됨, 스킵"
+    echo "[14/20] 이미 설치됨, 스킵"
 fi
 
 # 15. kubectl krew 및 플러그인 설치
-echo "[15/19] kubectl krew 및 플러그인 설치..."
+echo "[15/20] kubectl krew 및 플러그인 설치..."
 if ! kubectl krew version &>/dev/null; then
     sudo -u "$SUDO_USER" HOME="$HOME" bash -c '
         set -e
@@ -229,42 +229,72 @@ if ! kubectl krew version &>/dev/null; then
 fi
 export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 kubectl krew install ctx ns 2>/dev/null || true
-echo "[15/19] 완료"
+echo "[15/20] 완료"
 
 # 16. Kotlin Language Server
-echo "[16/19] Kotlin Language Server 설치..."
+echo "[16/20] Kotlin Language Server 설치..."
 KLS_VERSION=$(curl -sf https://api.github.com/repos/fwcd/kotlin-language-server/releases/latest | grep '"tag_name"' | cut -d'"' -f4)
 if [ -n "$KLS_VERSION" ]; then
     curl -fLo /tmp/kotlin-language-server.zip \
         "https://github.com/fwcd/kotlin-language-server/releases/download/${KLS_VERSION}/server.zip"
     unzip -o /tmp/kotlin-language-server.zip -d ~/.local/kotlin-language-server
     ln -sf ~/.local/kotlin-language-server/bin/kotlin-language-server ~/.local/bin/kotlin-language-server
-    echo "[16/19] 완료"
+    echo "[16/20] 완료"
 else
-    echo "[16/19] Warning: 버전을 가져오지 못했습니다. 수동 설치 필요."
+    echo "[16/20] Warning: 버전을 가져오지 못했습니다. 수동 설치 필요."
 fi
 
 # 17. Neovim 플러그인 및 COC 익스텐션
-echo "[17/19] Neovim 플러그인 및 COC 익스텐션 설치..."
+echo "[17/20] Neovim 플러그인 및 COC 익스텐션 설치..."
 sudo -u "$SUDO_USER" HOME="$HOME" nvim --headless +"Lazy! sync" \
     +"CocInstall -sync coc-java coc-java-debug coc-json coc-pyright coc-kotlin coc-tsserver coc-yaml coc-html coc-css coc-git coc-snippets" \
     +"MasonInstall java-debug-adapter java-test" \
     +qa
-echo "[17/19] 완료"
+echo "[17/20] 완료"
 
 # 18. Claude Code
-echo "[18/19] Claude Code 설치..."
+echo "[18/20] Claude Code 설치..."
 sudo -u "$SUDO_USER" HOME="$HOME" bash -c "
     export NVM_DIR=\"$HOME/.nvm\"
     source \"\$NVM_DIR/nvm.sh\"
     npm install -g @anthropic-ai/claude-code
 "
-echo "[18/19] 완료"
+echo "[18/20] 완료"
 
 # 19. 기본 쉘을 zsh로 변경
-echo "[19/19] 기본 쉘을 zsh로 변경..."
+echo "[19/20] 기본 쉘을 zsh로 변경..."
 chsh -s $(which zsh) "$SUDO_USER"
-echo "[19/19] 완료"
+echo "[19/20] 완료"
+
+# 20. GNOME 창 타일링 단축키 설정 (mac Rectangle의 ctrl+option+h/j/k/l 대응)
+echo "[20/20] GNOME 창 타일링 단축키 설정..."
+USER_ID=$(id -u "$SUDO_USER")
+GSETTINGS_USER="sudo -u $SUDO_USER DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$USER_ID/bus"
+if [ -S "/run/user/$USER_ID/bus" ]; then
+    $GSETTINGS_USER gnome-extensions enable tiling-assistant@ubuntu.com 2>/dev/null || true
+    $GSETTINGS_USER gsettings set org.gnome.shell.extensions.tiling-assistant tile-left-half "['<Super>Left','<Super>KP_4','<Control><Alt>h']"
+    $GSETTINGS_USER gsettings set org.gnome.shell.extensions.tiling-assistant tile-right-half "['<Super>Right','<Super>KP_6','<Control><Alt>l']"
+    $GSETTINGS_USER gsettings set org.gnome.shell.extensions.tiling-assistant tile-top-half "['<Super>KP_8','<Control><Alt>k']"
+    $GSETTINGS_USER gsettings set org.gnome.shell.extensions.tiling-assistant tile-bottom-half "['<Super>KP_2','<Control><Alt>j']"
+    $GSETTINGS_USER gsettings set org.gnome.shell.extensions.tiling-assistant tile-maximize "['<Super>Up','<Super>KP_5','<Control><Alt>Return']"
+    $GSETTINGS_USER gsettings set org.gnome.desktop.wm.keybindings move-to-monitor-left "['<Super><Shift>Left','<Control><Alt>Left']"
+    $GSETTINGS_USER gsettings set org.gnome.desktop.wm.keybindings move-to-monitor-right "['<Super><Shift>Right','<Control><Alt>Right']"
+    # 워크스페이스 전환 기본값이 Ctrl+Alt+Left/Right를 선점하고 있어 모니터 이동과 충돌 → 제거
+    $GSETTINGS_USER gsettings set org.gnome.desktop.wm.keybindings switch-to-workspace-left "['<Super>Page_Up','<Super>KP_Prior','<Super><Alt>Left']"
+    $GSETTINGS_USER gsettings set org.gnome.desktop.wm.keybindings switch-to-workspace-right "['<Super>Page_Down','<Super>KP_Next','<Super><Alt>Right']"
+    echo "[20/20] 완료"
+else
+    echo "[20/20] 건너뜀: GNOME 세션 없음 (로그인 후 아래 명령을 수동 실행하세요)"
+    echo "  gsettings set org.gnome.shell.extensions.tiling-assistant tile-left-half \"['<Super>Left','<Super>KP_4','<Control><Alt>h']\""
+    echo "  gsettings set org.gnome.shell.extensions.tiling-assistant tile-right-half \"['<Super>Right','<Super>KP_6','<Control><Alt>l']\""
+    echo "  gsettings set org.gnome.shell.extensions.tiling-assistant tile-top-half \"['<Super>KP_8','<Control><Alt>k']\""
+    echo "  gsettings set org.gnome.shell.extensions.tiling-assistant tile-bottom-half \"['<Super>KP_2','<Control><Alt>j']\""
+    echo "  gsettings set org.gnome.shell.extensions.tiling-assistant tile-maximize \"['<Super>Up','<Super>KP_5','<Control><Alt>Return']\""
+    echo "  gsettings set org.gnome.desktop.wm.keybindings switch-to-workspace-left \"['<Super>Page_Up','<Super>KP_Prior','<Super><Alt>Left']\""
+    echo "  gsettings set org.gnome.desktop.wm.keybindings switch-to-workspace-right \"['<Super>Page_Down','<Super>KP_Next','<Super><Alt>Right']\""
+    echo "  gsettings set org.gnome.desktop.wm.keybindings move-to-monitor-left \"['<Super><Shift>Left','<Control><Alt>Left']\""
+    echo "  gsettings set org.gnome.desktop.wm.keybindings move-to-monitor-right \"['<Super><Shift>Right','<Control><Alt>Right']\""
+fi
 
 # 소유권 복구 (sudo로 생성된 root 소유 파일을 실제 유저 소유로 일괄 변경)
 echo "파일 소유권 복구 중..."
