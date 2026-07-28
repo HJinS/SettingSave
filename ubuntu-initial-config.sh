@@ -8,7 +8,13 @@ set -e
 
 # 1. 시스템 패키지 업데이트 및 기본 도구 설치
 echo "Installing base packages..."
-sudo apt update && sudo apt upgrade -y
+# DNS 임시 실패 대비 재시도
+for i in 1 2 3; do
+    sudo apt update && break
+    echo "apt update failed (attempt $i/3), retrying in 5s..."
+    sleep 5
+done
+sudo apt upgrade -y
 sudo apt install -y \
     git zsh curl wget unzip \
     fzf ripgrep fd-find bat tree \
@@ -16,9 +22,19 @@ sudo apt install -y \
     kitty \
     zsh-syntax-highlighting \
     libsecret-tools \
-    kubectl \
+    apt-transport-https ca-certificates gnupg \
     awscli \
     xclip wl-clipboard
+
+# kubectl은 공식 Kubernetes 저장소에서 설치
+echo "Adding Kubernetes apt repository..."
+sudo mkdir -p /etc/apt/keyrings
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.31/deb/Release.key | \
+    sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.31/deb/ /' | \
+    sudo tee /etc/apt/sources.list.d/kubernetes.list
+sudo apt update
+sudo apt install -y kubectl
 
 # fd는 Ubuntu에서 fdfind로 설치됨 - fd 심볼릭 링크 생성
 ln -sf $(which fdfind) ~/.local/bin/fd 2>/dev/null || true
