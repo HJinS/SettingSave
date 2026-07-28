@@ -2,6 +2,7 @@
 
 # =========================================================================
 # =  SettingSave: Ubuntu Development Environment Setup Script             =
+# =  run script using sudo -E option                                      =
 # =========================================================================
 
 set -e
@@ -235,8 +236,13 @@ echo "[18/19] 완료"
 
 # 19. 기본 쉘을 zsh로 변경
 echo "[19/19] 기본 쉘을 zsh로 변경..."
-chsh -s $(which zsh)
+chsh -s $(which zsh) "$SUDO_USER"
 echo "[19/19] 완료"
+
+# 소유권 복구 (sudo로 생성된 root 소유 파일을 실제 유저 소유로 일괄 변경)
+echo "파일 소유권 복구 중..."
+find "$HOME" -user root -exec chown "$SUDO_USER:$SUDO_USER" {} + 2>/dev/null || true
+echo "소유권 복구 완료"
 
 echo ""
 echo "=========================================="
