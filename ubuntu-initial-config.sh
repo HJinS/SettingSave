@@ -78,7 +78,7 @@ curl -Lo /tmp/0xProtoNerdFont.zip \
 
 unzip -o /tmp/NotoSansMNerdFont.zip -d "$FONT_DIR/NotoSansM"
 unzip -o /tmp/0xProtoNerdFont.zip -d "$FONT_DIR/0xProto"
-sudo -u "$SUDO_USER" fc-cache -fv
+sudo -u "$SUDO_USER" HOME="$HOME" fc-cache -fv
 echo "[3/19] 완료"
 echo "  설치된 Noto Nerd Font 이름 (kitty font_family에 사용):"
 fc-list | grep -i "noto" | grep -i "nerd" | awk -F: '{print "    " $2}' | sort -u
@@ -86,7 +86,7 @@ fc-list | grep -i "noto" | grep -i "nerd" | awk -F: '{print "    " $2}' | sort -
 # 4. Oh My Zsh 설치
 echo "[4/19] Oh My Zsh 설치..."
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
-    sudo -u "$SUDO_USER" sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+    sudo -u "$SUDO_USER" HOME="$HOME" sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
     echo "[4/19] 완료"
 else
     echo "[4/19] 이미 설치됨, 스킵"
@@ -95,7 +95,7 @@ fi
 # 5. Powerlevel10k 설치
 echo "[5/19] Powerlevel10k 설치..."
 if [ ! -d "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k" ]; then
-    sudo -u "$SUDO_USER" git clone --depth=1 https://github.com/romkatv/powerlevel10k.git \
+    sudo -u "$SUDO_USER" HOME="$HOME" git clone --depth=1 https://github.com/romkatv/powerlevel10k.git \
         "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k"
     echo "[5/19] 완료"
 else
@@ -213,8 +213,20 @@ else
     echo "[14/19] 이미 설치됨, 스킵"
 fi
 
-# 15. kubectl krew 플러그인
-echo "[15/19] kubectl krew 플러그인 설치..."
+# 15. kubectl krew 및 플러그인 설치
+echo "[15/19] kubectl krew 및 플러그인 설치..."
+if ! kubectl krew version &>/dev/null; then
+    sudo -u "$SUDO_USER" HOME="$HOME" bash -c '
+        set -e
+        cd "$(mktemp -d)"
+        OS="$(uname | tr "[:upper:]" "[:lower:]")"
+        ARCH="$(uname -m | sed -e "s/x86_64/amd64/" -e "s/arm.*$/arm/" -e "s/aarch64$/arm64/")"
+        KREW_VERSION=$(curl -sf https://api.github.com/repos/kubernetes-sigs/krew/releases/latest | grep "\"tag_name\"" | cut -d"\"" -f4)
+        curl -fLo krew.tar.gz "https://github.com/kubernetes-sigs/krew/releases/download/${KREW_VERSION}/krew-${OS}_${ARCH}.tar.gz"
+        tar -xzf krew.tar.gz
+        ./krew-"${OS}_${ARCH}" install krew
+    '
+fi
 export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 kubectl krew install ctx ns 2>/dev/null || true
 echo "[15/19] 완료"
@@ -234,7 +246,7 @@ fi
 
 # 17. Neovim 플러그인 및 COC 익스텐션
 echo "[17/19] Neovim 플러그인 및 COC 익스텐션 설치..."
-sudo -u "$SUDO_USER" nvim --headless +"Lazy! sync" \
+sudo -u "$SUDO_USER" HOME="$HOME" nvim --headless +"Lazy! sync" \
     +"CocInstall -sync coc-java coc-java-debug coc-json coc-pyright coc-kotlin coc-tsserver coc-yaml coc-html coc-css coc-git coc-snippets" \
     +"MasonInstall java-debug-adapter java-test" \
     +qa
