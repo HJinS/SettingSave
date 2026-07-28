@@ -145,16 +145,13 @@ sudo mkdir -p /etc/keyd
 sudo ln -sf "$REPO_DIR/keyd/default.conf" /etc/keyd/default.conf
 sudo systemctl enable --now keyd
 
-# 13. kubecolor 설치
+# 13. kubecolor 설치 (공식 deb 패키지)
 if ! command -v kubecolor &>/dev/null; then
-    KUBECOLOR_VERSION=$(curl -sf https://api.github.com/repos/kubecolor/kubecolor/releases/latest | grep '"tag_name"' | cut -d'"' -f4)
-    if [ -n "$KUBECOLOR_VERSION" ]; then
-        curl -fLo /tmp/kubecolor.tar.gz \
-            "https://github.com/kubecolor/kubecolor/releases/download/${KUBECOLOR_VERSION}/kubecolor_linux_amd64.tar.gz"
-        tar -xzf /tmp/kubecolor.tar.gz -C ~/.local/bin kubecolor
-    else
-        echo "Warning: kubecolor 버전을 가져오지 못했습니다. 수동 설치 필요."
-    fi
+    KUBECOLOR_DEB_VERSION=$(wget -q -O- https://kubecolor.github.io/packages/deb/version)
+    KUBECOLOR_ARCH=$(dpkg --print-architecture)
+    wget -O /tmp/kubecolor.deb \
+        "https://kubecolor.github.io/packages/deb/pool/main/k/kubecolor/kubecolor_${KUBECOLOR_DEB_VERSION}_${KUBECOLOR_ARCH}.deb"
+    sudo dpkg -i /tmp/kubecolor.deb
 fi
 
 # 14. lazygit 설치
