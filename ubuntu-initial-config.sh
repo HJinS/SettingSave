@@ -7,12 +7,19 @@
 
 set -e
 
-# 반드시 sudo -E 로 실행할 것: sudo -E bash ubuntu-initial-config.sh
-# (sudo -E 는 현재 사용자의 $HOME 등 환경변수를 유지함)
+# 반드시 sudo 로 실행할 것: sudo bash ubuntu-initial-config.sh
 if [ "$(id -u)" -ne 0 ]; then
-    echo "Error: sudo -E bash ubuntu-initial-config.sh 로 실행해주세요."
+    echo "Error: sudo bash ubuntu-initial-config.sh 로 실행해주세요."
     exit 1
 fi
+
+# 실제 유저의 HOME 경로로 재설정 (sudo 실행 시 HOME=/root 방지)
+if [ -z "$SUDO_USER" ]; then
+    echo "Error: sudo 로 실행해주세요."
+    exit 1
+fi
+HOME=$(getent passwd "$SUDO_USER" | cut -d: -f6)
+export HOME
 
 echo ""
 echo "=========================================="
