@@ -6,6 +6,13 @@
 
 set -e
 
+# 반드시 sudo -E 로 실행할 것: sudo -E bash ubuntu-initial-config.sh
+# (sudo -E 는 현재 사용자의 $HOME 등 환경변수를 유지함)
+if [ "$(id -u)" -ne 0 ]; then
+    echo "Error: sudo -E bash ubuntu-initial-config.sh 로 실행해주세요."
+    exit 1
+fi
+
 echo ""
 echo "=========================================="
 echo "  Ubuntu Dev Environment Setup 시작"
