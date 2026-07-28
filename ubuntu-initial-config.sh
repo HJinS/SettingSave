@@ -23,6 +23,7 @@ sudo apt install -y \
     zsh-syntax-highlighting \
     libsecret-tools \
     apt-transport-https ca-certificates gnupg \
+    python3-pip python3-venv \
     awscli \
     xclip wl-clipboard
 
