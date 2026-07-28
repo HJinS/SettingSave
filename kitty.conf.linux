@@ -1,8 +1,8 @@
 # ==============================================================================
 # 1. 폰트 (Font)
 # ==============================================================================
-font_family      NotoSansM Nerd Font
-font_size        12.0
+font_family      NotoSansM Nerd Font Mono
+font_size        10.0
 
 adjust_column_width 0
 unicode_check_variation_sequences yes
@@ -99,15 +99,16 @@ inactive_tab_background #9ca0b0
 tab_bar_background      #bcc0cc
 
 # Linux: cmd → ctrl+shift 로 변경
-map ctrl+shift+d       launch --location=vsplit
-map ctrl+shift+enter   launch --location=hsplit
+map ctrl+d             launch --location=vsplit
+map ctrl+shift+d       launch --location=hsplit
+map ctrl+enter         launch --location=hsplit
 
 map ctrl+shift+h       neighboring_window left
 map ctrl+shift+j       neighboring_window down
 map ctrl+shift+k       neighboring_window up
 map ctrl+shift+l       neighboring_window right
-map ctrl+shift+t       new_tab
-map ctrl+shift+w       close_window
+map ctrl+t             new_tab
+map ctrl+w             close_window
 
 map ctrl+1       goto_tab 1
 map ctrl+2       goto_tab 2
