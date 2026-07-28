@@ -78,7 +78,7 @@ curl -Lo /tmp/0xProtoNerdFont.zip \
 
 unzip -o /tmp/NotoSansMNerdFont.zip -d "$FONT_DIR/NotoSansM"
 unzip -o /tmp/0xProtoNerdFont.zip -d "$FONT_DIR/0xProto"
-fc-cache -fv
+sudo -u "$SUDO_USER" fc-cache -fv
 echo "[3/19] 완료"
 echo "  설치된 Noto Nerd Font 이름 (kitty font_family에 사용):"
 fc-list | grep -i "noto" | grep -i "nerd" | awk -F: '{print "    " $2}' | sort -u
@@ -86,7 +86,7 @@ fc-list | grep -i "noto" | grep -i "nerd" | awk -F: '{print "    " $2}' | sort -
 # 4. Oh My Zsh 설치
 echo "[4/19] Oh My Zsh 설치..."
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
-    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+    sudo -u "$SUDO_USER" sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
     echo "[4/19] 완료"
 else
     echo "[4/19] 이미 설치됨, 스킵"
@@ -95,7 +95,7 @@ fi
 # 5. Powerlevel10k 설치
 echo "[5/19] Powerlevel10k 설치..."
 if [ ! -d "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k" ]; then
-    git clone --depth=1 https://github.com/romkatv/powerlevel10k.git \
+    sudo -u "$SUDO_USER" git clone --depth=1 https://github.com/romkatv/powerlevel10k.git \
         "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k"
     echo "[5/19] 완료"
 else
@@ -134,7 +134,7 @@ echo "[7/19] 완료"
 # 8. NVM 설치
 echo "[8/19] NVM 설치..."
 if [ ! -d "$HOME/.nvm" ]; then
-    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+    sudo -u "$SUDO_USER" HOME="$HOME" bash -c "curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash"
     echo "[8/19] 완료"
 else
     echo "[8/19] 이미 설치됨, 스킵"
@@ -143,7 +143,7 @@ fi
 # 9. Pyenv 설치
 echo "[9/19] Pyenv 설치..."
 if [ ! -d "$HOME/.pyenv" ]; then
-    curl https://pyenv.run | bash
+    sudo -u "$SUDO_USER" HOME="$HOME" bash -c "curl https://pyenv.run | bash"
     echo "[9/19] 완료"
 else
     echo "[9/19] 이미 설치됨, 스킵"
@@ -151,19 +151,23 @@ fi
 
 # 10. Node LTS 및 npm 패키지
 echo "[10/19] Node LTS 및 npm 패키지 설치..."
-export NVM_DIR="$HOME/.nvm"
-source "$NVM_DIR/nvm.sh"
-nvm install --lts
-npm install -g @fsouza/prettierd neovim
+sudo -u "$SUDO_USER" HOME="$HOME" bash -c "
+    export NVM_DIR=\"$HOME/.nvm\"
+    source \"\$NVM_DIR/nvm.sh\"
+    nvm install --lts
+    npm install -g @fsouza/prettierd neovim
+"
 echo "[10/19] 완료"
 
 # 11. SDKMAN 및 Java 21
 echo "[11/19] SDKMAN 및 Java 21 설치..."
 if [ ! -d "$HOME/.sdkman" ]; then
-    curl -s "https://get.sdkman.io" | bash
+    sudo -u "$SUDO_USER" HOME="$HOME" bash -c "curl -s 'https://get.sdkman.io' | bash"
 fi
-source "$HOME/.sdkman/bin/sdkman-init.sh"
-sdk install java 21.0.10-tem || echo "  Java 21 이미 설치됨"
+sudo -u "$SUDO_USER" HOME="$HOME" bash -c "
+    source \"$HOME/.sdkman/bin/sdkman-init.sh\"
+    sdk install java 21.0.10-tem || echo '  Java 21 이미 설치됨'
+"
 echo "[11/19] 완료"
 
 # 12. keyd
@@ -230,7 +234,7 @@ fi
 
 # 17. Neovim 플러그인 및 COC 익스텐션
 echo "[17/19] Neovim 플러그인 및 COC 익스텐션 설치..."
-nvim --headless +"Lazy! sync" \
+sudo -u "$SUDO_USER" nvim --headless +"Lazy! sync" \
     +"CocInstall -sync coc-java coc-java-debug coc-json coc-pyright coc-kotlin coc-tsserver coc-yaml coc-html coc-css coc-git coc-snippets" \
     +"MasonInstall java-debug-adapter java-test" \
     +qa
@@ -238,7 +242,11 @@ echo "[17/19] 완료"
 
 # 18. Claude Code
 echo "[18/19] Claude Code 설치..."
-npm install -g @anthropic-ai/claude-code
+sudo -u "$SUDO_USER" HOME="$HOME" bash -c "
+    export NVM_DIR=\"$HOME/.nvm\"
+    source \"\$NVM_DIR/nvm.sh\"
+    npm install -g @anthropic-ai/claude-code
+"
 echo "[18/19] 완료"
 
 # 19. 기본 쉘을 zsh로 변경
