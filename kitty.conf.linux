@@ -26,16 +26,11 @@ window_padding_width 5
 background_opacity 1.0
 
 window_border_width 2pt
-active_border_color #7287fd
-inactive_border_color #dce0e8
-
 draw_minimal_borders no
 window_margin_width 0
 
 # Linux: titlebar-only 옵션 없음, yes로 전체 제거
 hide_window_decorations yes
-
-tab_bar_style hidden
 
 # ==============================================================================
 # 5. 색상 (Colors) - Catppuccin Latte
@@ -55,12 +50,6 @@ inactive_border_color   #9ca0b0
 bell_border_color       #df8e1d
 
 wayland_titlebar_color system
-
-active_tab_foreground   #eff1f5
-active_tab_background   #8839ef
-inactive_tab_foreground #4c4f69
-inactive_tab_background #9ca0b0
-tab_bar_background      #bcc0cc
 
 mark1_foreground #eff1f5
 mark1_background #7287fd
