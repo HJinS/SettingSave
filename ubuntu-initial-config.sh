@@ -6,12 +6,17 @@
 
 set -e
 
+echo ""
+echo "=========================================="
+echo "  Ubuntu Dev Environment Setup 시작"
+echo "=========================================="
+echo ""
+
 # 1. 시스템 패키지 업데이트 및 기본 도구 설치
-echo "Installing base packages..."
-# DNS 임시 실패 대비 재시도
+echo "[1/19] 시스템 패키지 업데이트..."
 for i in 1 2 3; do
     sudo apt update && break
-    echo "apt update failed (attempt $i/3), retrying in 5s..."
+    echo "  apt update 실패 ($i/3), 5초 후 재시도..."
     sleep 5
 done
 sudo apt upgrade -y
@@ -26,9 +31,10 @@ sudo apt install -y \
     python3-pip python3-venv \
     awscli \
     xclip wl-clipboard
+echo "[1/19] 완료"
 
-# kubectl은 공식 Kubernetes 저장소에서 설치
-echo "Adding Kubernetes apt repository..."
+# 2. kubectl 설치
+echo "[2/19] kubectl 설치..."
 sudo mkdir -p /etc/apt/keyrings
 curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.31/deb/Release.key | \
     sudo gpg --yes --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
@@ -36,22 +42,20 @@ echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.
     sudo tee /etc/apt/sources.list.d/kubernetes.list
 sudo apt update
 sudo apt install -y kubectl
+echo "[2/19] 완료"
 
-# fd는 Ubuntu에서 fdfind로 설치됨 - fd 심볼릭 링크 생성
+mkdir -p ~/.local/bin
 ln -sf $(which fdfind) ~/.local/bin/fd 2>/dev/null || true
-
-# bat은 Ubuntu에서 batcat으로 설치됨 - bat 심볼릭 링크 생성
 ln -sf $(which batcat) ~/.local/bin/bat 2>/dev/null || true
 
-# 2. Nerd Fonts 설치 (NotoSansM, 0xProto)
-echo "Installing Nerd Fonts..."
+# 3. Nerd Fonts 설치
+echo "[3/19] Nerd Fonts 다운로드 및 설치..."
 FONT_DIR="$HOME/.local/share/fonts"
 mkdir -p "$FONT_DIR"
 
 NERD_FONTS_VERSION=$(curl -s https://api.github.com/repos/ryanoasis/nerd-fonts/releases/latest | grep '"tag_name"' | cut -d'"' -f4)
+echo "  버전: $NERD_FONTS_VERSION"
 
-curl -Lo /tmp/NotoSansM.zip \
-    "https://github.com/ryanoasis/nerd-fonts/releases/download/${NERD_FONTS_VERSION}/NerdFontsSymbolsOnly.zip" || true
 curl -Lo /tmp/NotoSansMNerdFont.zip \
     "https://github.com/ryanoasis/nerd-fonts/releases/download/${NERD_FONTS_VERSION}/Noto.zip"
 curl -Lo /tmp/0xProtoNerdFont.zip \
@@ -60,41 +64,48 @@ curl -Lo /tmp/0xProtoNerdFont.zip \
 unzip -o /tmp/NotoSansMNerdFont.zip -d "$FONT_DIR/NotoSansM"
 unzip -o /tmp/0xProtoNerdFont.zip -d "$FONT_DIR/0xProto"
 fc-cache -fv
+echo "[3/19] 완료"
+echo "  설치된 Noto Nerd Font 이름 (kitty font_family에 사용):"
+fc-list | grep -i "noto" | grep -i "nerd" | awk -F: '{print "    " $2}' | sort -u
 
-# 설치된 폰트 이름 확인 (kitty.conf의 font_family에 이 이름을 사용해야 함)
-echo "=== 설치된 NotoSansM Nerd Font 이름 확인 ==="
-fc-list | grep -i "noto" | grep -i "nerd" | sort
-
-# 3. Oh My Zsh 설치
+# 4. Oh My Zsh 설치
+echo "[4/19] Oh My Zsh 설치..."
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
-    echo "Installing Oh My Zsh..."
     sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+    echo "[4/19] 완료"
+else
+    echo "[4/19] 이미 설치됨, 스킵"
 fi
 
-# 4. Powerlevel10k 설치
+# 5. Powerlevel10k 설치
+echo "[5/19] Powerlevel10k 설치..."
 if [ ! -d "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k" ]; then
     git clone --depth=1 https://github.com/romkatv/powerlevel10k.git \
         "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k"
+    echo "[5/19] 완료"
+else
+    echo "[5/19] 이미 설치됨, 스킵"
 fi
 
-# 5. 설정 디렉토리 생성
-mkdir -p ~/.config/kitty ~/.local/bin
-
-# 6. 설정 파일 심볼릭 링크 생성
-echo "Creating symbolic links..."
+# 6. 심볼릭 링크 생성
+echo "[6/19] 심볼릭 링크 생성..."
 REPO_DIR=$(pwd)
-echo "REPO_DIR: ${REPO_DIR}"
+echo "  REPO_DIR: $REPO_DIR"
 
-# zshrc: ubuntu 전용 파일을 .zshrc로 연결
+mkdir -p ~/.config/kitty
+
 ln -sf "$REPO_DIR/.zshrc.ubuntu" ~/.zshrc
+echo "  ~/.zshrc 완료"
 
-# kitty: linux 전용 conf 사용
 ln -sf "$REPO_DIR/kitty.conf.linux" ~/.config/kitty/kitty.conf
+echo "  ~/.config/kitty/kitty.conf 완료"
+echo "[6/19] 완료"
 
 # 7. Neovim 설정 링크
-# 기존 nvim 설정 디렉토리가 있으면 백업 후 재생성
+echo "[7/19] Neovim 설정 링크 생성..."
 if [ -d ~/.config/nvim ] && [ ! -L ~/.config/nvim ]; then
     mv ~/.config/nvim ~/.config/nvim_backup_$(date +%Y%m%d_%H%M%S)
+    echo "  기존 nvim 설정 백업 완료"
 fi
 mkdir -p ~/.config/nvim/ftplugin
 
@@ -103,40 +114,47 @@ ln -sf "$REPO_DIR/lua" ~/.config/nvim/lua
 ln -sf "$REPO_DIR/coc-settings.json" ~/.config/nvim/coc-settings.json
 ln -sf "$REPO_DIR/ftplugin/java.lua" ~/.config/nvim/ftplugin/java.lua
 ln -sf "$REPO_DIR/ftplugin/kotlin.lua" ~/.config/nvim/ftplugin/kotlin.lua
+echo "[7/19] 완료"
 
 # 8. NVM 설치
+echo "[8/19] NVM 설치..."
 if [ ! -d "$HOME/.nvm" ]; then
-    echo "Installing NVM..."
     curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+    echo "[8/19] 완료"
+else
+    echo "[8/19] 이미 설치됨, 스킵"
 fi
 
 # 9. Pyenv 설치
+echo "[9/19] Pyenv 설치..."
 if [ ! -d "$HOME/.pyenv" ]; then
-    echo "Installing pyenv..."
     curl https://pyenv.run | bash
+    echo "[9/19] 완료"
+else
+    echo "[9/19] 이미 설치됨, 스킵"
 fi
 
-# 10. 런타임 및 프로바이더 설치 (NVM 로드 후)
+# 10. Node LTS 및 npm 패키지
+echo "[10/19] Node LTS 및 npm 패키지 설치..."
 export NVM_DIR="$HOME/.nvm"
 source "$NVM_DIR/nvm.sh"
-
 nvm install --lts
 npm install -g @fsouza/prettierd neovim
+echo "[10/19] 완료"
 
-# 11. SDKMAN 설치 및 Java 21 설정
+# 11. SDKMAN 및 Java 21
+echo "[11/19] SDKMAN 및 Java 21 설치..."
 if [ ! -d "$HOME/.sdkman" ]; then
-    echo "Installing SDKMAN..."
     curl -s "https://get.sdkman.io" | bash
 fi
 source "$HOME/.sdkman/bin/sdkman-init.sh"
+sdk install java 21.0.10-tem || echo "  Java 21 이미 설치됨"
+echo "[11/19] 완료"
 
-sdk install java 21.0.10-tem || echo "Java 21 already installed."
-
-# 12. keyd 설치 및 설정
-echo "Installing keyd..."
+# 12. keyd
+echo "[12/19] keyd 설치 및 설정..."
 if ! command -v keyd &>/dev/null; then
     sudo apt install -y keyd 2>/dev/null || {
-        # apt에 없는 경우 소스 빌드
         git clone https://github.com/rvaiya/keyd /tmp/keyd
         cd /tmp/keyd && make && sudo make install
         cd "$REPO_DIR"
@@ -145,59 +163,80 @@ fi
 sudo mkdir -p /etc/keyd
 sudo ln -sf "$REPO_DIR/keyd/default.conf" /etc/keyd/default.conf
 sudo systemctl enable --now keyd
+echo "[12/19] 완료"
 
-# 13. kubecolor 설치 (공식 deb 패키지)
+# 13. kubecolor
+echo "[13/19] kubecolor 설치..."
 if ! command -v kubecolor &>/dev/null; then
     KUBECOLOR_DEB_VERSION=$(wget -q -O- https://kubecolor.github.io/packages/deb/version)
     KUBECOLOR_ARCH=$(dpkg --print-architecture)
     wget -O /tmp/kubecolor.deb \
         "https://kubecolor.github.io/packages/deb/pool/main/k/kubecolor/kubecolor_${KUBECOLOR_DEB_VERSION}_${KUBECOLOR_ARCH}.deb"
     sudo dpkg -i /tmp/kubecolor.deb
+    echo "[13/19] 완료"
+else
+    echo "[13/19] 이미 설치됨, 스킵"
 fi
 
-# 14. lazygit 설치
+# 14. lazygit
+echo "[14/19] lazygit 설치..."
 if ! command -v lazygit &>/dev/null; then
     LAZYGIT_VERSION=$(curl -sf https://api.github.com/repos/jesseduffield/lazygit/releases/latest | grep '"tag_name"' | cut -d'"' -f4)
     if [ -n "$LAZYGIT_VERSION" ]; then
         curl -fLo /tmp/lazygit.tar.gz \
             "https://github.com/jesseduffield/lazygit/releases/download/${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION#v}_Linux_x86_64.tar.gz"
         tar -xzf /tmp/lazygit.tar.gz -C ~/.local/bin lazygit
+        echo "[14/19] 완료"
     else
-        echo "Warning: lazygit 버전을 가져오지 못했습니다. 수동 설치 필요."
+        echo "[14/19] Warning: 버전을 가져오지 못했습니다. 수동 설치 필요."
     fi
+else
+    echo "[14/19] 이미 설치됨, 스킵"
 fi
 
 # 15. kubectl krew 플러그인
+echo "[15/19] kubectl krew 플러그인 설치..."
 export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 kubectl krew install ctx ns 2>/dev/null || true
+echo "[15/19] 완료"
 
-# 16. Kotlin Language Server 설치
+# 16. Kotlin Language Server
+echo "[16/19] Kotlin Language Server 설치..."
 KLS_VERSION=$(curl -sf https://api.github.com/repos/fwcd/kotlin-language-server/releases/latest | grep '"tag_name"' | cut -d'"' -f4)
 if [ -n "$KLS_VERSION" ]; then
     curl -fLo /tmp/kotlin-language-server.zip \
         "https://github.com/fwcd/kotlin-language-server/releases/download/${KLS_VERSION}/server.zip"
     unzip -o /tmp/kotlin-language-server.zip -d ~/.local/kotlin-language-server
     ln -sf ~/.local/kotlin-language-server/bin/kotlin-language-server ~/.local/bin/kotlin-language-server
+    echo "[16/19] 완료"
 else
-    echo "Warning: Kotlin Language Server 버전을 가져오지 못했습니다. 수동 설치 필요."
+    echo "[16/19] Warning: 버전을 가져오지 못했습니다. 수동 설치 필요."
 fi
 
-# 17. Neovim 플러그인 및 COC 익스텐션 설치
-echo "Setting up Neovim plugins and CoC extensions..."
+# 17. Neovim 플러그인 및 COC 익스텐션
+echo "[17/19] Neovim 플러그인 및 COC 익스텐션 설치..."
 nvim --headless +"Lazy! sync" \
     +"CocInstall -sync coc-java coc-java-debug coc-json coc-pyright coc-kotlin coc-tsserver coc-yaml coc-html coc-css coc-git coc-snippets" \
     +"MasonInstall java-debug-adapter java-test" \
     +qa
+echo "[17/19] 완료"
 
-# 18. Claude Code 설치
+# 18. Claude Code
+echo "[18/19] Claude Code 설치..."
 npm install -g @anthropic-ai/claude-code
+echo "[18/19] 완료"
 
 # 19. 기본 쉘을 zsh로 변경
+echo "[19/19] 기본 쉘을 zsh로 변경..."
 chsh -s $(which zsh)
+echo "[19/19] 완료"
 
 echo ""
-echo "Setup complete!"
+echo "=========================================="
+echo "  Setup 완료!"
+echo "=========================================="
 echo "- keyd 설정: /etc/keyd/default.conf"
 echo "- 한/영 전환: ibus 설정에서 f13 키를 한영 전환으로 등록 필요"
 echo "- lmstudio 토큰 저장: secret-tool store --label='lmstudio-token' service lmstudio-token account \$USER"
-echo "Please restart your terminal."
+echo "- 터미널을 재시작해 주세요."
+echo ""
