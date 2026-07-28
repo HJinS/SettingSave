@@ -101,7 +101,6 @@ tab_bar_background      #bcc0cc
 # Linux: cmd → ctrl+shift 로 변경
 map ctrl+d             launch --location=vsplit
 map ctrl+shift+d       launch --location=hsplit
-map ctrl+enter         launch --location=hsplit
 
 map ctrl+shift+h       neighboring_window left
 map ctrl+shift+j       neighboring_window down
