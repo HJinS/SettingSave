@@ -83,6 +83,7 @@ mkdir -p ~/.config/kitty ~/.local/bin
 # 6. 설정 파일 심볼릭 링크 생성
 echo "Creating symbolic links..."
 REPO_DIR=$(pwd)
+echo "REPO_DIR: ${REPO_DIR}"
 
 # zshrc: ubuntu 전용 파일을 .zshrc로 연결
 ln -sf "$REPO_DIR/.zshrc.ubuntu" ~/.zshrc
