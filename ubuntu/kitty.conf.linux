@@ -98,6 +98,10 @@ inactive_tab_foreground #4c4f69
 inactive_tab_background #9ca0b0
 tab_bar_background      #bcc0cc
 
+# 복사/붙여넣기 (맥 Cmd+C/V 습관 대응)
+map super+c             copy_to_clipboard
+map super+v             paste_from_clipboard
+
 # Linux: ctrl+d/w/t 는 셸 기본 단축키(EOF/delete-word/transpose-chars)와 충돌하여 super로 변경
 map super+d             launch --location=vsplit
 map super+shift+d       launch --location=hsplit
