@@ -2,7 +2,7 @@
 
 # =========================================================================
 # =  Docker Desktop for Linux (Ubuntu) 설치 스크립트                      =
-# =  run script using sudo -E option                                      =
+# =  실행: sudo bash docker-desktop-install.sh                            =
 # =  참고: https://docs.docker.com/desktop/setup/install/linux/ubuntu/    =
 # =========================================================================
 
