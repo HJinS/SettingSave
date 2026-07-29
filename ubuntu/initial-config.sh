@@ -7,9 +7,9 @@
 
 set -e
 
-# 반드시 sudo 로 실행할 것: sudo bash ubuntu-initial-config.sh
+# 반드시 sudo 로 실행할 것: sudo bash initial-config.sh
 if [ "$(id -u)" -ne 0 ]; then
-    echo "Error: sudo bash ubuntu-initial-config.sh 로 실행해주세요."
+    echo "Error: sudo bash initial-config.sh 로 실행해주세요."
     exit 1
 fi
 
@@ -20,6 +20,12 @@ if [ -z "$SUDO_USER" ]; then
 fi
 HOME=$(getent passwd "$SUDO_USER" | cut -d: -f6)
 export HOME
+
+# 이 스크립트(ubuntu/) 및 저장소 루트 경로 계산 (실행 위치(pwd)와 무관하게 항상 정확한 경로를 가리킴)
+UBUNTU_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+REPO_DIR=$(cd "$UBUNTU_DIR/.." && pwd)
+echo "  UBUNTU_DIR: $UBUNTU_DIR"
+echo "  REPO_DIR: $REPO_DIR"
 
 echo ""
 echo "=========================================="
@@ -105,15 +111,13 @@ fi
 
 # 6. 심볼릭 링크 생성
 echo "[6/21] 심볼릭 링크 생성..."
-REPO_DIR=$(pwd)
-echo "  REPO_DIR: $REPO_DIR"
 
 mkdir -p ~/.config/kitty
 
-ln -sf "$REPO_DIR/.zshrc.ubuntu" ~/.zshrc
+ln -sf "$UBUNTU_DIR/.zshrc.ubuntu" ~/.zshrc
 echo "  ~/.zshrc 완료"
 
-ln -sf "$REPO_DIR/kitty.conf.linux" ~/.config/kitty/kitty.conf
+ln -sf "$UBUNTU_DIR/kitty.conf.linux" ~/.config/kitty/kitty.conf
 echo "  ~/.config/kitty/kitty.conf 완료"
 echo "[6/21] 완료"
 
@@ -177,11 +181,11 @@ if ! command -v keyd &>/dev/null; then
     sudo apt install -y keyd 2>/dev/null || {
         git clone https://github.com/rvaiya/keyd /tmp/keyd
         cd /tmp/keyd && make && sudo make install
-        cd "$REPO_DIR"
+        cd "$UBUNTU_DIR"
     }
 fi
 sudo mkdir -p /etc/keyd
-sudo ln -sf "$REPO_DIR/keyd/default.conf" /etc/keyd/default.conf
+sudo ln -sf "$UBUNTU_DIR/keyd/default.conf" /etc/keyd/default.conf
 sudo systemctl enable --now keyd
 echo "[12/21] 완료"
 
