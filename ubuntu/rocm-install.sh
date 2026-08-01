@@ -37,9 +37,10 @@ echo "=========================================="
 echo ""
 
 # 1. rocm 메타패키지 설치 (런타임, 라이브러리, 도구 일체)
+# rocm-smi 는 rocm 메타패키지에 포함되지 않아 별도로 명시한다.
 echo "[1/3] rocm 패키지 설치..."
 sudo apt update
-sudo apt install -y rocm rocm-dev
+sudo apt install -y rocm rocm-dev rocm-smi
 echo "[1/3] 완료"
 
 # 2. 실제 유저를 render/video 그룹에 추가 (GPU 장치(/dev/kfd, /dev/dri) 접근 권한)

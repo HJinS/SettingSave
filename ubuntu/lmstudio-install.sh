@@ -28,19 +28,30 @@ echo "  LM Studio 설치 시작"
 echo "=========================================="
 echo ""
 
-# 1. AppImage 다운로드
-echo "[1/3] LM Studio AppImage 다운로드..."
+# 1. FUSE 의존성 설치 (AppImage 마운트에 필요, sudo 필요)
+echo "[1/4] libfuse2 의존성 확인..."
+if ldconfig -p | grep -q "libfuse.so.2"; then
+    echo "  이미 설치되어 있습니다."
+else
+    echo "  libfuse2t64 설치 (sudo 필요)..."
+    sudo apt update
+    sudo apt install -y libfuse2t64
+fi
+echo "[1/4] 완료"
+
+# 2. AppImage 다운로드
+echo "[2/4] LM Studio AppImage 다운로드..."
 mkdir -p "$APP_DIR"
 if [ -f "$APPIMAGE_PATH" ]; then
     echo "  이미 설치되어 있습니다: $APPIMAGE_PATH (재설치하려면 파일 삭제 후 재실행)"
 else
     curl -fL -o "$APPIMAGE_PATH" "https://lmstudio.ai/download/latest/linux/x64?format=AppImage"
     chmod +x "$APPIMAGE_PATH"
-    echo "[1/3] 완료"
+    echo "[2/4] 완료"
 fi
 
-# 2. 데스크톱 엔트리 생성 (애플리케이션 메뉴에 노출)
-echo "[2/3] 데스크톱 엔트리 생성..."
+# 3. 데스크톱 엔트리 생성 (애플리케이션 메뉴에 노출)
+echo "[3/4] 데스크톱 엔트리 생성..."
 mkdir -p "$HOME/.local/share/applications"
 cat > "$DESKTOP_FILE" <<EOF
 [Desktop Entry]
@@ -51,16 +62,16 @@ Exec=$APPIMAGE_PATH --no-sandbox %U
 Terminal=false
 Categories=Development;Utility;
 EOF
-echo "[2/3] 완료"
+echo "[3/4] 완료"
 
-# 3. 설치 확인
-echo "[3/3] 설치 확인..."
+# 4. 설치 확인
+echo "[4/4] 설치 확인..."
 if [ -x "$APPIMAGE_PATH" ]; then
     echo "  $APPIMAGE_PATH 실행 가능"
 else
     echo "  Warning: 실행 권한이 없습니다."
 fi
-echo "[3/3] 완료"
+echo "[4/4] 완료"
 
 echo ""
 echo "=========================================="
