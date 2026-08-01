@@ -73,8 +73,8 @@ export PATH="/Users/jin/.local/bin:$PATH"
 
 
 llm() {
-    export ANTHROPIC_BASE_URL=http://pc.nord:1234
+    export ANTHROPIC_BASE_URL=http://windowed18-olympic.nord:1234
     export ANTHROPIC_AUTH_TOKEN=$(security find-generic-password -a "$USER" -s "lmstudio-token" -w)
     export CLAUDE_CODE_ATTRIBUTION_HEADER=0
-    claude --model openai/gpt-oss-20b
+    claude --model google/gemma-4-26ba4b-qat
 }
