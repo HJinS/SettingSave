@@ -38,12 +38,16 @@ return {
           FloatBorder = { fg = colors.blue, bg = colors.base },
           Pmenu = { bg = colors.crust, fg = colors.text },
           PmenuSel = { bg = colors.surface0, fg = colors.blue, style = { "bold" } },
+          Cursor = { bg = "#000000", fg = "#ffffff" },
+          lCursor = { bg = "#000000", fg = "#ffffff" },
         }
       end,
     },
     config = function(_, opts)
       require("catppuccin").setup(opts)
       vim.cmd.colorscheme("catppuccin")
+      vim.api.nvim_set_hl(0, "Cursor", { bg = "#000000", fg = "#ffffff" })
+      vim.api.nvim_set_hl(0, "lCursor", { bg = "#000000", fg = "#ffffff" })
     end,
   },
 
@@ -159,6 +163,7 @@ return {
         visual = "#c6a0f6", -- Catppuccin Mauve
       },
       line_opacity = 0.15,
+      set_cursor = false,
       set_cursorline = true,
       set_cursorcolumn = false,
       set_number = true,
