@@ -243,7 +243,8 @@ return {
         -- 파서 설치 (최신 방식은 install 함수를 따로 쓰기도 하지만 setup 내에서도 가능)
         ensure_installed = {
           "java", "python", "kotlin", "javascript", "typescript", "lua", "vim", 
-          "vimdoc", "query", "html", "css", "json", "yaml", "bash", "markdown"
+          "vimdoc", "query", "html", "css", "json", "yaml", "bash", "markdown",
+          "markdown_inline", "c", "cpp"
         },
         highlight = {
           enable = true,
