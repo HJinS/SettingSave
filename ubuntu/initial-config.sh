@@ -160,7 +160,7 @@ sudo -u "$SUDO_USER" HOME="$HOME" bash -c "
     export NVM_DIR=\"$HOME/.nvm\"
     source \"\$NVM_DIR/nvm.sh\"
     nvm install --lts
-    npm install -g @fsouza/prettierd neovim
+    npm install -g @fsouza/prettierd neovim @mdx-js/language-server
 "
 echo "[10/23] 완료"
 

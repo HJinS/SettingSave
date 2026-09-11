@@ -292,8 +292,8 @@ return {
   {
     "MeanderingProgrammer/render-markdown.nvim",
     dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
-    opts = {},
-    ft = { "markdown" },
+    opts = { file_types = { "markdown", "mdx", "Avante" } },
+    ft = { "markdown", "mdx" },
   },
 
   -- Nvim-Colorizer (코드 내 색상 시각화)

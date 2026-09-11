@@ -86,6 +86,9 @@ end
 --     end,
 -- })
 
+-- MDX 파일타입 감지
+vim.filetype.add({ extension = { mdx = "mdx" } })
+
 -- 탭 사이즈 변경 함수 (기존 SetTab)
 _G.SetTab = function(size)
     vim.opt.shiftwidth = size

@@ -45,7 +45,7 @@ ln -sf $(pwd)/ftplugin/kotlin.lua ~/.config/nvim/ftplugin/kotlin.lua
 # 7. 런타임 및 프로바이더 설치
 echo "Installing runtimes and providers..."
 brew install powerlevel10k
-npm install -g @fsouza/prettierd neovim # neovim npm 패키지 추가
+npm install -g @fsouza/prettierd neovim @mdx-js/language-server # neovim npm 패키지 추가
 pip3 install pynvim # COC Snippets 및 Python 지원을 위해 필수
 # 8. SDKMAN 설치 및 자바 설정 (Java 21 권장)
 source "$HOME/.sdkman/bin/sdkman-init.sh" || {

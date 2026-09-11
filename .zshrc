@@ -78,3 +78,10 @@ llm() {
     export CLAUDE_CODE_ATTRIBUTION_HEADER=0
     claude --model google/gemma-4-26ba4b-qat
 }
+
+# bun completions
+[ -s "/Users/jin/.bun/_bun" ] && source "/Users/jin/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
