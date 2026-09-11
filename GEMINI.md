@@ -139,4 +139,11 @@
 
 ---
 
+### **[Resolved] MDX 파일 지원 추가**
+
+- **조치**: `.mdx` 파일타입 감지(`vim.filetype.add`), Treesitter `mdx` 파서 추가, conform.nvim prettierd 포맷터 추가, render-markdown.nvim에 `mdx` ft 등록, coc.nvim custom languageserver로 `mdx-language-server` 연결.
+- **필수 설치**: `npm install -g @mdx-js/language-server` (initial-config.sh에 반영됨)
+
+---
+
 _이 가이드는 프로젝트의 발전과 함께 지속적으로 업데이트됩니다._

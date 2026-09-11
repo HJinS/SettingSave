@@ -250,6 +250,7 @@ return {
         html = { "prettierd" },
         css = { "prettierd" },
         markdown = { "prettierd" },
+        mdx = { "prettierd" },
       },
       format_on_save = { timeout_ms = 500, lsp_fallback = true },
     },
