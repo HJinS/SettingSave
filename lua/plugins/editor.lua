@@ -244,7 +244,7 @@ return {
         ensure_installed = {
           "java", "python", "kotlin", "javascript", "typescript", "lua", "vim",
           "vimdoc", "query", "html", "css", "json", "yaml", "bash", "markdown",
-          "markdown_inline", "mdx", "c", "cpp"
+          "markdown_inline", "c", "cpp"
         },
         highlight = {
           enable = true,

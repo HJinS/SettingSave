@@ -65,7 +65,12 @@
     "mdx": {
       "command": "mdx-language-server",
       "args": ["--stdio"],
-      "filetypes": ["mdx"]
+      "filetypes": ["mdx"],
+      "initializationOptions": {
+        "typescript": {
+          "tsdk": "/opt/homebrew/lib/node_modules/@fsouza/prettierd/node_modules/typescript/lib"
+        }
+      }
     }
   }
 }
