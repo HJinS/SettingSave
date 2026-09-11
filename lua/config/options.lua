@@ -86,8 +86,9 @@ end
 --     end,
 -- })
 
--- MDX 파일타입 감지
+-- MDX 파일타입 감지 및 treesitter 파서 연결
 vim.filetype.add({ extension = { mdx = "mdx" } })
+vim.treesitter.language.register("markdown", "mdx")
 
 -- 탭 사이즈 변경 함수 (기존 SetTab)
 _G.SetTab = function(size)
