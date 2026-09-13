@@ -2,7 +2,6 @@
 -- =  Kotlin 파일 설정 (Gradle Build & Quickfix 연동)                     =
 -- =========================================================================
 
--- 단축키 매핑 함수 (buffer-local)
 local function map(mode, lhs, rhs, desc)
   vim.keymap.set(mode, lhs, rhs, { buffer = true, silent = true, desc = desc })
 end
@@ -13,8 +12,7 @@ vim.bo.shiftwidth = 4
 vim.bo.tabstop = 4
 vim.bo.softtabstop = 4
 
--- [Gradle Build 설정]
--- 1. 프로젝트 루트 및 gradlew 찾기 (상위 디렉토리로 올라가며 탐색)
+--[Gradle 루트 탐색]
 local function find_gradlew()
     local current_dir = vim.fn.expand("%:p:h")
     local root = vim.fs.find({ "gradlew", "build.gradle", "build.gradle.kts" }, {
@@ -22,7 +20,7 @@ local function find_gradlew()
         upward = true,
         stop = vim.env.HOME
     })[1]
-    
+
     if root then
         local root_dir = vim.fn.fnamemodify(root, ":h")
         local gradlew_path = root_dir .. "/gradlew"
@@ -34,38 +32,36 @@ local function find_gradlew()
 end
 
 local gradlew_path, project_root = find_gradlew()
--- 기본 명령어를 assemble에서 build로 변경 (사용자의 터미널 실행과 일치화)
-local build_cmd = gradlew_path and (gradlew_path .. " build") or "gradle build"
+local compile_cmd = gradlew_path and (gradlew_path .. " compileKotlin") or "gradle compileKotlin"
+local build_cmd   = gradlew_path and (gradlew_path .. " build")         or "gradle build"
 
--- makeprg 설정 ( :make 사용 시 )
 vim.opt_local.makeprg = build_cmd
--- 2. 비동기 빌드 및 알림 기능
-local function async_make()
-    local lines = {}
-    local cmd = build_cmd
 
-    if project_root then
-        cmd = "cd " .. project_root .. " && " .. build_cmd
+-- [공통 비동기 실행 함수]
+local _running_job = nil
+
+local function async_gradle(cmd, title, opts)
+    opts = opts or {}
+
+    -- 이전 작업이 실행 중이면 취소
+    if _running_job then
+        vim.fn.jobstop(_running_job)
+        _running_job = nil
     end
 
-    vim.notify("Building (build): " .. (project_root or "current dir"), vim.log.levels.INFO, { title = "Gradle Build Started" })
+    local lines = {}
+    local full_cmd = project_root and ("cd " .. project_root .. " && " .. cmd) or cmd
 
-    vim.fn.jobstart(cmd, {
-        on_stdout = function(_, data)
-            if data then vim.list_extend(lines, data) end
-        end,
-        on_stderr = function(_, data)
-            if data then vim.list_extend(lines, data) end
-        end,
+    if not opts.silent then
+        vim.notify("Running: " .. title .. "…", vim.log.levels.INFO, { title = "Gradle" })
+    end
+
+    _running_job = vim.fn.jobstart(full_cmd, {
+        on_stdout = function(_, data) if data then vim.list_extend(lines, data) end end,
+        on_stderr = function(_, data) if data then vim.list_extend(lines, data) end end,
         on_exit = function(_, exit_code)
-            -- 결과를 Quickfix 리스트에 넣음
-            vim.fn.setqflist({}, " ", {
-                title = "Kotlin Build",
-                lines = lines,
-                efm = vim.bo.errorformat
-            })
+            _running_job = nil
 
-            -- 성공 여부 판단 로직 강화: 종료 코드 + 로그 내용 검사
             local is_success = (exit_code == 0)
             if is_success then
                 for _, line in ipairs(lines) do
@@ -76,41 +72,47 @@ local function async_make()
                 end
             end
 
+            vim.fn.setqflist({}, " ", {
+                title = title,
+                lines = lines,
+                efm = vim.bo.errorformat
+            })
+
             if is_success then
-                vim.notify("Build Successful! ✅", vim.log.levels.INFO, { title = "Gradle Build" })
+                if not opts.silent then
+                    vim.notify("✅ " .. title .. " succeeded", vim.log.levels.INFO, { title = "Gradle" })
+                end
+                -- 에러 없으면 Trouble 닫기
+                pcall(function() vim.cmd("Trouble qflist close") end)
             else
-                local msg = "Build Failed! ❌ (Exit: " .. exit_code .. ")"
-                vim.notify(msg, vim.log.levels.ERROR, { title = "Gradle Build" })
-                -- 에러가 있을 때 자동으로 Quickfix 목록(Trouble) 열기
-                -- Trouble v3+ 버전의 명령어로 수정하고 pcall로 안전하게 실행
-                pcall(function()
-                    vim.cmd("Trouble qflist toggle")
-                end)
+                vim.notify("❌ " .. title .. " failed", vim.log.levels.ERROR, { title = "Gradle" })
+                pcall(function() vim.cmd("Trouble qflist open") end)
             end
         end,
     })
 end
 
+-- [저장 시 자동 컴파일 - 실제 컴파일러로 에러 검출]
+local augroup = vim.api.nvim_create_augroup("KotlinAutoCompile_" .. vim.api.nvim_get_current_buf(), { clear = true })
+vim.api.nvim_create_autocmd("BufWritePost", {
+    group = augroup,
+    buffer = 0,
+    callback = function()
+        async_gradle(compile_cmd, "compileKotlin", { silent = true })
+    end,
+})
 
--- 3. 터미널 빌드 (진행 상황을 직접 눈으로 보고 싶을 때)
-local function terminal_make()
+-- [단축키]
+map("n", "<leader>mc", function() async_gradle(compile_cmd, "compileKotlin") end, "Compile Kotlin (Fast)")
+map("n", "<leader>mb", function() async_gradle(build_cmd, "build") end,           "Build (Full)")
+map("n", "<leader>mt", function()
     local cmd = build_cmd
-    if project_root then
-        cmd = "cd " .. project_root .. " && " .. build_cmd
-    end
-    
+    if project_root then cmd = "cd " .. project_root .. " && " .. build_cmd end
     vim.cmd("botright 10new")
     vim.fn.termopen(cmd)
     vim.cmd("startinsert")
-end
+end, "Terminal Build (Check Logs)")
 
--- 단축키 등록
-map("n", "<leader>mb", async_make, "Async Build")
-map("n", "<leader>mt", terminal_make, "Terminal Build (Check Logs)")
-
--- 3. Kotlin/Gradle 에러 포맷 설정 (Quickfix list 파싱용)
--- 실제 로그 예시: e: file:///Users/jin/git/jsDB/src/test/kotlin/storage/DiskManagerTest.kt:22:81 Unresolved reference...
--- %E (Error start), %W (Warning start), %f (File), %l (Line), %c (Column), %m (Message)
+-- [Kotlin/Gradle 에러 포맷 (Quickfix 파싱)]
+-- e: file:///path/to/File.kt:22:81 Unresolved reference...
 vim.opt_local.errorformat = [[%Ee: file://%f:%l:%c %m,%Ee: %f:%l:%c: %m,%Ee: %f: (%l, %c): %m,%Ww: file://%f:%l:%c %m,%Ww: %f:%l:%c: %m,%Ww: %f: (%l, %c): %m,%E%f:%l:%c: error: %m,%W%f:%l:%c: warning: %m,%-G%.%#]]
-
--- [참고] 빌드 후 :make 실행 후 <leader>xQ 를 누르면 Trouble 플러그인을 통해 에러 목록을 볼 수 있습니다.

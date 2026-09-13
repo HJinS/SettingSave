@@ -45,36 +45,21 @@ end, { nargs = "*" })
 
 -- <C-t> 는 나중에 nvim-tree 설정 파일에서 정의하겠습니다.
 
--- [LSP 기능] coc.nvim 공통 매핑 (어떤 언어에서든 작동)
-keymap("n", "gd", "<Plug>(coc-definition)", { silent = true, desc = "Go to Definition (COC)" })
-keymap("n", "gy", "<Plug>(coc-type-definition)", { silent = true, desc = "Go to Type Definition (COC)" })
-keymap("n", "gi", "<Plug>(coc-implementation)", { silent = true, desc = "Go to Implementation (COC)" })
-keymap("n", "gr", "<Plug>(coc-references)", { silent = true, desc = "Go to References (COC)" })
-keymap("n", "K", ":call CocActionAsync('doHover')<CR>", { silent = true, desc = "Show Hover Info (COC)" })
-keymap("n", "<leader>rn", "<Plug>(coc-rename)", { silent = true, desc = "Rename Symbol" })
-keymap("n", "<leader>ca", "<Plug>(coc-codeaction-cursor)", { silent = true, desc = "Code Action" })
+-- [LSP 기능] gd/gy/gi/gr/K/<leader>rn/<leader>ca/<leader>co/[d/]d 는
+-- coding.lua의 LspAttach에서 버퍼 로컬로 설정됨
 
--- [에러/경고 확인] 이전/다음 진단(Diagnostic) 이동
-keymap("n", "[g", "<Plug>(coc-diagnostic-prev)", { silent = true, desc = "Previous Diagnostic" })
-keymap("n", "]g", "<Plug>(coc-diagnostic-next)", { silent = true, desc = "Next Diagnostic" })
-
--- [에러 목록 보기] 모든 에러 리스트 팝업 (COC 전용)
-keymap("n", "<leader>le", "<CMD>CocList diagnostics<CR>", { silent = true, desc = "Open COC Diagnostic List" })
-
--- [에러 상세 보기] 현재 줄의 상세 에러 메시지 팝업
-keymap("n", "<leader>ld", "<CMD>call CocAction('diagnosticInfo')<CR>", { silent = true, desc = "Show Line Diagnostic Info" })
+-- [에러 목록] Trouble 연동
+keymap("n", "<leader>le", "<cmd>Trouble diagnostics toggle<cr>",              { silent = true, desc = "Diagnostics (Trouble)" })
+keymap("n", "<leader>ld", function() vim.diagnostic.open_float() end,         { silent = true, desc = "Show Line Diagnostic" })
 
 -- [에러 목록 보기] Trouble 플러그인 연동 (이미 editor.lua에 등록됨)
 -- <leader>xx : 프로젝트 전체 에러 리스트
 -- <leader>xX : 현재 파일 에러 리스트
 
--- [테스트 실행 통합] Java는 coc-java, Kotlin은 Gradle Wrapper 사용 (jsDB 대응)
+-- [테스트 실행] Kotlin: Gradle Wrapper 사용
 local function run_test(scope)
     local ft = vim.bo.filetype
-    if ft == "java" then
-        local cmd = (scope == "file") and "java.test.run.file" or "java.test.run"
-        vim.cmd("CocCommand " .. cmd)
-    elseif ft == "kotlin" then
+    if ft == "kotlin" then
         -- 1. Gradle Wrapper 찾기 (상위 디렉토리 탐색)
         local gradlew = vim.fn.findfile("gradlew", ".;")
         if gradlew == "" then
@@ -83,7 +68,10 @@ local function run_test(scope)
         end
 
         local test_target = ""
-        if scope == "file" then
+        if scope == "all" then
+            -- 프로젝트 전체 테스트 (필터 없음)
+            test_target = ""
+        elseif scope == "file" then
             -- 파일 전체 테스트
             test_target = "--tests \"*" .. vim.fn.expand("%:t:r") .. "*\""
         else
@@ -113,11 +101,10 @@ local function run_test(scope)
         local project_root = vim.fn.fnamemodify(full_gradlew, ":h")
         
         -- 상세 로그 출력을 위한 Gradle 인자 추가
-        local gradle_args = "-i -Pkotest.tags.active=true" -- -i (info) 추가
+        local gradle_args = "-Pkotest.tags.active=true"
         
-        -- SDKMAN 환경 로드 및 실행 명령 (Java 21 보장)
         local cmd = string.format(
-            "source $HOME/.sdkman/bin/sdkman-init.sh && sdk use java 21.0.10-tem > /dev/null && cd %s && %s test %s %s",
+            "cd %s && %s test %s %s",
             project_root, full_gradlew, test_target, gradle_args
         )
 
@@ -128,8 +115,9 @@ local function run_test(scope)
     end
 end
 
-keymap("n", "<leader>tr", function() run_test("nearest") end, { desc = "Run Nearest Test (COC/Gradle)" })
-keymap("n", "<leader>tf", function() run_test("file") end, { desc = "Run File Tests (COC/Gradle)" })
+keymap("n", "<leader>tr", function() run_test("nearest") end, { desc = "Run Nearest Test (Gradle)" })
+keymap("n", "<leader>tf", function() run_test("file") end, { desc = "Run File Tests (Gradle)" })
+keymap("n", "<leader>ta", function() run_test("all") end, { desc = "Run All Tests (Gradle)" })
 
 -- [디버깅] 중단점 설정 (nvim-dap)
 keymap("n", "<leader>db", function() require("dap").toggle_breakpoint() end, { desc = "Toggle Breakpoint" })

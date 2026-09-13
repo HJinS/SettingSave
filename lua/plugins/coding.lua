@@ -1,86 +1,141 @@
 -- =========================================================================
--- =  코딩 관련 설정 (COC, Formatting, Commenting, etc.)                   =
+-- =  코딩 관련 설정 (Native LSP + blink.cmp + Formatting 등)            =
 -- =========================================================================
 
 return {
-  -- Conquer of Completion (COC)
+  -- ── Native LSP ──────────────────────────────────────────────────────
   {
-    "neoclide/coc.nvim",
-    branch = "release",
-    lazy = false,
-    priority = 100,
+    "neovim/nvim-lspconfig",
+    dependencies = {
+      "williamboman/mason.nvim",
+      "williamboman/mason-lspconfig.nvim",
+    },
     config = function()
-      -- 글로벌 익스텐션 목록 (자동 설치)
-      vim.g.coc_global_extensions = {
-        "coc-java",
-        "coc-java-debug",
-        "coc-json",
-        "coc-pyright",
-        "coc-kotlin",
-        "coc-tsserver",
-        "coc-yaml",
-        "coc-html",
-        "coc-css",
-        "coc-git",
-        "coc-snippets"
-      }
+      -- 진단 표시
+      vim.diagnostic.config({
+        virtual_text = true,
+        signs = {
+          text = {
+            [vim.diagnostic.severity.ERROR] = "✖",
+            [vim.diagnostic.severity.WARN]  = "⚠",
+            [vim.diagnostic.severity.INFO]  = "ℹ",
+            [vim.diagnostic.severity.HINT]  = "➤",
+          },
+        },
+        underline = true,
+        update_in_insert = false,
+        float = { border = "rounded", source = true },
+      })
 
-      -- 단축키 설정
-      local keyset = vim.keymap.set
-      local opts = { silent = true, buffer = false }
+      -- LSP가 연결된 버퍼에만 적용되는 단축키
+      vim.api.nvim_create_autocmd("LspAttach", {
+        group = vim.api.nvim_create_augroup("LspKeymaps", { clear = true }),
+        callback = function(ev)
+          local map = function(mode, lhs, rhs, desc)
+            vim.keymap.set(mode, lhs, rhs, { buffer = ev.buf, silent = true, desc = desc })
+          end
+          local fzf = require("fzf-lua")
+          map("n", "gd", function() fzf.lsp_definitions({ jump_to_single_result = true }) end,      "Go to Definition")
+          map("n", "gy", function() fzf.lsp_typedefs({ jump_to_single_result = true }) end,         "Go to Type Definition")
+          map("n", "gi", function() fzf.lsp_implementations({ jump_to_single_result = true }) end,  "Go to Implementation")
+          map("n", "gr", function() fzf.lsp_references() end,                                       "Go to References")
+          map("n", "K",          vim.lsp.buf.hover,          "Show Documentation")
+          map("n", "<leader>rn", vim.lsp.buf.rename,         "Rename")
+          map("n", "<leader>ca", vim.lsp.buf.code_action,    "Code Action")
+          map("n", "<leader>qf", function()
+            vim.lsp.buf.code_action({ apply = true, context = { only = { "quickfix" }, diagnostics = {} } })
+          end, "Quick Fix")
+          map("n", "<leader>co", function()
+            vim.lsp.buf.code_action({ apply = true, context = { only = { "source.organizeImports" }, diagnostics = {} } })
+          end, "Organize Imports")
+          map("n", "[d", vim.diagnostic.goto_prev, "Previous Diagnostic")
+          map("n", "]d", vim.diagnostic.goto_next, "Next Diagnostic")
+        end,
+      })
 
-      -- LSP 탐색 (COC 표준 방식)
-      keyset("n", "gd", "<Plug>(coc-definition)", { desc = "Go to Definition" })
-      keyset("n", "gy", "<Plug>(coc-type-definition)", { desc = "Go to Type Definition" })
-      keyset("n", "gi", "<Plug>(coc-implementation)", { desc = "Go to Implementation" })
-      keyset("n", "gr", "<Plug>(coc-references)", { desc = "Go to References" })
+      -- Neovim 0.11+ 네이티브 API (lspconfig v3 대응)
+      -- 전역 capabilities: blink.cmp 자동완성과 모든 서버 연결
+      vim.lsp.config("*", {
+        capabilities = require("blink.cmp").get_lsp_capabilities(),
+      })
 
-      -- 문서 확인 (K)
-      function _G.show_docs()
-        local cw = vim.fn.expand('<cword>')
-        if vim.fn.index({'vim', 'help'}, vim.bo.filetype) >= 0 then
-          vim.api.nvim_command('h ' .. cw)
-        elseif vim.api.nvim_eval('coc#rpc#ready()') then
-          vim.fn.CocActionAsync('doHover')
-        else
-          vim.api.nvim_command('!' .. vim.o.keywordprg .. ' ' .. cw)
-        end
-      end
-      keyset("n", "K", "<CMD>lua _G.show_docs()<CR>", { silent = true, desc = "Show Documentation" })
+      -- Kotlin: JetBrains 공식 kotlin-lsp (IntelliJ 기반, JBR 번들, JDK 25 지원)
+      -- Mason bin: intellij-server (lspconfig 기본 cmd는 kotlin-lsp로 되어있어 override 필요)
+      vim.lsp.config("kotlin_lsp", {
+        cmd = { vim.fn.expand("~/.local/share/nvim/mason/bin/intellij-server"), "--stdio" },
+        handlers = {
+          ["window/showMessageRequest"] = function(err, result, ctx, config)
+            -- Build tool conflict 메시지에서 자동으로 Gradle 선택
+            if result and result.actions then
+              for _, action in ipairs(result.actions) do
+                if action.title:lower():find("gradle") then
+                  return action
+                end
+              end
+            end
+            return vim.lsp.handlers["window/showMessageRequest"](err, result, ctx, config)
+          end,
+        },
+      })
 
-      -- 심볼 이름 변경 및 퀵픽스
-      keyset("n", "<leader>rn", "<Plug>(coc-rename)", { silent = true, desc = "Rename" })
-      keyset("n", "<leader>qf", "<Plug>(coc-fix-current)", { silent = true, desc = "Quickfix" })
+      -- Java: JDK 25 런타임 설정
+      vim.lsp.config("jdtls", {
+        settings = {
+          java = {
+            configuration = {
+              runtimes = {
+                { name = "JavaSE-25", path = vim.fn.expand("~/.sdkman/candidates/java/25.0.3-oracle"), default = true },
+                { name = "JavaSE-21", path = vim.fn.expand("~/.sdkman/candidates/java/21.0.11-oracle") },
+              },
+            },
+            import = {
+              gradle = { enabled = true, wrapper = { enabled = true } },
+              maven  = { enabled = true },
+            },
+            autobuild   = { enabled = false },
+            saveActions = { organizeImports = false },
+          },
+        },
+      })
 
-      -- 코드 액션 및 임포트 정리
-      keyset("n", "<leader>ca", "<Plug>(coc-codeaction-cursor)", { silent = true, desc = "Code Action (Cursor)" })
-      keyset("n", "<leader>co", ":call CocAction('organizeImport')<CR>", { silent = true, desc = "Organize Imports" })
-
-      -- 자동완성 TAB 설정
-      function _G.check_back_space()
-        local col = vim.fn.col('.') - 1
-        return col == 0 or vim.fn.getline('.'):sub(col, col):match('%s') ~= nil
-      end
-
-      local opts_expr = { silent = true, noremap = true, expr = true, replace_keycodes = false }
-      keyset("i", "<TAB>", 'coc#pum#visible() ? coc#pum#next(1) : v:lua.check_back_space() ? "<TAB>" : coc#refresh()', opts_expr)
-      keyset("i", "<S-TAB>", 'coc#pum#visible() ? coc#pum#prev(1) : "<C-h>"', opts_expr)
-
-      -- Enter 매핑: Vimscript 함수를 직접 사용하여 충돌 방지
-      vim.cmd([[
-        inoremap <silent><expr> <cr> coc#pum#visible() ? coc#pum#confirm() : "\<C-g>u\<CR>\<c-r>=coc#on_enter()\<CR>"
-      ]])
+      -- Mason: 서버 설치 + 자동 활성화
+      require("mason").setup()
+      require("mason-lspconfig").setup({
+        ensure_installed = {
+          "jdtls",
+          "pyright", "jsonls", "yamlls", "html", "cssls", "ts_ls",
+          "marksman",
+        },
+      })
     end,
   },
 
-  -- Avante.nvim (Cursor-like AI Experience)
+  -- ── blink.cmp (자동완성) ─────────────────────────────────────────────
+  {
+    "saghen/blink.cmp",
+    version = "*",
+    dependencies = {
+      { "L3MON4D3/LuaSnip", version = "v2.*", dependencies = { "rafamadriz/friendly-snippets" } },
+    },
+    opts = {
+      keymap   = { preset = "default" },
+      snippets = { preset = "luasnip" },
+      sources  = { default = { "lsp", "path", "snippets", "buffer" } },
+      completion = {
+        documentation = { auto_show = true, auto_show_delay_ms = 200 },
+      },
+      signature = { enabled = true },
+    },
+  },
+
+  -- ── Avante (nvim-cmp 의존성 제거 → blink.cmp 자동 감지) ─────────────
   {
     "yetone/avante.nvim",
     event = "VeryLazy",
     lazy = false,
-    version = false, -- 최신 기능 사용을 위해 마스터 브랜치 권장
+    version = false,
     opts = {
-      provider = "openai", -- 기본적으로 openai 구조를 따르는 다른 모델 사용 가능
+      provider = "openai",
       auto_suggestions_provider = "openai",
     },
     build = "make",
@@ -88,7 +143,6 @@ return {
       "stevearc/dressing.nvim",
       "nvim-lua/plenary.nvim",
       "MunifTanjim/nui.nvim",
-      "hrsh7th/nvim-cmp",
       "nvim-tree/nvim-web-devicons",
       "zbirenbaum/copilot.lua",
       {
@@ -97,95 +151,81 @@ return {
         opts = {
           default = {
             embed_image_as_base64 = false,
-            prompt_for_file_name = false,
-            drag_and_drop = { insert_mode = true },
-            use_absolute_path = true,
+            prompt_for_file_name  = false,
+            drag_and_drop         = { insert_mode = true },
+            use_absolute_path     = true,
           },
         },
       },
       {
         "MeanderingProgrammer/render-markdown.nvim",
         opts = { file_types = { "markdown", "Avante" } },
-        ft = { "markdown", "Avante" },
+        ft   = { "markdown", "Avante" },
       },
     },
     keys = {
-      { "<leader>aa", function() require("avante.api").ask() end, desc = "Avante Ask", mode = { "n", "v" } },
+      { "<leader>aa", function() require("avante.api").ask() end,     desc = "Avante Ask",     mode = { "n", "v" } },
       { "<leader>ar", function() require("avante.api").refresh() end, desc = "Avante Refresh" },
-      { "<leader>ae", function() require("avante.api").edit() end, desc = "Avante Edit", mode = "v" },
+      { "<leader>ae", function() require("avante.api").edit() end,    desc = "Avante Edit",    mode = "v" },
     },
   },
 
-  -- DAP (디버깅 도구)
+  -- ── DAP (디버깅) ─────────────────────────────────────────────────────
   {
     "mfussenegger/nvim-dap",
-    dependencies = {
-      "rcarriga/nvim-dap-ui",
-      "nvim-neotest/nvim-nio",
-    },
+    dependencies = { "rcarriga/nvim-dap-ui", "nvim-neotest/nvim-nio" },
     config = function()
       local dap, dapui = require("dap"), require("dapui")
       dapui.setup()
-      dap.listeners.after.event_initialized["dapui_config"] = function() dapui.open() end
+      dap.listeners.after.event_initialized["dapui_config"]  = function() dapui.open() end
       dap.listeners.before.event_terminated["dapui_config"] = function() dapui.close() end
-      dap.listeners.before.event_exited["dapui_config"] = function() dapui.close() end
+      dap.listeners.before.event_exited["dapui_config"]     = function() dapui.close() end
     end,
   },
 
-  -- Mason (LSP/DAP 관리자)
+  -- ── Mason (DAP 도구 별도 설치 관리) ─────────────────────────────────
   {
     "williamboman/mason.nvim",
-    cmd = "Mason",
+    cmd   = "Mason",
     build = ":MasonUpdate",
-    opts = {
-      ensure_installed = {
-        "java-debug-adapter",
-        "java-test",
-      },
-    },
-    config = function(_, opts)
-      require("mason").setup(opts)
+    config = function()
+      require("mason").setup()
       local mr = require("mason-registry")
-      local function ensure_installed()
-        for _, tool in ipairs(opts.ensure_installed or {}) do
+      local function ensure_dap_tools()
+        for _, tool in ipairs({ "java-debug-adapter", "java-test" }) do
           local p = mr.get_package(tool)
           if p and not p:is_installed() then p:install() end
         end
       end
-      if mr.refresh then mr.refresh(ensure_installed) else ensure_installed() end
+      if mr.refresh then mr.refresh(ensure_dap_tools) else ensure_dap_tools() end
     end,
   },
 
-  -- Comment.nvim (주석 도구)
+  -- ── 기타 코딩 도구 ───────────────────────────────────────────────────
   { "numToStr/Comment.nvim", opts = {}, lazy = false },
 
-  -- Autopairs (괄호 자동 닫기)
-  { 
-    "windwp/nvim-autopairs", 
-    event = "InsertEnter", 
+  {
+    "windwp/nvim-autopairs",
+    event = "InsertEnter",
     config = function()
       require("nvim-autopairs").setup({
-        check_ts = true,
+        check_ts       = true,
         disable_filetype = { "TelescopePrompt" },
-        -- nvim-autopairs가 Enter를 가로채지 않도록 강제 (coc가 처리하게 함)
-        map_cr = false, 
       })
-    end
+    end,
   },
 
-  -- Refactoring.nvim (코드 리팩토링 자동화)
   {
     "ThePrimeagen/refactoring.nvim",
     dependencies = { "nvim-lua/plenary.nvim", "nvim-treesitter/nvim-treesitter" },
     config = function() require("refactoring").setup() end,
     keys = {
-      { "<leader>re", function() require('refactoring').refactor('Extract Function') end, mode = "x", desc = "Extract Function" },
-      { "<leader>rv", function() require('refactoring').refactor('Extract Variable') end, mode = "x", desc = "Extract Variable" },
-      { "<leader>ri", function() require('refactoring').refactor('Inline Variable') end, mode = { "n", "x" }, desc = "Inline Variable" },
+      { "<leader>re", function() require("refactoring").refactor("Extract Function") end, mode = "x",          desc = "Extract Function" },
+      { "<leader>rv", function() require("refactoring").refactor("Extract Variable") end, mode = "x",          desc = "Extract Variable" },
+      { "<leader>ri", function() require("refactoring").refactor("Inline Variable") end,  mode = { "n", "x" }, desc = "Inline Variable" },
     },
   },
 
-  -- AI Assistant (CodeCompanion - gemini-cli 직접 연동)
   {
     "olimorris/codecompanion.nvim",
     dependencies = { "nvim-lua/plenary.nvim", "nvim-treesitter/nvim-treesitter" },
@@ -208,49 +248,47 @@ return {
       },
     },
     keys = {
-      { "<leader>a", "<cmd>CodeCompanionChat Toggle<cr>", desc = "AI Chat Toggle" },
-      { "<leader>ca", "<cmd>CodeCompanionActions<cr>", mode = { "n", "v" }, desc = "AI Actions" },
+      { "<leader>ac", "<cmd>CodeCompanionChat Toggle<cr>",                   desc = "AI Chat Toggle" },
+      { "<leader>ai", "<cmd>CodeCompanionActions<cr>", mode = { "n", "v" }, desc = "AI Actions" },
     },
   },
 
-  -- Which-Key 그룹 추가
   {
     "folke/which-key.nvim",
     opts = {
       spec = {
-        { "<leader>t", group = "test" },
-        { "<leader>c", group = "code/ai", mode = { "n", "v" } },
-        { "<leader>a", group = "avante", mode = { "n", "v" } },
-        { "<leader>b", group = "buffer" },
-        { "<leader>l", group = "lsp/coc" },
-        { "<leader>m", group = "multi-cursor/treesj" },
-        { "<leader>r", group = "refactor", mode = { "n", "x" } },
-        { "<leader>d", group = "debug" },
-        { "<leader>g", group = "git" },
+        { "<leader>t",  group = "test" },
+        { "<leader>c",  group = "code",      mode = { "n", "v" } },
+        { "<leader>a",  group = "avante/ai", mode = { "n", "v" } },
+        { "<leader>b",  group = "buffer" },
+        { "<leader>l",  group = "lsp" },
+        { "<leader>m",  group = "multi-cursor/treesj" },
+        { "<leader>r",  group = "refactor",  mode = { "n", "x" } },
+        { "<leader>d",  group = "debug" },
+        { "<leader>g",  group = "git" },
         { "<leader>gc", group = "conflict" },
-        { "<leader>s", group = "search" },
-        { "<leader>x", group = "trouble" },
+        { "<leader>s",  group = "search" },
+        { "<leader>x",  group = "trouble" },
       },
     },
   },
 
-  -- Nvim-Surround
-  { "kylechui/nvim-surround", version = "*", event = "VeryLazy", config = function() require("nvim-surround").setup({}) end },
+  { "kylechui/nvim-surround", version = "*", event = "VeryLazy",
+    config = function() require("nvim-surround").setup({}) end },
 
-  -- Conform (포매팅)
   {
     "stevearc/conform.nvim",
     event = { "BufWritePre" },
     opts = {
       formatters_by_ft = {
-        lua = { "stylua" },
+        lua        = { "stylua" },
         javascript = { "prettierd" },
         typescript = { "prettierd" },
-        json = { "prettierd" },
-        html = { "prettierd" },
-        css = { "prettierd" },
-        markdown = { "prettierd" },
-        mdx = { "prettierd" },
+        json       = { "prettierd" },
+        html       = { "prettierd" },
+        css        = { "prettierd" },
+        markdown   = { "prettierd" },
+        mdx        = { "prettierd" },
       },
       format_on_save = { timeout_ms = 500, lsp_fallback = true },
     },
