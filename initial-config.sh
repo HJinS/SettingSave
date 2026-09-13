@@ -38,10 +38,8 @@ mkdir -p ~/.config/nvim/ftplugin
 
 ln -sf $(pwd)/init.lua ~/.config/nvim/init.lua
 ln -sf $(pwd)/lua ~/.config/nvim/lua
-ln -sf $(pwd)/coc-settings.json ~/.config/nvim/coc-settings.json
 ln -sf $(pwd)/ftplugin/java.lua ~/.config/nvim/ftplugin/java.lua
 ln -sf $(pwd)/ftplugin/kotlin.lua ~/.config/nvim/ftplugin/kotlin.lua
-chmod +x $(pwd)/scripts/kls-wrapper
 
 # 7. 런타임 및 프로바이더 설치
 echo "Installing runtimes and providers..."
