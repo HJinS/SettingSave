@@ -20,7 +20,7 @@ return {
       },
       integrations = {
         treesitter = true,
-        coc_nvim = true,
+
         lualine = true,
         nvimtree = true,
         fzf = true,
@@ -76,11 +76,8 @@ return {
           format = "lsp_progress",
           view = "mini", -- 우측 하단에 작게 플로팅으로 표시
         },
-        -- coc.nvim 사용 시 중복 방지를 위해 일부 기능 비활성화 또는 조정 가능
         override = {
           -- ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
-          -- ["vim.lsp.util.styled_pauses"] = true,
-          ["signature.enabled"] = false, -- coc-signature와 충돌 방지
         },
       },
       presets = {
@@ -197,32 +194,14 @@ return {
     },
   },
 
-  -- Lualine (상태바 + COC 연동 + Navic 컨텍스트)
+  -- Lualine (상태바 + Navic 컨텍스트)
   {
     "nvim-lualine/lualine.nvim",
-    dependencies = { 
+    dependencies = {
       "nvim-tree/nvim-web-devicons",
       "SmiteshP/nvim-navic",
     },
     config = function()
-      -- COC 상태 정보를 가져오는 함수 (인덱싱 진행률 등) - 안전하게 처리
-      local function coc_status()
-        local status = vim.g.coc_status or ""
-        -- 제어 문자 및 문제가 될 수 있는 문자 제거 (E539 방지)
-        return status:gsub("[<>]", "")
-      end
-
-      -- COC 진단 정보를 가져오는 함수
-      local function coc_diagnostic()
-        local info = vim.b.coc_diagnostic_info
-        if not info then return "" end
-        local msgs = {}
-        if info.error and info.error > 0 then table.insert(msgs, " " .. info.error) end
-        if info.warning and info.warning > 0 then table.insert(msgs, " " .. info.warning) end
-        return table.concat(msgs, " ")
-      end
-
-      -- Navic 모듈 확인 (에러 방지)
       local has_navic, navic = pcall(require, "navic")
 
       require("lualine").setup({
@@ -238,15 +217,10 @@ return {
             { "filename", path = 1 }, -- path = 1 은 상대 경로 표시
             "branch" 
           },
-          lualine_c = { 
-            { 
-              coc_status, 
-              color = { fg = "#fab387" } 
-            },
-            { coc_diagnostic, color = { fg = "#ff6c6b" } },
-            { 
-              function() return navic.get_location() end, 
-              cond = function() return has_navic and navic.is_available() end 
+          lualine_c = {
+            {
+              function() return navic.get_location() end,
+              cond = function() return has_navic and navic.is_available() end
             }
           },
           lualine_x = { "encoding", "filetype" },

@@ -65,7 +65,6 @@ opt.writebackup = false   -- 파일을 쓰기 전에 백업하지 않음
 opt.swapfile = false      -- 스왑 파일(.swp) 생성 안 함
 opt.undofile = true       -- 대신 Undo 이력은 Neovim 전용 폴더에 기록 (UndoTree 용)
 
--- Sign column 설정 (coc 연동 시 필수)
 opt.signcolumn = "number"
 
 -- 투명 배경 등 색상 관련 함수 (기존 AdaptColors)
