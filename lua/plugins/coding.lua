@@ -122,6 +122,7 @@ return {
       snippets = { preset = "luasnip" },
       sources  = { default = { "lsp", "path", "snippets", "buffer" } },
       completion = {
+        accept = { auto_brackets = { enabled = true } },
         documentation = { auto_show = true, auto_show_delay_ms = 200 },
       },
       signature = { enabled = true },
@@ -208,9 +209,12 @@ return {
     "windwp/nvim-autopairs",
     event = "InsertEnter",
     config = function()
-      require("nvim-autopairs").setup({
+      local npairs = require("nvim-autopairs")
+      npairs.setup({
         check_ts       = true,
         disable_filetype = { "TelescopePrompt" },
+        -- blink.cmp이 <CR>을 처리하므로 autopairs CR 규칙 비활성화
+        map_cr = false,
       })
     end,
   },
