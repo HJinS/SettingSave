@@ -100,6 +100,11 @@ return {
 
       -- Mason: 서버 설치 + 자동 활성화
       require("mason").setup()
+      -- ktlint: linter/formatter (mason-lspconfig는 LSP 전용이라 별도 설치)
+      local mr = require("mason-registry")
+      if not mr.is_installed("ktlint") then
+        mr.get_package("ktlint"):install()
+      end
       require("mason-lspconfig").setup({
         ensure_installed = {
           "jdtls",
@@ -110,7 +115,7 @@ return {
     end,
   },
 
-  -- ── blink.cmp (자동완성) ─────────────────────────────────────────────
+-- ── blink.cmp (자동완성) ─────────────────────────────────────────────
   {
     "saghen/blink.cmp",
     version = "*",
@@ -283,6 +288,9 @@ return {
   {
     "stevearc/conform.nvim",
     event = { "BufWritePre" },
+    keys = {
+      { "<leader>f", function() require("conform").format({ async = true }) end, desc = "Format Buffer" },
+    },
     opts = {
       formatters_by_ft = {
         lua        = { "stylua" },
@@ -293,8 +301,13 @@ return {
         css        = { "prettierd" },
         markdown   = { "prettierd" },
         mdx        = { "prettierd" },
+        kotlin     = { "ktlint" },
       },
-      format_on_save = { timeout_ms = 500, lsp_fallback = true },
+      format_on_save = function(bufnr)
+        -- ktlint은 JVM 기동 시간 때문에 저장 시 자동 포맷 제외
+        if vim.bo[bufnr].filetype == "kotlin" then return end
+        return { timeout_ms = 500, lsp_fallback = true }
+      end,
     },
   },
 }
