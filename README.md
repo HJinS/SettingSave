@@ -1,6 +1,6 @@
 # 🧠 SettingSave: AI-Powered Neovim Configuration
 
-이 저장소는 `coc.nvim`과 `LazyVim` 철학을 결합하여 **Java, Kotlin, Python** 개발에 최적화된 Neovim 환경 설정을 담고 있습니다. 특히 `jsDB` 프로젝트와 같은 모던 코틀린 환경을 완벽하게 지원합니다.
+이 저장소는 **Neovim native LSP**와 `LazyVim` 철학을 결합하여 **Java, Kotlin, Python** 개발에 최적화된 Neovim 환경 설정을 담고 있습니다. 특히 `jsDB` 프로젝트와 같은 모던 코틀린 환경을 완벽하게 지원합니다.
 
 ---
 
@@ -61,7 +61,7 @@
 
 ## 💻 코드 개발 및 AI Assistant
 
-### 🔍 탐색 및 확인 (COC)
+### 🔍 탐색 및 확인 (Native LSP)
 
 - `gd`: **Definition** - 정의로 이동
 - `gy`: **Type Definition** - 타입 정의로 이동
@@ -113,7 +113,7 @@
 | `<leader>td` | **Debug Test** | (Java) 현재 테스트를 디버그 모드로 실행               |
 | `<leader>xx` | **Trouble**    | 프로젝트 전체 에러/경고 목록 보기                     |
 | `<leader>xQ` | **Quickfix**   | 빌드 에러 목록 보기 (Trouble UI)                      |
-| `[g` / `]g`  | **Diagnostic** | 이전/다음 에러 위치로 즉시 이동                       |
+| `[d` / `]d`  | **Diagnostic** | 이전/다음 에러 위치로 즉시 이동                       |
 
 ---
 
