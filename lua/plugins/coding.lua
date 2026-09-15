@@ -118,7 +118,7 @@ return {
       { "L3MON4D3/LuaSnip", version = "v2.*", dependencies = { "rafamadriz/friendly-snippets" } },
     },
     opts = {
-      keymap   = { preset = "default" },
+      keymap   = { preset = "default", ["<CR>"] = { "accept", "fallback" } },
       snippets = { preset = "luasnip" },
       sources  = { default = { "lsp", "path", "snippets", "buffer" } },
       completion = {
