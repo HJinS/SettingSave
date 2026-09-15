@@ -366,6 +366,19 @@ return {
   },
 
   { "mbbill/undotree", keys = { { "<leader>u", vim.cmd.UndotreeToggle, desc = "Toggle Undotree" } } },
+
+  -- 커서 아래 단어 하이라이트 (LSP → treesitter → regex 순 자동 폴백)
+  {
+    "RRethy/vim-illuminate",
+    event = { "BufReadPost", "BufNewFile" },
+    opts = {
+      delay = 300,
+      large_file_cutoff = 2000,
+    },
+    config = function(_, opts)
+      require("illuminate").configure(opts)
+    end,
+  },
   -- 북마크 (저장 위치 고정)
   {
     "MattesGroeger/vim-bookmarks",
