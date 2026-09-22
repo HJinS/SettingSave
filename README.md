@@ -80,10 +80,20 @@
 - `<leader>ca`: **Code Action** - 퀵픽스, 임포트 추가 등
 - `<leader>co`: **Organize Imports** - (Java) 불필요한 임포트 제거 및 정렬
 - `<leader>sr`: **Grug-far** - 프로젝트 전체 찾기 및 바꾸기 (강력한 UI 제공)
-- `gcc` / `gc`: **Comment** - 한 줄 또는 블록 주석 토글
+- `gcc`: **Comment Line** - 현재 줄 주석 토글
+- `gc` (Visual): **Comment Block** - 선택한 여러 줄 주석 토글 (V로 범위 선택 후 gc)
 - `<leader>re`: **Extract Function** - (Visual 모드) 함수 추출
 - `<leader>rv`: **Extract Variable** - (Visual 모드) 변수 추출
 - `<leader>ri`: **Inline Variable** - 변수 인라인화
+
+### 🚀 커서 이동
+
+| 키         | 동작                          |
+| :--------- | :---------------------------- |
+| `w` / `W`  | 다음 단어 시작으로 이동 (W: 공백 기준) |
+| `b` / `B`  | 이전 단어 시작으로 이동 (B: 공백 기준) |
+| `e` / `E`  | 현재/다음 단어 끝으로 이동    |
+| `ge` / `gE` | 이전 단어 끝으로 이동        |
 
 ### 🤖 AI 및 자동화
 
