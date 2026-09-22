@@ -20,7 +20,7 @@ if [ ! -d "$HOME/.oh-my-zsh" ]; then
 fi
 
 # 4. 설정 디렉토리 생성
-mkdir -p ~/.config/kitty ~/.config/karabiner ~/.config/obsidian/snippets
+mkdir -p ~/.config/kitty ~/.config/karabiner ~/.config/obsidian/snippets ~/.config/lazygit
 
 # 5. 설정 파일 심볼릭 링크 생성 (강제 적용)
 echo "Creating symbolic links..."
@@ -28,6 +28,7 @@ ln -sf $(pwd)/.zshrc ~/.zshrc
 ln -sf $(pwd)/karabiner.json ~/.config/karabiner/karabiner.json
 ln -sf $(pwd)/kitty.conf ~/.config/kitty/kitty.conf
 ln -sf $(pwd)/obsidian-font-setting.css ~/.config/obsidian/snippets/obsidian-font-setting.css
+ln -sf $(pwd)/lazygit.yml ~/.config/lazygit/config.yml
 
 # 6. Neovim 설정 링크
 # 기존 nvim 설정 디렉토리가 있으면 백업 후 재생성
