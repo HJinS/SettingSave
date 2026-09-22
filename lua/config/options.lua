@@ -95,3 +95,6 @@ _G.SetTab = function(size)
     vim.opt.tabstop = size
     vim.opt.softtabstop = size
 end
+
+-- GUI 폰트 설정 (Neovim GVim/Neovide용)
+opt.guifont = "NotoSansM Nerd Font:h12"

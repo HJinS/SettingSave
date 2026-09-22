@@ -100,10 +100,10 @@ return {
 
       -- Mason: 서버 설치 + 자동 활성화
       require("mason").setup()
-      -- ktlint: linter/formatter (mason-lspconfig는 LSP 전용이라 별도 설치)
+      -- ktfmt: Kotlin formatter (google-style, 줄바꿈 자동 처리)
       local mr = require("mason-registry")
-      if not mr.is_installed("ktlint") then
-        mr.get_package("ktlint"):install()
+      if not mr.is_installed("ktfmt") then
+        mr.get_package("ktfmt"):install()
       end
       require("mason-lspconfig").setup({
         ensure_installed = {
@@ -301,7 +301,12 @@ return {
         css        = { "prettierd" },
         markdown   = { "prettierd" },
         mdx        = { "prettierd" },
-        kotlin     = { "ktlint" },
+        kotlin     = { "ktfmt" },
+      },
+      formatters = {
+        ktfmt = {
+          args = { "--kotlinlang-style", "-" },
+        },
       },
       format_on_save = function(bufnr)
         -- ktlint은 JVM 기동 시간 때문에 저장 시 자동 포맷 제외
