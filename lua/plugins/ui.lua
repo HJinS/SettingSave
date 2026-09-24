@@ -114,7 +114,7 @@ return {
       quickfile = { enabled = true },
       statuscolumn = { enabled = false }, -- 마크 표시 방지를 위해 비활성화
       words = { enabled = true },
-      scroll = { enabled = true }, -- 스무스 스크롤 활성화
+      scroll = { enabled = false },
       bufdelete = { enabled = true }, -- 버퍼 삭제 기능 활성화
       styles = {
         notification = {
