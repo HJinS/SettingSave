@@ -136,17 +136,17 @@ return {
     event = { "WinNew" },
   },
 
-  -- Dropbar (클릭 가능한 브레드크럼)
-  {
-    "Bekaboo/dropbar.nvim",
-    dependencies = {
-      "nvim-telescope/telescope-fzf-native.nvim",
-      "nvim-tree/nvim-web-devicons",
-    },
-    config = function()
-      require("dropbar").setup()
-    end,
-  },
+  -- Dropbar (클릭 가능한 브레드크럼) - CursorMoved마다 LSP 호출로 스크롤 성능 저하
+  -- {
+  --   "Bekaboo/dropbar.nvim",
+  --   dependencies = {
+  --     "nvim-telescope/telescope-fzf-native.nvim",
+  --     "nvim-tree/nvim-web-devicons",
+  --   },
+  --   config = function()
+  --     require("dropbar").setup()
+  --   end,
+  -- },
 
   -- Modes (모드별 라인 색상 강조)
   {
@@ -270,9 +270,10 @@ return {
     ft = { "markdown", "mdx" },
   },
 
-  -- Nvim-Colorizer (코드 내 색상 시각화)
+  -- Nvim-Colorizer (코드 내 색상 시각화) - CSS/HTML 파일에서만 활성화
   {
     "NvChad/nvim-colorizer.lua",
+    ft = { "css", "scss", "html", "javascript", "typescript", "lua" },
     config = function()
       require("colorizer").setup()
     end,

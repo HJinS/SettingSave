@@ -141,7 +141,7 @@ return {
   {
     "nvim-treesitter/nvim-treesitter-context",
     event = { "BufReadPost", "BufNewFile" },
-    opts = { mode = "cursor", max_lines = 3 },
+    opts = { mode = "cursor", max_lines = 1, min_window_height = 40 },
   },
 
   -- Snacks utility keys (Lazygit, Git 등)
