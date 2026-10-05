@@ -100,11 +100,6 @@ return {
 
       -- Mason: 서버 설치 + 자동 활성화
       require("mason").setup()
-      -- ktfmt: Kotlin formatter (google-style, 줄바꿈 자동 처리)
-      local mr = require("mason-registry")
-      if not mr.is_installed("ktfmt") then
-        mr.get_package("ktfmt"):install()
-      end
       require("mason-lspconfig").setup({
         ensure_installed = {
           "jdtls",
@@ -289,7 +284,7 @@ return {
     "stevearc/conform.nvim",
     event = { "BufWritePre" },
     keys = {
-      { "<leader>f", function() require("conform").format({ async = true }) end, desc = "Format Buffer" },
+      { "<leader>f", function() require("conform").format({ async = true, lsp_fallback = true }) end, desc = "Format Buffer" },
     },
     opts = {
       formatters_by_ft = {
@@ -301,15 +296,8 @@ return {
         css        = { "prettierd" },
         markdown   = { "prettierd" },
         mdx        = { "prettierd" },
-        kotlin     = { "ktfmt" },
-      },
-      formatters = {
-        ktfmt = {
-          args = { "--kotlinlang-style", "-" },
-        },
       },
       format_on_save = function(bufnr)
-        -- ktlint은 JVM 기동 시간 때문에 저장 시 자동 포맷 제외
         if vim.bo[bufnr].filetype == "kotlin" then return end
         return { timeout_ms = 500, lsp_fallback = true }
       end,
