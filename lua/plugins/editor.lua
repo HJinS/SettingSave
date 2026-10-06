@@ -358,6 +358,7 @@ return {
           "~/PycharmProjects/danbi/*",
           "~/SpringStudy/*",
           "~/git/*",
+          "~/git/second-brain/*",
         },
         last_session_on_startup = false,
         dashboard_mode = false,
