@@ -7,7 +7,7 @@
 # 1. 패키지 매니저 및 기본 도구 설치 (Homebrew)
 echo "Installing base packages..."
 brew install git zsh pyenv pyenv-virtualenv awscli kubectl kubecolor k9s vim nvm fzf krew openssl node bash bat
-brew install ripgrep fd stylua lazygit tree-sitter tree-sitter-cli gh
+brew install ripgrep fd stylua lazygit tree-sitter tree-sitter-cli gh poetry
 
 # 2. GUI 애플리케이션 설치
 brew install --cask kitty font-noto-nerd-font font-0xproto-nerd-font karabiner-elements rectangle obsidian
