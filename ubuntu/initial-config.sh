@@ -49,7 +49,7 @@ sudo apt install -y \
     zsh-syntax-highlighting \
     libsecret-tools \
     apt-transport-https ca-certificates gnupg \
-    python3-pip python3-venv \
+    python3-pip python3-venv python3-poetry \
     awscli \
     xclip wl-clipboard \
     gnome-shell-extension-manager
