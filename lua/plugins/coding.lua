@@ -78,6 +78,11 @@ return {
         },
       })
 
+      -- Python: hover는 pyright가 담당 (ruff와 중복 방지)
+      vim.lsp.config("ruff", {
+        on_attach = function(client) client.server_capabilities.hoverProvider = false end,
+      })
+
       -- Java: JDK 25 런타임 설정
       vim.lsp.config("jdtls", {
         settings = {
@@ -103,7 +108,7 @@ return {
       require("mason-lspconfig").setup({
         ensure_installed = {
           "jdtls",
-          "pyright", "jsonls", "yamlls", "html", "cssls", "ts_ls",
+          "pyright", "ruff", "jsonls", "yamlls", "html", "cssls", "ts_ls",
           "marksman",
         },
       })
@@ -184,6 +189,16 @@ return {
     end,
   },
 
+  -- ── Python DAP (debugpy는 Mason이 설치) ──────────────────────────────
+  {
+    "mfussenegger/nvim-dap-python",
+    ft = "python",
+    dependencies = { "mfussenegger/nvim-dap" },
+    config = function()
+      require("dap-python").setup(vim.fn.expand("~/.local/share/nvim/mason/packages/debugpy/venv/bin/python"))
+    end,
+  },
+
   -- ── Mason (DAP 도구 별도 설치 관리) ─────────────────────────────────
   {
     "williamboman/mason.nvim",
@@ -193,7 +208,7 @@ return {
       require("mason").setup()
       local mr = require("mason-registry")
       local function ensure_dap_tools()
-        for _, tool in ipairs({ "java-debug-adapter", "java-test" }) do
+        for _, tool in ipairs({ "java-debug-adapter", "java-test", "debugpy" }) do
           local p = mr.get_package(tool)
           if p and not p:is_installed() then p:install() end
         end
@@ -289,6 +304,7 @@ return {
     opts = {
       formatters_by_ft = {
         lua        = { "stylua" },
+        python     = { "ruff_fix", "ruff_format" },
         javascript = { "prettierd" },
         typescript = { "prettierd" },
         json       = { "prettierd" },
