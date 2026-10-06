@@ -357,6 +357,10 @@ done
 sudo -u "$SUDO_USER" HOME="$HOME" im-config -n fcitx5 2>/dev/null || true
 echo "[23/23] 완료 (로그아웃 후 fcitx5 설정에서 Hangul 입력기 추가 필요)"
 
+# Git alias 설정 (list-gone / prune-gone) - 실제 유저 ~/.gitconfig 에 적용
+echo "Git alias 설정..."
+sudo -u "$SUDO_USER" HOME="$HOME" bash "$REPO_DIR/setup-git-aliases.sh"
+
 # 소유권 복구 (sudo로 생성된 root 소유 파일을 실제 유저 소유로 일괄 변경)
 echo "파일 소유권 복구 중..."
 find "$HOME" -user root -exec chown "$SUDO_USER:$SUDO_USER" {} + 2>/dev/null || true

@@ -75,5 +75,9 @@ brew install kotlin-language-server
 
 # 11. 마무리
 kubectl krew install ctx ns
+
+# 12. Git alias 설정 (list-gone / prune-gone)
+bash "$(pwd)/setup-git-aliases.sh"
+
 echo "Setup complete! Java 21 (Temurin) is set for Neovim. Please restart your terminal."
 
