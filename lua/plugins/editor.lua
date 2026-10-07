@@ -359,6 +359,7 @@ return {
           "~/SpringStudy/*",
           "~/git/*",
           "~/git/second-brain/*",
+          "~/git/deprecated/"
         },
         last_session_on_startup = false,
         dashboard_mode = false,
