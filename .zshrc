@@ -34,13 +34,6 @@ export CPPFLAGS="-I/opt/homebrew/opt/openssl/include"
 # NVM 설정
 source $(brew --prefix nvm)/nvm.sh
 
-# Pyenv 설정
-export PYENV_ROOT="$HOME/.pyenv"
-[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init --path)"
-eval "$(pyenv init -)"
-eval "$(pyenv virtualenv-init -)"
-
 # Krew 및 기타 도구
 export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 export KUBECTL_CONTEXT=null
