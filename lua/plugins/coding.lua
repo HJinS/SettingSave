@@ -78,6 +78,18 @@ return {
         },
       })
 
+      -- Python: 프로젝트 루트의 .venv(uv 등)가 있으면 pyright가 자동으로 사용
+      vim.lsp.config("pyright", {
+        before_init = function(_, config)
+          local python = vim.fs.joinpath(config.root_dir or vim.fn.getcwd(), ".venv", "bin", "python")
+          if vim.uv.fs_stat(python) then
+            config.settings = vim.tbl_deep_extend("force", config.settings or {}, {
+              python = { pythonPath = python },
+            })
+          end
+        end,
+      })
+
       -- Python: hover는 pyright가 담당 (ruff와 중복 방지)
       vim.lsp.config("ruff", {
         on_attach = function(client) client.server_capabilities.hoverProvider = false end,
