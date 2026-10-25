@@ -359,7 +359,8 @@ return {
           "~/SpringStudy/*",
           "~/git/*",
           "~/git/second-brain/*",
-          "~/git/deprecated/"
+          "~/git/deprecated/*",
+          "~/git/cortex-mem/*"
         },
         last_session_on_startup = false,
         dashboard_mode = false,
