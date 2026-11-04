@@ -360,7 +360,7 @@ return {
           "~/git/*",
           "~/git/second-brain/*",
           "~/git/deprecated/*",
-          "~/git/cortex-mem/*"
+          "~/git/dure-ai/*"
         },
         last_session_on_startup = false,
         dashboard_mode = false,
