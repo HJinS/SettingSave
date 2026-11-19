@@ -78,15 +78,21 @@ return {
         },
       })
 
-      -- Python: 프로젝트 루트의 .venv(uv 등)가 있으면 pyright가 자동으로 사용
+      -- Python: .venv(uv 등)를 루트에서 홈 디렉토리까지 위로 올라가며 찾아 pyright가 자동으로 사용
+      -- (uv workspace처럼 멤버 패키지가 루트의 .venv를 공유하는 구조 대응)
       vim.lsp.config("pyright", {
         on_init = function(client)
-          local python = vim.fs.joinpath(client.root_dir or vim.fn.getcwd(), ".venv", "bin", "python")
-          if vim.uv.fs_stat(python) then
+          local root = client.root_dir or vim.fn.getcwd()
+          local stop = vim.uv.os_homedir()
+          local venv = vim.fs.find(".venv", { path = root, upward = true, stop = stop, type = "directory" })[1]
+          local python = venv and vim.fs.joinpath(venv, "bin", "python")
+          if python and vim.uv.fs_stat(python) then
             client.settings = vim.tbl_deep_extend("force", client.settings or {}, {
               python = { pythonPath = python },
             })
             client:notify("workspace/didChangeConfiguration", { settings = nil })
+          elseif vim.fs.find("uv.lock", { path = root, upward = true, stop = stop })[1] then
+            vim.notify("uv 프로젝트인데 .venv가 없습니다. `uv sync` 실행 후 :LspRestart 하세요.", vim.log.levels.WARN)
           end
         end,
       })
