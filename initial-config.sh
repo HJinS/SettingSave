@@ -10,7 +10,7 @@ brew install git zsh awscli kubectl kubecolor k9s vim nvm fzf krew openssl node 
 brew install ripgrep fd stylua lazygit tree-sitter tree-sitter-cli gh uv
 
 # 2. GUI 애플리케이션 설치
-brew install --cask kitty font-noto-nerd-font font-0xproto-nerd-font karabiner-elements rectangle obsidian
+brew install --cask kitty font-noto-nerd-font font-0xproto-nerd-font karabiner-elements raycast obsidian
 brew install --cask google-gemini claude claude-code docker antigravity-cli visual-studio-code
 
 # 3. Oh My Zsh 설치
@@ -76,7 +76,15 @@ brew install kotlin-language-server
 # 11. 마무리
 kubectl krew install ctx ns
 
-# 12. Git alias 설정 (list-gone / prune-gone)
+# 12. Raycast 설정 가져오기 (창 관리/클립보드 히스토리 등)
+# Raycast 설정은 CLI로 적용할 수 없어서, 저장소에 raycast.rayconfig(Raycast > Settings > Advanced > Export)가
+# 있으면 열어서 Import 창까지만 띄운다. (export 시 정한 비밀번호 입력 필요)
+if [ -f "$(pwd)/raycast.rayconfig" ]; then
+    echo "Opening Raycast config import..."
+    open "$(pwd)/raycast.rayconfig"
+fi
+
+# 13. Git alias 설정 (list-gone / prune-gone)
 bash "$(pwd)/setup-git-aliases.sh"
 
 echo "Setup complete! Java 21 (Temurin) is set for Neovim. Please restart your terminal."
