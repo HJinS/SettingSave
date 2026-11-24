@@ -217,6 +217,39 @@ else
     echo "[13/22] 이미 설치됨, 스킵"
 fi
 
+# Docker Engine - Docker 공식 apt 저장소 등록 후 설치, 실제 유저를 docker 그룹에 추가 (sudo 없이 사용)
+echo "Docker Engine 설치..."
+if ! command -v docker &>/dev/null; then
+    sudo install -m 0755 -d /etc/apt/keyrings
+    sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+    sudo chmod a+r /etc/apt/keyrings/docker.asc
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+        sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+    sudo apt update
+    sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+    sudo usermod -aG docker "$SUDO_USER"
+    sudo systemctl enable --now docker
+    echo "  Docker Engine 설치 완료 (docker 그룹 적용은 재로그인 필요)"
+else
+    echo "  Docker 이미 설치됨, 스킵"
+fi
+
+# kind (Kubernetes in Docker) - 공식 바이너리를 /usr/local/bin에 설치 (Docker 필요)
+echo "kind 설치..."
+if ! command -v kind &>/dev/null; then
+    KIND_VERSION=$(curl -sf https://api.github.com/repos/kubernetes-sigs/kind/releases/latest | grep '"tag_name"' | cut -d'"' -f4)
+    if [ -n "$KIND_VERSION" ]; then
+        curl -fLo /tmp/kind "https://kind.sigs.k8s.io/dl/${KIND_VERSION}/kind-linux-$(dpkg --print-architecture)"
+        sudo install -m 0755 /tmp/kind /usr/local/bin/kind
+        rm -f /tmp/kind
+        echo "  kind 설치 완료"
+    else
+        echo "  Warning: kind 버전을 가져오지 못했습니다. 수동 설치 필요."
+    fi
+else
+    echo "  kind 이미 설치됨, 스킵"
+fi
+
 # 14. kubectl krew 및 플러그인 설치
 echo "[14/22] kubectl krew 및 플러그인 설치..."
 if ! kubectl krew version &>/dev/null; then
