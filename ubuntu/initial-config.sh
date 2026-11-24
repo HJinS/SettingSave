@@ -119,6 +119,12 @@ echo "  ~/.zshrc 완료"
 
 ln -sf "$UBUNTU_DIR/kitty.conf.linux" ~/.config/kitty/kitty.conf
 echo "  ~/.config/kitty/kitty.conf 완료"
+
+# k9s (Linux 설정 경로: ~/.config/k9s) - config.yaml과 Catppuccin Latte 스킨
+mkdir -p ~/.config/k9s/skins
+ln -sf "$REPO_DIR/k9s/config.yaml" ~/.config/k9s/config.yaml
+ln -sf "$REPO_DIR/k9s/skins/catppuccin-latte.yaml" ~/.config/k9s/skins/catppuccin-latte.yaml
+echo "  ~/.config/k9s 완료"
 echo "[6/22] 완료"
 
 # 7. Neovim 설정 링크

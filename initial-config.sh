@@ -30,6 +30,12 @@ ln -sf $(pwd)/kitty.conf ~/.config/kitty/kitty.conf
 ln -sf $(pwd)/obsidian-font-setting.css ~/.config/obsidian/snippets/obsidian-font-setting.css
 ln -sf $(pwd)/lazygit.yml ~/.config/lazygit/config.yml
 
+# k9s (macOS 설정 경로: ~/Library/Application Support/k9s) - config.yaml과 Catppuccin Latte 스킨
+K9S_DIR="$HOME/Library/Application Support/k9s"
+mkdir -p "$K9S_DIR/skins"
+ln -sf "$(pwd)/k9s/config.yaml" "$K9S_DIR/config.yaml"
+ln -sf "$(pwd)/k9s/skins/catppuccin-latte.yaml" "$K9S_DIR/skins/catppuccin-latte.yaml"
+
 # 6. Neovim 설정 링크
 # 기존 nvim 설정 디렉토리가 있으면 백업 후 재생성
 if [ -d ~/.config/nvim ] && [ ! -L ~/.config/nvim ]; then
