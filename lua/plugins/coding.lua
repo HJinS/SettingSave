@@ -97,6 +97,49 @@ return {
         end,
       })
 
+      -- Kubernetes: 경로 패턴 + 파일 내용(apiVersion/kind)으로 yamlls에 Kubernetes 스키마 연결
+      local k8s_globs = {
+        "**/k8s/**/*.{yaml,yml}", "**/kubernetes/**/*.{yaml,yml}",
+        "**/manifests/**/*.{yaml,yml}", "**/deploy/**/*.{yaml,yml}",
+        "*.k8s.{yaml,yml}",
+      }
+      vim.lsp.config("yamlls", {
+        settings = {
+          yaml = {
+            schemas = { kubernetes = vim.deepcopy(k8s_globs) },
+            schemaStore = { enable = true },
+            validate = true, completion = true, hover = true,
+          },
+        },
+      })
+
+      -- 경로 패턴에 안 걸리는 매니페스트: 최상위 apiVersion/kind가 있으면 해당 파일을 스키마 대상에 추가
+      -- (Helm 템플릿은 Go 템플릿 문법 때문에 오탐이 나므로 Chart.yaml 하위 templates/는 제외)
+      local function attach_k8s_schema(bufnr)
+        local client = vim.lsp.get_clients({ bufnr = bufnr, name = "yamlls" })[1]
+        local path = vim.api.nvim_buf_get_name(bufnr)
+        if not client or path == "" then return end
+        if path:find("/templates/") and vim.fs.find("Chart.yaml", { path = vim.fs.dirname(path), upward = true })[1] then
+          return
+        end
+        local has_api, has_kind = false, false
+        for _, line in ipairs(vim.api.nvim_buf_get_lines(bufnr, 0, 200, false)) do
+          has_api = has_api or line:match("^apiVersion:") ~= nil
+          has_kind = has_kind or line:match("^kind:") ~= nil
+        end
+        if not (has_api and has_kind) then return end
+        local schemas = client.settings.yaml.schemas
+        local uri = vim.uri_from_bufnr(bufnr)
+        if vim.tbl_contains(schemas.kubernetes, uri) then return end
+        table.insert(schemas.kubernetes, uri)
+        client:notify("workspace/didChangeConfiguration", { settings = client.settings })
+      end
+      vim.api.nvim_create_autocmd({ "LspAttach", "BufWritePost" }, {
+        group = vim.api.nvim_create_augroup("YamlK8sSchema", { clear = true }),
+        pattern = { "*.yaml", "*.yml" },
+        callback = function(ev) attach_k8s_schema(ev.buf) end,
+      })
+
       -- Python: hover는 pyright가 담당 (ruff와 중복 방지)
       vim.lsp.config("ruff", {
         on_attach = function(client) client.server_capabilities.hoverProvider = false end,
