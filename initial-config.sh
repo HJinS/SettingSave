@@ -90,7 +90,18 @@ if [ -f "$(pwd)/raycast.rayconfig" ]; then
     open "$(pwd)/raycast.rayconfig"
 fi
 
-# 13. Git alias 설정 (list-gone / prune-gone)
+# 13. ECC (Claude Code 플러그인, 글로벌 설치 + standard 훅) 및 rules(common/java/kotlin/python)
+ECC_VERSION=2.2.3
+echo "Installing ECC ${ECC_VERSION}..."
+npx -y ecc-universal@${ECC_VERSION} setup --mode claude-plugin --scope user --hooks standard --yes
+ECC_SRC=$(mktemp -d)
+git clone -q --depth 1 --branch v${ECC_VERSION} https://github.com/affaan-m/ECC.git "$ECC_SRC" && {
+    mkdir -p ~/.claude/rules/ecc
+    cp -R "$ECC_SRC"/rules/{common,java,kotlin,python} ~/.claude/rules/ecc/
+}
+rm -rf "$ECC_SRC"
+
+# 14. Git alias 설정 (list-gone / prune-gone)
 bash "$(pwd)/setup-git-aliases.sh"
 
 echo "Setup complete! Java 21 (Temurin) is set for Neovim. Please restart your terminal."
