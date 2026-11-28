@@ -98,3 +98,5 @@ end
 
 -- GUI 폰트 설정 (Neovim GVim/Neovide용)
 opt.guifont = "NotoSansM Nerd Font:h12"
+-- GUI 줄 간격 (터미널 nvim은 kitty의 modify_font cell_height를 따름)
+opt.linespace = 4
