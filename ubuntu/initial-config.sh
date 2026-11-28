@@ -304,6 +304,21 @@ sudo -u "$SUDO_USER" HOME="$HOME" bash -c "
 "
 echo "[17/22] 완료"
 
+# ECC (Claude Code 플러그인, 글로벌 설치 + standard 훅) 및 rules(common/java/kotlin/python)
+echo "ECC 설치..."
+ECC_VERSION=2.2.3
+sudo -u "$SUDO_USER" HOME="$HOME" bash -c "
+    export NVM_DIR=\"$HOME/.nvm\"
+    source \"\$NVM_DIR/nvm.sh\"
+    npx -y ecc-universal@${ECC_VERSION} setup --mode claude-plugin --scope user --hooks standard --yes
+    ECC_SRC=\$(mktemp -d)
+    git clone -q --depth 1 --branch v${ECC_VERSION} https://github.com/affaan-m/ECC.git \"\$ECC_SRC\" && {
+        mkdir -p \"$HOME/.claude/rules/ecc\"
+        cp -R \"\$ECC_SRC\"/rules/{common,java,kotlin,python} \"$HOME/.claude/rules/ecc/\"
+    }
+    rm -rf \"\$ECC_SRC\"
+" || echo "  Warning: ECC 설치 실패. 수동 설치 필요."
+
 # 18. 기본 쉘을 zsh로 변경
 echo "[18/22] 기본 쉘을 zsh로 변경..."
 chsh -s $(which zsh) "$SUDO_USER"
