@@ -338,6 +338,40 @@ return {
         float_opts = { border = "curved" },
       })
       vim.keymap.set("n", "to", ":ToggleTerm<CR>", { silent = true })
+
+      -- AI CLI를 래핑 없이 오른쪽 세로 분할 터미널로 띄움
+      --   :Claude [args] / :Agy [args]  → 인자 붙여 새로 시작 (예: :Claude -c)
+      --   <leader>al / <leader>ag       → 숨기기/보이기 (세션 없으면 새로 시작)
+      --   <leader>aL / <leader>aG       → -c 로 이전 대화 이어서 시작
+      local Terminal = require("toggleterm.terminal").Terminal
+      local AI_PANE_RATIO = 0.4
+      local function pane_width() return math.floor(vim.o.columns * AI_PANE_RATIO) end
+
+      local function ai_cli(name, bin, key)
+        local term
+        local function start(args)
+          if term then term:shutdown() end
+          local cmd = (args and args ~= "") and (bin .. " " .. args) or bin
+          local new_term
+          new_term = Terminal:new({
+            cmd = cmd, direction = "vertical", hidden = true,
+            on_exit = function() if term == new_term then term = nil end end,
+          })
+          term = new_term
+          term:toggle(pane_width())
+        end
+        local function toggle()
+          if term then term:toggle(pane_width()) else start("") end
+        end
+
+        vim.api.nvim_create_user_command(name, function(o) start(o.args) end,
+          { nargs = "*", desc = name .. " CLI 시작 (인자 전달)" })
+        vim.keymap.set("n", "<leader>a" .. key, toggle, { desc = name .. " 터미널 토글" })
+        vim.keymap.set("n", "<leader>a" .. key:upper(), function() start("-c") end,
+          { desc = name .. " 이전 대화 이어서 (-c)" })
+      end
+      ai_cli("Claude", "claude", "l")
+      ai_cli("Agy",    "agy",    "g")
     end,
   },
 

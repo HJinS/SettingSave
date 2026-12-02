@@ -196,48 +196,6 @@ return {
     },
   },
 
-  -- ── Avante (nvim-cmp 의존성 제거 → blink.cmp 자동 감지) ─────────────
-  {
-    "yetone/avante.nvim",
-    event = "VeryLazy",
-    lazy = false,
-    version = false,
-    opts = {
-      provider = "openai",
-      auto_suggestions_provider = "openai",
-    },
-    build = "make",
-    dependencies = {
-      "stevearc/dressing.nvim",
-      "nvim-lua/plenary.nvim",
-      "MunifTanjim/nui.nvim",
-      "nvim-tree/nvim-web-devicons",
-      "zbirenbaum/copilot.lua",
-      {
-        "HakonHarnes/img-clip.nvim",
-        event = "VeryLazy",
-        opts = {
-          default = {
-            embed_image_as_base64 = false,
-            prompt_for_file_name  = false,
-            drag_and_drop         = { insert_mode = true },
-            use_absolute_path     = true,
-          },
-        },
-      },
-      {
-        "MeanderingProgrammer/render-markdown.nvim",
-        opts = { file_types = { "markdown", "Avante" } },
-        ft   = { "markdown", "Avante" },
-      },
-    },
-    keys = {
-      { "<leader>aa", function() require("avante.api").ask() end,     desc = "Avante Ask",     mode = { "n", "v" } },
-      { "<leader>ar", function() require("avante.api").refresh() end, desc = "Avante Refresh" },
-      { "<leader>ae", function() require("avante.api").edit() end,    desc = "Avante Edit",    mode = "v" },
-    },
-  },
-
   -- ── DAP (디버깅) ─────────────────────────────────────────────────────
   {
     "mfussenegger/nvim-dap",
@@ -308,39 +266,12 @@ return {
   },
 
   {
-    "olimorris/codecompanion.nvim",
-    dependencies = { "nvim-lua/plenary.nvim", "nvim-treesitter/nvim-treesitter" },
-    opts = {
-      strategies = { chat = { adapter = "gemini_cli" }, inline = { adapter = "gemini_cli" } },
-      adapters = {
-        gemini_cli = function()
-          return require("codecompanion.adapters").extend("openai", {
-            name = "gemini-cli",
-            handler = function(self, payload)
-              local prompt = payload.messages[#payload.messages].content
-              local handle = io.popen("gemini-cli " .. string.format("%q", prompt))
-              local result = handle:read("*a")
-              handle:close()
-              return { status = 200, body = { choices = { { message = { content = result } } } } }
-            end,
-            opts = { stream = false },
-          })
-        end,
-      },
-    },
-    keys = {
-      { "<leader>ac", "<cmd>CodeCompanionChat Toggle<cr>",                   desc = "AI Chat Toggle" },
-      { "<leader>ai", "<cmd>CodeCompanionActions<cr>", mode = { "n", "v" }, desc = "AI Actions" },
-    },
-  },
-
-  {
     "folke/which-key.nvim",
     opts = {
       spec = {
         { "<leader>t",  group = "test" },
         { "<leader>c",  group = "code",      mode = { "n", "v" } },
-        { "<leader>a",  group = "avante/ai", mode = { "n", "v" } },
+        { "<leader>a",  group = "ai", mode = { "n", "v" } },
         { "<leader>b",  group = "buffer" },
         { "<leader>l",  group = "lsp" },
         { "<leader>m",  group = "multi-cursor/treesj" },

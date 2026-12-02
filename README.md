@@ -97,9 +97,9 @@
 
 ### 🤖 AI 및 자동화
 
-- `<leader>aa`: **Avante Ask** - (Cursor IDE 스타일) 코드 수정 및 질문
-- `<leader>ae`: **Avante Edit** - (Visual 모드) 선택 영역 AI 수정 제안
-- `<leader>a`: **AI Chat** - CodeCompanion 채팅창 토글
+- `<leader>al` / `<leader>ag`: **Claude / agy 터미널** - 오른쪽 분할 터미널 토글 (세션 유지)
+- `<leader>aL` / `<leader>aG`: **이전 대화 이어서** - `claude -c` / `agy -c` 로 시작
+- `:Claude {args}` / `:Agy {args}`: 인자를 붙여 새로 시작 (예: `:Claude --resume`)
 - `<leader>m`: **TreeSJ Toggle** - 코드 블록 한 줄로 합치기 / 펼치기
 - `<leader>mj / mk`: **Multi-Cursor Add** - 아래 / 위로 커서 추가
 - `<leader>mn / ma`: **Multi-Cursor Match** - 다음 일치 단어 / 모든 일치 단어에 커서 추가
