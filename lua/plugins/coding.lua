@@ -233,7 +233,31 @@ return {
           if p and not p:is_installed() then p:install() end
         end
       end
-      if mr.refresh then mr.refresh(ensure_dap_tools) else ensure_dap_tools() end
+
+      -- kotlin-lsp는 EAP 빌드라 2~3주마다 만료됨 → 시작 시 레지스트리 최신 버전과 다르면 자동 업데이트
+      local function update_kotlin_lsp()
+        local ok, p = pcall(mr.get_package, "kotlin-lsp")
+        if not ok or not p or p:is_installing() then return end
+        local latest = p:get_latest_version()
+        local installed = p:is_installed() and p:get_installed_version() or nil
+        if installed == latest then return end
+        vim.notify(("kotlin-lsp 업데이트: %s → %s"):format(installed or "없음", latest), vim.log.levels.INFO)
+        p:install({ version = latest }, function(success, err)
+          vim.schedule(function()
+            if success then
+              vim.notify("kotlin-lsp 업데이트 완료. Kotlin 버퍼에서 :LspRestart 하세요.", vim.log.levels.INFO)
+            else
+              vim.notify("kotlin-lsp 업데이트 실패: " .. tostring(err), vim.log.levels.ERROR)
+            end
+          end)
+        end)
+      end
+
+      local function on_registry_ready()
+        ensure_dap_tools()
+        update_kotlin_lsp()
+      end
+      if mr.refresh then mr.refresh(on_registry_ready) else on_registry_ready() end
     end,
   },
 
