@@ -256,6 +256,23 @@ else
     echo "  kind 이미 설치됨, 스킵"
 fi
 
+# Orca (AI 코딩 에이전트 오케스트레이션 IDE) - GitHub 릴리스의 .deb 설치 (amd64/arm64), 앱 내 자동 업데이트
+echo "Orca 설치..."
+if ! dpkg -s orca-ide &>/dev/null; then
+    ORCA_VERSION=$(curl -sf https://api.github.com/repos/stablyai/orca/releases/latest | grep '"tag_name"' | cut -d'"' -f4 | sed 's/^v//')
+    if [ -n "$ORCA_VERSION" ]; then
+        ORCA_DEB="/tmp/orca-ide_${ORCA_VERSION}_$(dpkg --print-architecture).deb"
+        curl -fLo "$ORCA_DEB" "https://github.com/stablyai/orca/releases/download/v${ORCA_VERSION}/$(basename "$ORCA_DEB")"
+        sudo apt-get install -y "$ORCA_DEB"
+        rm -f "$ORCA_DEB"
+        echo "  Orca ${ORCA_VERSION} 설치 완료"
+    else
+        echo "  Warning: Orca 버전을 가져오지 못했습니다. 수동 설치 필요."
+    fi
+else
+    echo "  Orca 이미 설치됨, 스킵"
+fi
+
 # 14. kubectl krew 및 플러그인 설치
 echo "[14/22] kubectl krew 및 플러그인 설치..."
 if ! kubectl krew version &>/dev/null; then
