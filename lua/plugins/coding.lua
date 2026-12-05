@@ -318,10 +318,15 @@ return {
     keys = {
       { "<leader>f", function() require("conform").format({ async = true, lsp_fallback = true }) end, desc = "Format Buffer" },
     },
-    opts = {
+    opts = function()
+      local detect = require("config.format_detect")
+      local util = require("conform.util")
+      return {
       formatters_by_ft = {
         lua        = { "stylua" },
-        python     = { "ruff_fix", "ruff_format" },
+        -- 프로젝트 설정(pyproject, build.gradle, .editorconfig)을 보고 포매터 결정
+        python     = detect.python,
+        kotlin     = detect.kotlin,
         javascript = { "prettierd" },
         typescript = { "prettierd" },
         json       = { "prettierd" },
@@ -330,10 +335,19 @@ return {
         markdown   = { "prettierd" },
         mdx        = { "prettierd" },
       },
+      formatters = {
+        ruff_fix    = { command = detect.venv_command("ruff") },
+        ruff_format = { command = detect.venv_command("ruff") },
+        black       = { command = detect.venv_command("black") },
+        isort       = { command = detect.venv_command("isort") },
+        -- ktlint는 stdin 입력이라 .editorconfig를 cwd 기준으로 찾음 → 프로젝트 루트에서 실행
+        ktlint      = { cwd = util.root_file({ ".editorconfig", "settings.gradle.kts", "settings.gradle" }) },
+      },
       format_on_save = function(bufnr)
         if vim.bo[bufnr].filetype == "kotlin" then return end
         return { timeout_ms = 500, lsp_fallback = true }
       end,
-    },
+      }
+    end,
   },
 }
