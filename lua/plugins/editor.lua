@@ -263,6 +263,54 @@ return {
     end,
   },
 
+  -- Treesitter Textobjects (AST 기준 함수/클래스 이동·선택, main 브랜치 = nvim-treesitter rewrite 대응)
+  --   ]f [f / ]F [F : 다음/이전 함수 시작 / 끝      af if : 함수 전체/본문 선택
+  --   ]c [c / ]C [C : 다음/이전 클래스 시작 / 끝    ac ic : 클래스 전체/본문 선택
+  --   diff 모드에서는 ]c [c 가 기본 동작(다음/이전 변경 위치)을 유지
+  {
+    "nvim-treesitter/nvim-treesitter-textobjects",
+    branch = "main",
+    event = { "BufReadPost", "BufNewFile" },
+    dependencies = { "nvim-treesitter/nvim-treesitter" },
+    config = function()
+      require("nvim-treesitter-textobjects").setup({
+        select = { lookahead = true },
+        move = { set_jumps = true },
+      })
+      local move = require("nvim-treesitter-textobjects.move")
+      local select = require("nvim-treesitter-textobjects.select")
+      local nxo = { "n", "x", "o" }
+
+      local function jump(fn, query, diff_key)
+        return function()
+          if diff_key and vim.wo.diff then return vim.cmd.normal({ diff_key, bang = true }) end
+          move[fn](query, "textobjects")
+        end
+      end
+      local moves = {
+        { "]f", "goto_next_start",     "@function.outer", "다음 함수 시작" },
+        { "[f", "goto_previous_start", "@function.outer", "이전 함수 시작" },
+        { "]F", "goto_next_end",       "@function.outer", "다음 함수 끝" },
+        { "[F", "goto_previous_end",   "@function.outer", "이전 함수 끝" },
+        { "]c", "goto_next_start",     "@class.outer",    "다음 클래스 시작", "]c" },
+        { "[c", "goto_previous_start", "@class.outer",    "이전 클래스 시작", "[c" },
+        { "]C", "goto_next_end",       "@class.outer",    "다음 클래스 끝" },
+        { "[C", "goto_previous_end",   "@class.outer",    "이전 클래스 끝" },
+      }
+      for _, m in ipairs(moves) do
+        vim.keymap.set(nxo, m[1], jump(m[2], m[3], m[5]), { desc = m[4] })
+      end
+
+      local selects = {
+        { "af", "@function.outer", "함수 전체" }, { "if", "@function.inner", "함수 본문" },
+        { "ac", "@class.outer",    "클래스 전체" }, { "ic", "@class.inner",    "클래스 본문" },
+      }
+      for _, s in ipairs(selects) do
+        vim.keymap.set({ "x", "o" }, s[1], function() select.select_textobject(s[2], "textobjects") end, { desc = s[3] })
+      end
+    end,
+  },
+
   -- Telescope
   {
     "nvim-telescope/telescope.nvim",
