@@ -230,34 +230,29 @@ return {
     opts = {},
   },
 
-  -- nvim-treesitter (최신 v1.0+ rewrite 버전 대응)
+  -- nvim-treesitter (main 브랜치 = v1.0+ rewrite)
+  --   rewrite의 setup()은 install_dir만 받는다. 예전 ensure_installed / highlight 옵션은 무시되므로
+  --   파서는 install()로 설치하고, 하이라이트는 FileType에서 vim.treesitter.start()로 직접 켠다.
+  --   rewrite는 lazy 로딩을 지원하지 않으므로 lazy = false. 파서 컴파일에 tree-sitter CLI 필요.
   {
     "nvim-treesitter/nvim-treesitter",
+    branch = "main",
+    lazy = false,
     build = ":TSUpdate",
-    event = { "BufReadPost", "BufNewFile" },
     config = function()
-      local ts = require("nvim-treesitter")
-
-      -- 최신 방식의 setup 호출
-      ts.setup({
-        -- 파서 설치 (최신 방식은 install 함수를 따로 쓰기도 하지만 setup 내에서도 가능)
-        ensure_installed = {
-          "java", "python", "kotlin", "javascript", "typescript", "lua", "vim",
-          "vimdoc", "query", "html", "css", "json", "yaml", "bash", "markdown",
-          "markdown_inline", "c", "cpp"
-        },
-        highlight = {
-          enable = true,
-          additional_vim_regex_highlighting = false,
-        },
-        indent = { enable = true },
+      -- 설치돼 있으면 건너뛰고, 없는 파서만 백그라운드로 설치
+      require("nvim-treesitter").install({
+        "java", "python", "kotlin", "javascript", "typescript", "lua", "vim",
+        "vimdoc", "query", "html", "css", "json", "yaml", "bash", "markdown",
+        "markdown_inline", "c", "cpp",
       })
 
-      -- 자바 파일이 열릴 때 Treesitter 하이라이트를 강제로 시작 (최신 권장 방식)
+      -- 파서가 있는 모든 파일타입에서 Treesitter 하이라이트 시작 (없으면 조용히 regex 하이라이트 유지)
       vim.api.nvim_create_autocmd("FileType", {
-        pattern = "java",
-        callback = function()
-          vim.treesitter.start()
+        group = vim.api.nvim_create_augroup("TreesitterHighlight", { clear = true }),
+        callback = function(ev)
+          local lang = vim.treesitter.language.get_lang(ev.match)
+          if lang then pcall(vim.treesitter.start, ev.buf, lang) end
         end,
       })
     end,
