@@ -67,8 +67,8 @@ sudo apt install -y kubectl
 echo "[2/21] 완료"
 
 mkdir -p ~/.local/bin
-ln -sf $(which fdfind) ~/.local/bin/fd 2>/dev/null || true
-ln -sf $(which batcat) ~/.local/bin/bat 2>/dev/null || true
+ln -sf "$(which fdfind)" ~/.local/bin/fd 2>/dev/null || true
+ln -sf "$(which batcat)" ~/.local/bin/bat 2>/dev/null || true
 
 # 3. Nerd Fonts 설치
 echo "[3/21] Nerd Fonts 다운로드 및 설치..."
@@ -130,7 +130,7 @@ echo "[6/21] 완료"
 # 7. Neovim 설정 링크
 echo "[7/21] Neovim 설정 링크 생성..."
 if [ -d ~/.config/nvim ] && [ ! -L ~/.config/nvim ]; then
-    mv ~/.config/nvim ~/.config/nvim_backup_$(date +%Y%m%d_%H%M%S)
+    mv ~/.config/nvim ~/.config/nvim_backup_"$(date +%Y%m%d_%H%M%S)"
     echo "  기존 nvim 설정 백업 완료"
 fi
 mkdir -p ~/.config/nvim/ftplugin
@@ -164,7 +164,7 @@ sudo -u "$SUDO_USER" HOME="$HOME" bash -c "
     export NVM_DIR=\"$HOME/.nvm\"
     source \"\$NVM_DIR/nvm.sh\"
     nvm install --lts
-    npm install -g @fsouza/prettierd @mdx-js/language-server
+    npm install -g @fsouza/prettierd @mdx-js/language-server tree-sitter-cli
 "
 echo "[9/21] 완료"
 
@@ -327,7 +327,7 @@ sudo -u "$SUDO_USER" HOME="$HOME" bash -c "
 
 # 17. 기본 쉘을 zsh로 변경
 echo "[17/21] 기본 쉘을 zsh로 변경..."
-chsh -s $(which zsh) "$SUDO_USER"
+chsh -s "$(which zsh)" "$SUDO_USER"
 echo "[17/21] 완료"
 
 # 18. GNOME 창 타일링 단축키 설정 (mac Rectangle의 ctrl+option+h/j/k/l 대응)

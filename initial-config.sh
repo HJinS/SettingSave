@@ -24,11 +24,11 @@ mkdir -p ~/.config/kitty ~/.config/karabiner ~/.config/obsidian/snippets ~/.conf
 
 # 5. 설정 파일 심볼릭 링크 생성 (강제 적용)
 echo "Creating symbolic links..."
-ln -sf $(pwd)/.zshrc ~/.zshrc
-ln -sf $(pwd)/karabiner.json ~/.config/karabiner/karabiner.json
-ln -sf $(pwd)/kitty.conf ~/.config/kitty/kitty.conf
-ln -sf $(pwd)/obsidian-font-setting.css ~/.config/obsidian/snippets/obsidian-font-setting.css
-ln -sf $(pwd)/lazygit.yml ~/.config/lazygit/config.yml
+ln -sf "$(pwd)/.zshrc" ~/.zshrc
+ln -sf "$(pwd)/karabiner.json" ~/.config/karabiner/karabiner.json
+ln -sf "$(pwd)/kitty.conf" ~/.config/kitty/kitty.conf
+ln -sf "$(pwd)/obsidian-font-setting.css" ~/.config/obsidian/snippets/obsidian-font-setting.css
+ln -sf "$(pwd)/lazygit.yml" ~/.config/lazygit/config.yml
 
 # k9s (macOS 설정 경로: ~/Library/Application Support/k9s) - config.yaml과 Catppuccin Latte 스킨
 K9S_DIR="$HOME/Library/Application Support/k9s"
@@ -39,14 +39,14 @@ ln -sf "$(pwd)/k9s/skins/catppuccin-latte.yaml" "$K9S_DIR/skins/catppuccin-latte
 # 6. Neovim 설정 링크
 # 기존 nvim 설정 디렉토리가 있으면 백업 후 재생성
 if [ -d ~/.config/nvim ] && [ ! -L ~/.config/nvim ]; then
-    mv ~/.config/nvim ~/.config/nvim_backup_$(date +%Y%m%d_%H%M%S)
+    mv ~/.config/nvim ~/.config/nvim_backup_"$(date +%Y%m%d_%H%M%S)"
 fi
 mkdir -p ~/.config/nvim/ftplugin
 
-ln -sf $(pwd)/init.lua ~/.config/nvim/init.lua
-ln -sf $(pwd)/lua ~/.config/nvim/lua
-ln -sf $(pwd)/ftplugin/java.lua ~/.config/nvim/ftplugin/java.lua
-ln -sf $(pwd)/ftplugin/kotlin.lua ~/.config/nvim/ftplugin/kotlin.lua
+ln -sf "$(pwd)/init.lua" ~/.config/nvim/init.lua
+ln -sf "$(pwd)/lua" ~/.config/nvim/lua
+ln -sf "$(pwd)/ftplugin/java.lua" ~/.config/nvim/ftplugin/java.lua
+ln -sf "$(pwd)/ftplugin/kotlin.lua" ~/.config/nvim/ftplugin/kotlin.lua
 
 # 7. 런타임 및 프로바이더 설치
 echo "Installing runtimes and providers..."
