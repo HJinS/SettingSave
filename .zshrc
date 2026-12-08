@@ -18,12 +18,11 @@ plugins=(
 
 source $ZSH/oh-my-zsh.sh
 
-# 언어 설정
+# 언어 설정: LANG만 지정 (LC_ALL은 LC_MESSAGES 같은 개별 로캘 지정을 모두 무시하게 만들어 쓰지 않음)
+# 도구 에러 메시지를 영어로 보고 싶으면: export LC_MESSAGES=en_US.UTF-8
 export LANG=ko_KR.UTF-8
-export LC_ALL=ko_KR.UTF-8
 
 # 환경 변수 및 경로 추가
-export PATH=$PATH:/opt/homebrew/opt/postgresql@12/bin
 export PATH="/opt/homebrew/opt/awscli/bin:$PATH"
 source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
@@ -36,14 +35,10 @@ source $(brew --prefix nvm)/nvm.sh
 
 # Krew 및 기타 도구
 export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
-export KUBECTL_CONTEXT=null
 export BAT_THEME="OneHalfLight"
 export PYTHONUNBUFFERED=true
-TFENV_ARCH=arm64
+export TFENV_ARCH=arm64
 source <(kubectl completion zsh)
-
-# RVM 설정 (PATH 변경의 마지막 쯤에 위치)
-export PATH="$PATH:$HOME/.rvm/bin"
 
 # 별칭(Alias) 설정
 alias sso='aws sso login'
@@ -64,7 +59,7 @@ export sdkman_auto_env=true
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
 # OneCLI
-export PATH="/Users/jin/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 
 
 # 머신별 비공개 설정 (레포에 커밋하지 않음): OLLAMA_URL, LLM_MODEL 등
@@ -83,7 +78,7 @@ llm() {
 }
 
 # bun completions
-[ -s "/Users/jin/.bun/_bun" ] && source "/Users/jin/.bun/_bun"
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
 # bun
 export BUN_INSTALL="$HOME/.bun"
