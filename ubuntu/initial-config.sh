@@ -137,7 +137,6 @@ mkdir -p ~/.config/nvim/ftplugin
 
 ln -sf "$REPO_DIR/init.lua" ~/.config/nvim/init.lua
 ln -sf "$REPO_DIR/lua" ~/.config/nvim/lua
-ln -sf "$REPO_DIR/coc-settings.json" ~/.config/nvim/coc-settings.json
 ln -sf "$REPO_DIR/ftplugin/java.lua" ~/.config/nvim/ftplugin/java.lua
 ln -sf "$REPO_DIR/ftplugin/kotlin.lua" ~/.config/nvim/ftplugin/kotlin.lua
 echo "[7/22] 완료"
@@ -304,10 +303,9 @@ else
     echo "[15/22] Warning: 버전을 가져오지 못했습니다. 수동 설치 필요."
 fi
 
-# 16. Neovim 플러그인 및 COC 익스텐션
-echo "[16/22] Neovim 플러그인 및 COC 익스텐션 설치..."
+# 16. Neovim 플러그인 (LSP 서버는 mason-lspconfig가 nvim 시작 시 자동 설치)
+echo "[16/22] Neovim 플러그인 설치..."
 sudo -u "$SUDO_USER" HOME="$HOME" nvim --headless +"Lazy! sync" \
-    +"CocInstall -sync coc-java coc-java-debug coc-json coc-pyright coc-kotlin coc-tsserver coc-yaml coc-html coc-css coc-git coc-snippets" \
     +"MasonInstall java-debug-adapter java-test" \
     +qa
 echo "[16/22] 완료"
