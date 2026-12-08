@@ -63,9 +63,6 @@ Neovim과 Kitty를 중심으로, Java · Kotlin · Python 백엔드 개발에 �
 
 ## 알려진 함정
 
-- `<C-j>` / `<C-k>`는 smart-splits에도 정의되어 있지만, `keymaps.lua`가 마지막에 로드되면서 **탭 이동**으로 덮어씁니다. 창 이동은 실제로 `<C-h>` / `<C-l>`만 동작합니다.
-- `<leader>dc`는 `keymaps.lua`에서 두 번 정의되어 있습니다. 나중 정의인 **파일 비교**가 이기므로, DAP continue 매핑은 사실상 쓸 수 없습니다.
-- `<C-o>`는 fzf-lua 버퍼 목록에 매핑되어 있어 Vim 기본 점프 리스트 뒤로 가기를 가립니다.
 - kotlin-lsp가 `This build of kotlin-server has expired`로 죽으면 `gd` / `gi` / `gr`가 동작하지 않습니다. `~/.local/state/nvim/lsp.log`를 확인하고 nvim을 다시 시작하거나 `:LspRestart`를 실행합니다.
 
 ## 검증 방법
