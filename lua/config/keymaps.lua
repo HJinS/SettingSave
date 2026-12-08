@@ -109,7 +109,7 @@ local function run_test(scope)
             project_root, full_gradlew, test_target, gradle_args
         )
 
-        vim.fn.termopen({"bash", "-c", cmd})
+        vim.fn.jobstart({ "bash", "-c", cmd }, { term = true })
         vim.cmd("startinsert")
     else
         print("현재 파일타입(" .. ft .. ")은 테스트 실행을 지원하지 않습니다.")

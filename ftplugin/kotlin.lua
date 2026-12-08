@@ -109,7 +109,7 @@ map("n", "<leader>mt", function()
     local cmd = build_cmd
     if project_root then cmd = "cd " .. project_root .. " && " .. build_cmd end
     vim.cmd("botright 10new")
-    vim.fn.termopen(cmd)
+    vim.fn.jobstart(cmd, { term = true })
     vim.cmd("startinsert")
 end, "Terminal Build (Check Logs)")
 

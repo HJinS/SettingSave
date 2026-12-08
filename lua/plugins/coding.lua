@@ -48,8 +48,8 @@ return {
           map("n", "<leader>co", function()
             vim.lsp.buf.code_action({ apply = true, context = { only = { "source.organizeImports" }, diagnostics = {} } })
           end, "Organize Imports")
-          map("n", "[d", vim.diagnostic.goto_prev, "Previous Diagnostic")
-          map("n", "]d", vim.diagnostic.goto_next, "Next Diagnostic")
+          map("n", "[d", function() vim.diagnostic.jump({ count = -1, float = true }) end, "Previous Diagnostic")
+          map("n", "]d", function() vim.diagnostic.jump({ count = 1, float = true }) end,  "Next Diagnostic")
         end,
       })
 
@@ -276,7 +276,7 @@ return {
   },
 
   -- ── 기타 코딩 도구 ───────────────────────────────────────────────────
-  { "numToStr/Comment.nvim", opts = {}, lazy = false },
+  -- 주석 토글(gcc / gc)은 Neovim 0.10+ 내장 기능을 사용 (Comment.nvim 불필요)
 
   {
     "windwp/nvim-autopairs",
@@ -330,7 +330,7 @@ return {
     "stevearc/conform.nvim",
     event = { "BufWritePre" },
     keys = {
-      { "<leader>f", function() require("conform").format({ async = true, lsp_fallback = true }) end, desc = "Format Buffer" },
+      { "<leader>f", function() require("conform").format({ async = true, lsp_format = "fallback" }) end, desc = "Format Buffer" },
     },
     opts = function()
       local detect = require("config.format_detect")
@@ -359,7 +359,7 @@ return {
       },
       format_on_save = function(bufnr)
         if vim.bo[bufnr].filetype == "kotlin" then return end
-        return { timeout_ms = 500, lsp_fallback = true }
+        return { timeout_ms = 500, lsp_format = "fallback" }
       end,
       }
     end,
