@@ -44,6 +44,7 @@ Neovim과 Kitty를 중심으로, Java · Kotlin · Python 백엔드 개발에 �
 ## Neovim 구성 (현재 기준)
 
 - **플러그인 관리:** lazy.nvim. 시작할 때 업데이트를 확인합니다(`checker`).
+- **Treesitter:** nvim-treesitter `main` 브랜치(rewrite). 파서는 `install()`로 설치하고, 하이라이트는 `FileType`에서 `vim.treesitter.start()`로 켭니다. 예전 `ensure_installed` / `highlight` 옵션은 rewrite에서 무시되니 쓰지 않습니다. 파서 컴파일에는 tree-sitter CLI가 필요합니다.
 - **LSP:** Neovim 0.11+ 내장 API(`vim.lsp.config`) + nvim-lspconfig + Mason / mason-lspconfig.
   - 자동 설치: `jdtls`, `pyright`, `ruff`, `jsonls`, `yamlls`, `html`, `cssls`, `ts_ls`, `marksman`
   - Kotlin: JetBrains **kotlin-lsp** (`mason/bin/intellij-server --stdio`). EAP 빌드라 2~3주마다 만료되므로, Mason 레지스트리의 최신 버전과 다르면 시작할 때 자동으로 업데이트합니다.
@@ -63,16 +64,14 @@ Neovim과 Kitty를 중심으로, Java · Kotlin · Python 백엔드 개발에 �
 
 ## 알려진 함정
 
-- `<C-j>` / `<C-k>`는 smart-splits에도 정의되어 있지만, `keymaps.lua`가 마지막에 로드되면서 **탭 이동**으로 덮어씁니다. 창 이동은 실제로 `<C-h>` / `<C-l>`만 동작합니다.
-- `<leader>dc`는 `keymaps.lua`에서 두 번 정의되어 있습니다. 나중 정의인 **파일 비교**가 이기므로, DAP continue 매핑은 사실상 쓸 수 없습니다.
-- `<C-o>`는 fzf-lua 버퍼 목록에 매핑되어 있어 Vim 기본 점프 리스트 뒤로 가기를 가립니다.
 - kotlin-lsp가 `This build of kotlin-server has expired`로 죽으면 `gd` / `gi` / `gr`가 동작하지 않습니다. `~/.local/state/nvim/lsp.log`를 확인하고 nvim을 다시 시작하거나 `:LspRestart`를 실행합니다.
 
 ## 검증 방법
 
+- **CI (GitHub Actions, PR마다 실행):** shellcheck(`-S warning`) · zsh 문법 검사, 그리고 빈 환경에서 플러그인 설치 후 `.github/nvim-smoke.lua`로 주요 파일타입을 열어 에러가 없는지 확인합니다. 로컬에서도 `nvim --headless -c "luafile .github/nvim-smoke.lua"`로 같은 검사를 돌릴 수 있습니다.
 - **실제로 적용된 키맵 확인:** `nvim --headless -c 'redir! > /tmp/maps.txt' -c 'silent verbose nmap <키>' -c 'redir END' -c 'qa!'`
 - **플러그인 동기화:** `nvim --headless "+Lazy! sync" +qa`
-- **셸 스크립트 문법 검사:** `bash -n initial-config.sh ubuntu/initial-config.sh`
+- **셸 스크립트 검사:** `git ls-files -z '*.sh' | xargs -0 shellcheck -S warning` (CI와 동일), 간단히는 `bash -n initial-config.sh ubuntu/initial-config.sh`
 - **상태 점검:** Neovim 안에서 `:checkhealth`, `:LspInfo`, `:Mason`
 
 ## Git 규칙

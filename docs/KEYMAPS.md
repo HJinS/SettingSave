@@ -30,19 +30,20 @@
 | `<C-g>` | Git 추적 파일 검색 | fzf-lua |
 | `<C-f>` | 프로젝트 전체 텍스트 검색 (live grep) | fzf-lua |
 | `<C-e>` | 최근 파일 | fzf-lua |
-| `<C-o>` | 열린 버퍼 목록 (Vim 기본 점프 뒤로 가기를 덮어씀) | fzf-lua |
 | `<leader>sr` | 프로젝트 전체 찾아 바꾸기 | grug-far |
 
 ## 창 · 탭 · 버퍼
 
 | 키 | 동작 |
 | --- | --- |
-| `<C-h>` / `<C-l>` | 왼쪽 / 오른쪽 창으로 이동 (smart-splits) |
-| `<C-j>` / `<C-k>` | 이전 / 다음 **탭** (smart-splits의 위아래 이동보다 우선) |
+| `<C-h/j/k/l>` | 왼쪽 / 아래 / 위 / 오른쪽 창으로 이동 (smart-splits) |
+| `<leader><Tab>` / `<leader><S-Tab>` | 다음 / 이전 탭 (Vim 기본 `gt` / `gT`도 동작) |
 | `<A-h/j/k/l>` | 현재 창 크기 조절 |
 | `<C-w>s` / `<C-w>v` | 수평 / 수직 분할 |
-| `<leader>dc` | 현재 파일을 다른 파일과 수직 diff로 비교 |
+| `<leader>df` | 현재 파일을 다른 파일과 수직 diff로 비교 |
 | `<S-h>` / `<S-l>` | 이전 / 다음 버퍼 |
+| `<leader>bb` | 열린 버퍼 목록 (fzf-lua) |
+| `<C-o>` / `<C-i>` | 이전 / 다음 점프 위치 (Vim 기본, `gd` 후 복귀) |
 | `<leader>1` ~ `<leader>9` | 버퍼 탭 바의 n번째 버퍼로 이동 |
 | `Q` / `<leader>bd` | 현재 버퍼 닫기 (창 레이아웃 유지) |
 | `<leader>bo` | 현재 버퍼만 남기고 모두 닫기 |
@@ -124,6 +125,7 @@ LSP가 붙은 버퍼에서만 동작합니다.
 | `<leader>mt` | 하단 터미널에서 빌드 (로그 확인용) | Kotlin |
 | `:make` | Gradle 빌드 후 에러를 quickfix로 | Kotlin |
 | `<leader>db` | 중단점 토글 | DAP |
+| `<leader>dc` | 디버깅 시작 / 계속 (continue) | DAP |
 
 > Kotlin 파일은 저장할 때마다 `compileKotlin`이 백그라운드로 돌아 에러를 quickfix에 채웁니다.
 

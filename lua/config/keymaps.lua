@@ -4,9 +4,10 @@
 
 local keymap = vim.keymap.set
 
--- <Ctrl + j, k> 를 눌러서 이전, 다음 탭으로 이동
-keymap("n", "<C-j>", ":tabprevious<CR>", { silent = true })
-keymap("n", "<C-k>", ":tabnext<CR>", { silent = true })
+-- <leader><Tab> / <leader><S-Tab> 으로 다음, 이전 탭 이동 (Vim 기본 gt / gT 도 동작)
+-- <C-h/j/k/l> 은 smart-splits 창 이동 전용 (editor.lua)
+keymap("n", "<leader><Tab>", "<cmd>tabnext<CR>", { silent = true, desc = "Next Tab" })
+keymap("n", "<leader><S-Tab>", "<cmd>tabprevious<CR>", { silent = true, desc = "Previous Tab" })
 
 -- <Shift + h, l> 를 눌러서 이전, 다음 버퍼로 전환 (smart-splits와 충돌 방지)
 keymap("n", "<S-h>", ":bp<CR>", { silent = true, desc = "Previous Buffer" })
@@ -108,7 +109,7 @@ local function run_test(scope)
             project_root, full_gradlew, test_target, gradle_args
         )
 
-        vim.fn.termopen({"bash", "-c", cmd})
+        vim.fn.jobstart({ "bash", "-c", cmd }, { term = true })
         vim.cmd("startinsert")
     else
         print("현재 파일타입(" .. ft .. ")은 테스트 실행을 지원하지 않습니다.")
@@ -124,7 +125,7 @@ keymap("n", "<leader>db", function() require("dap").toggle_breakpoint() end, { d
 keymap("n", "<leader>dc", function() require("dap").continue() end, { desc = "Continue Debugging" })
 
 -- [파일 비교] Git 상관없이 두 파일 비교하기 (Telescope 활용)
-keymap("n", "<leader>dc", function()
+keymap("n", "<leader>df", function()
     local telescope = require("telescope.builtin")
     local actions = require("telescope.actions")
     local action_state = require("telescope.actions.state")

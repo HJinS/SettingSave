@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shell:
+    name: Shell scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: shellcheck (warning 이상)
+        run: git ls-files -z '*.sh' | xargs -0 shellcheck -S warning
+
+      - name: zsh 문법 검사
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq zsh
+          zsh -n .zshrc
+          zsh -n ubuntu/.zshrc.ubuntu
+
+  neovim:
+    name: Neovim config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: stable
+
+      # nvim-treesitter(main)가 파서를 컴파일할 때 필요.
+      # npm 패키지는 최신 npm이 install 스크립트(바이너리 다운로드)를 건너뛸 수 있어 릴리스 바이너리를 직접 받는다.
+      - name: tree-sitter CLI 설치
+        env:
+          TREE_SITTER_VERSION: v0.27.2
+        run: |
+          curl -fsSL "https://github.com/tree-sitter/tree-sitter/releases/download/${TREE_SITTER_VERSION}/tree-sitter-linux-x64.gz" \
+            | gunzip | sudo tee /usr/local/bin/tree-sitter > /dev/null
+          sudo chmod +x /usr/local/bin/tree-sitter
+          which -a tree-sitter
+          tree-sitter --version
+
+      - name: 설정 링크
+        run: |
+          mkdir -p ~/.config
+          ln -s "$GITHUB_WORKSPACE" ~/.config/nvim
+
+      # +qa 로 바로 종료하면 백그라운드 파서 컴파일이 중간에 끊겨 임시 디렉터리가 남으므로 정리한다.
+      # 파서 설치 자체는 다음 스모크 테스트에서 끝까지 기다리며 검증한다.
+      - name: 플러그인 설치
+        run: |
+          nvim --headless "+Lazy! sync" +qa
+          rm -rf ~/.cache/nvim/tree-sitter-* ~/.local/share/nvim/site/parser ~/.local/share/nvim/site/queries ~/.local/share/nvim/site/parser-info
+
+      - name: 스모크 테스트 (주요 파일타입을 열어 에러 확인)
+        run: nvim --headless -c "luafile .github/nvim-smoke.lua"

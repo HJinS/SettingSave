@@ -48,8 +48,8 @@ return {
           map("n", "<leader>co", function()
             vim.lsp.buf.code_action({ apply = true, context = { only = { "source.organizeImports" }, diagnostics = {} } })
           end, "Organize Imports")
-          map("n", "[d", vim.diagnostic.goto_prev, "Previous Diagnostic")
-          map("n", "]d", vim.diagnostic.goto_next, "Next Diagnostic")
+          map("n", "[d", function() vim.diagnostic.jump({ count = -1, float = true }) end, "Previous Diagnostic")
+          map("n", "]d", function() vim.diagnostic.jump({ count = 1, float = true }) end,  "Next Diagnostic")
         end,
       })
 
@@ -145,15 +145,29 @@ return {
         on_attach = function(client) client.server_capabilities.hoverProvider = false end,
       })
 
-      -- Java: JDK 25 런타임 설정
+      -- Java: SDKMAN에 설치된 JDK 중 메이저 버전별 최신 경로를 찾아 런타임으로 등록
+      -- (배포판·패치 버전이 바뀌어도 경로를 고칠 필요 없음, 없는 버전은 건너뜀)
+      local JDK_DEFAULT_MAJOR = 25
+      local function sdkman_jdk(major)
+        local dirs = vim.fn.glob(vim.fn.expand("~/.sdkman/candidates/java/") .. major .. "[.-]*", false, true)
+        table.sort(dirs, function(a, b)
+          return vim.version.lt(vim.fs.basename(a):match("^[%d.]+"), vim.fs.basename(b):match("^[%d.]+"))
+        end)
+        return dirs[#dirs]
+      end
+      local jdk_runtimes = {}
+      for _, major in ipairs({ 25, 21 }) do
+        local path = sdkman_jdk(major)
+        if path then
+          table.insert(jdk_runtimes, { name = "JavaSE-" .. major, path = path, default = major == JDK_DEFAULT_MAJOR })
+        end
+      end
+
       vim.lsp.config("jdtls", {
         settings = {
           java = {
             configuration = {
-              runtimes = {
-                { name = "JavaSE-25", path = vim.fn.expand("~/.sdkman/candidates/java/25.0.3-oracle"), default = true },
-                { name = "JavaSE-21", path = vim.fn.expand("~/.sdkman/candidates/java/21.0.11-oracle") },
-              },
+              runtimes = jdk_runtimes,
             },
             import = {
               gradle = { enabled = true, wrapper = { enabled = true } },
@@ -262,7 +276,7 @@ return {
   },
 
   -- ── 기타 코딩 도구 ───────────────────────────────────────────────────
-  { "numToStr/Comment.nvim", opts = {}, lazy = false },
+  -- 주석 토글(gcc / gc)은 Neovim 0.10+ 내장 기능을 사용 (Comment.nvim 불필요)
 
   {
     "windwp/nvim-autopairs",
@@ -316,7 +330,7 @@ return {
     "stevearc/conform.nvim",
     event = { "BufWritePre" },
     keys = {
-      { "<leader>f", function() require("conform").format({ async = true, lsp_fallback = true }) end, desc = "Format Buffer" },
+      { "<leader>f", function() require("conform").format({ async = true, lsp_format = "fallback" }) end, desc = "Format Buffer" },
     },
     opts = function()
       local detect = require("config.format_detect")
@@ -345,7 +359,7 @@ return {
       },
       format_on_save = function(bufnr)
         if vim.bo[bufnr].filetype == "kotlin" then return end
-        return { timeout_ms = 500, lsp_fallback = true }
+        return { timeout_ms = 500, lsp_format = "fallback" }
       end,
       }
     end,

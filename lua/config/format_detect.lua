@@ -67,7 +67,7 @@ function M.kotlin(bufnr)
   if any_contains(build_files, "ktlint") or any_contains(find_up(bufnr, { ".editorconfig" }), "ktlint_") then
     return { "ktlint" }
   end
-  return {} -- 빈 목록 → lsp_fallback으로 kotlin-lsp 포맷
+  return {} -- 빈 목록 → lsp_format = "fallback"으로 kotlin-lsp 포맷
 end
 
 -- conform formatter의 command: 프로젝트 .venv 안의 실행 파일 우선
