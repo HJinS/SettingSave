@@ -43,7 +43,7 @@ Neovim과 Kitty를 중심으로, Java · Kotlin · Python 백엔드 개발에 �
 
 ## Neovim 구성 (현재 기준)
 
-- **플러그인 관리:** lazy.nvim. 시작할 때 업데이트를 확인합니다(`checker`).
+- **플러그인 관리:** lazy.nvim. 시작할 때 업데이트를 확인합니다(`checker`). 플러그인 버전은 `lazy-lock.json`으로 고정해 커밋합니다. `:Lazy update` 후 이 파일이 바뀌면 함께 커밋하고, 문제가 생기면 이전 파일로 되돌린 뒤 `:Lazy restore`로 복구합니다.
 - **Treesitter:** nvim-treesitter `main` 브랜치(rewrite). 파서는 `install()`로 설치하고, 하이라이트는 `FileType`에서 `vim.treesitter.start()`로 켭니다. 예전 `ensure_installed` / `highlight` 옵션은 rewrite에서 무시되니 쓰지 않습니다. 파서 컴파일에는 tree-sitter CLI가 필요합니다.
 - **LSP:** Neovim 0.11+ 내장 API(`vim.lsp.config`) + nvim-lspconfig + Mason / mason-lspconfig.
   - 자동 설치: `jdtls`, `pyright`, `ruff`, `jsonls`, `yamlls`, `html`, `cssls`, `ts_ls`, `marksman`
