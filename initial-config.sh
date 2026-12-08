@@ -52,7 +52,7 @@ ln -sf $(pwd)/ftplugin/kotlin.lua ~/.config/nvim/ftplugin/kotlin.lua
 echo "Installing runtimes and providers..."
 brew install powerlevel10k
 npm install -g @fsouza/prettierd neovim @mdx-js/language-server # neovim npm 패키지 추가
-pip3 install pynvim # COC Snippets 및 Python 지원을 위해 필수
+pip3 install pynvim # Neovim Python provider
 # 8. SDKMAN 설치 및 자바 설정 (Java 21 권장)
 source "$HOME/.sdkman/bin/sdkman-init.sh" || {
     echo "Installing SDKMAN..."
@@ -65,11 +65,10 @@ source "$HOME/.sdkman/bin/sdkman-init.sh" || {
 echo "Ensuring Java 21 is installed for Neovim (jdtls)..."
 sdk install java 21.0.10-tem || echo "Java 21 already installed or failed to install."
 
-# 9. Neovim 플러그인 및 COC 익스텐션 설치 (Headless)
-echo "Setting up Neovim plugins and CoC extensions..."
-# coc-kotlin, coc-java-debug 필수 포함
+# 9. Neovim 플러그인 설치 (Headless)
+# LSP 서버는 mason-lspconfig ensure_installed가 nvim 시작 시 자동 설치 (lua/plugins/coding.lua)
+echo "Setting up Neovim plugins..."
 nvim --headless +"Lazy! sync" \
-    +"CocInstall -sync coc-java coc-java-debug coc-json coc-pyright coc-kotlin coc-tsserver coc-yaml coc-html coc-css coc-git coc-snippets" \
     +"MasonInstall java-debug-adapter java-test" \
     +qa
 

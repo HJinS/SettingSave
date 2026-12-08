@@ -299,7 +299,7 @@ return {
           default_direction = "right", -- 오른쪽에 열리도록 설정
           placement = "edge",          -- 전체 에디터의 오른쪽 끝에 배치
         },
-        -- 사용할 백엔드 (coc.nvim 사용 시 lsp보다 treesitter가 더 정확할 수 있음)
+        -- 사용할 백엔드 (treesitter 우선, 없으면 LSP)
         backends = { "treesitter", "lsp", "markdown", "man" },
         -- 기호 표시 설정
         show_guides = true,

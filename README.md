@@ -1,160 +1,155 @@
-# 🧠 SettingSave: AI-Powered Neovim Configuration
+# 🛠️ SettingSave
 
-이 저장소는 **Neovim native LSP**와 `LazyVim` 철학을 결합하여 **Java, Kotlin, Python** 개발에 최적화된 Neovim 환경 설정을 담고 있습니다. 특히 `jsDB` 프로젝트와 같은 모던 코틀린 환경을 완벽하게 지원합니다.
+macOS · Ubuntu 개발 환경을 한 번에 재현하는 개인 dotfiles 저장소입니다.
+**Neovim + Kitty**를 중심으로 **Java · Kotlin · Python** 백엔드 개발에 맞춰져 있습니다.
 
----
-
-## 🛠️ 핵심 편집 철학 (중요!)
-
-이 설정은 실수 없는 삭제와 직관적인 편집을 위해 기본 Vim의 `d`/`c` 동작을 수정했습니다.
-
-| 단축키 | 동작               | 설명                                                   |
-| :----- | :----------------- | :----------------------------------------------------- |
-| `c`    | **삭제 (Delete)**  | 기본 Vim의 `d`와 같으나 레지스터(Yank)에 저장하지 않음 |
-| `cc`   | **한 줄 삭제**     | 기본 Vim의 `dd`와 같으나 레지스터에 저장하지 않음      |
-| `C`    | **줄 끝까지 삭제** | 현재 커서부터 끝까지 삭제 (Yank 안 함)                 |
-| `d`    | **일반 동작**      | 기본 삭제 기능을 대체하거나 다른 용도로 사용 가능      |
-| `x`    | **글자 삭제**      | 한 글자 삭제 (Yank 안 함)                              |
+- 📖 [전체 단축키 목록](docs/KEYMAPS.md)
+- 🤖 [AI 에이전트용 작업 규칙](AGENTS.md)
 
 ---
 
-## 📂 파일 탐색 및 프로젝트 관리
+## 📦 무엇이 들어 있나
 
-| 단축키      | 도구             | 사용법                                                 |
-| :---------- | :--------------- | :----------------------------------------------------- |
-| `<C-t>`     | **Nvim-Tree**    | 왼쪽 사이드바 탐색기 토글                              |
-| `<leader>e` | **Mini.files**   | 화면 중앙에 뜨는 현대적인 컬럼 방식 탐색기             |
-| `-`         | **Oil.nvim**     | 현재 폴더를 텍스트 버퍼처럼 열어 파일명 대량 수정/이동 |
-| `<C-p>`     | **FZF Files**    | 프로젝트 내 파일 이름으로 초고속 찾기                  |
-| `<C-f>`     | **Live Grep**    | 프로젝트 전체 코드 내 텍스트 검색                      |
-| `<C-e>`     | **Recent Files** | 최근에 열었던 파일 목록 보기 (FZF)                     |
-| `<C-o>`     | **Buffers**      | 현재 열려 있는 버퍼(파일) 목록                         |
+| 영역 | 구성 |
+| --- | --- |
+| **에디터** | Neovim (lazy.nvim) · 내장 LSP + Mason · blink.cmp · conform.nvim · nvim-dap · Treesitter |
+| **터미널 · 셸** | Kitty · zsh (Oh My Zsh + Powerlevel10k) |
+| **Git** | lazygit · Diffview · gitsigns · git-conflict · `git list-gone` / `prune-gone` alias |
+| **Kubernetes** | kubectl (kubecolor) · krew (ctx, ns) · k9s (Catppuccin Latte) · kind |
+| **AI** | Claude Code · agy (Neovim 분할 터미널) · LM Studio 로컬 LLM (`llm` 셸 함수) |
+| **macOS 앱** | Karabiner-Elements · Raycast · Obsidian · Docker · Orca |
+| **Ubuntu 전용** | keyd · Docker Engine · ROCm (AMD GPU) · LM Studio · fcitx5 한글 입력 · GNOME 창 타일링 |
 
----
+## 🚀 설치
 
-## 🪟 화면 분할 및 창 관리 (Smart-Splits)
+설치 스크립트는 도구를 설치한 뒤 이 저장소의 설정 파일을 `~/.config/...`로 **심볼릭 링크**합니다.
+저장소 파일을 고치면 실제 환경에 바로 반영됩니다.
 
-`Smart-Splits` 도입으로 창 이동과 크기 조절이 훨씬 직관적입니다. (터미널 창과도 연동 가능)
+**macOS** (Homebrew 필요, 저장소 루트에서 실행)
 
-| 단축키        | 동작           | 설명                                                     |
-| :------------ | :------------- | :------------------------------------------------------- |
-| `<C-h/j/k/l>` | **창 이동**    | 왼쪽/아래/위/오른쪽 창으로 즉시 이동 (기존 `<C-w>` 대체) |
-| `<A-h/j/k/l>` | **크기 조절**  | Alt + 방향키로 활성 창의 너비/높이를 조절합니다.         |
-| `<C-w>s`      | **수평 분할**  | 현재 창을 위아래로 나눕니다.                             |
-| `<C-w>v`      | **수직 분할**  | 현재 창을 좌우로 나눕니다.                               |
-| `<leader>dc`  | **비교(Diff)** | 현재 파일을 다른 파일과 선택하여 수직 분할로 비교합니다. |
+```bash
+./initial-config.sh
+```
 
----
+**Ubuntu**
 
-## 📑 버퍼 및 탭 관리 (Buffers & Tabs)
+```bash
+sudo bash ubuntu/initial-config.sh
+```
 
-| 단축키             | 대상          | 동작                                           |
-| :----------------- | :------------ | :--------------------------------------------- |
-| `<S-h>` / `<S-l>`  | **버퍼 이동** | 이전/다음 버퍼(파일)로 즉시 전환               |
-| `<leader>1~9`      | **버퍼 점프** | 상단 바에 표시된 숫자로 즉시 이동              |
-| `Q` / `<leader>bd` | **닫기**      | 현재 버퍼를 안전하게 닫기 (화면 레이아웃 유지) |
-| `<leader>bo`       | **기타 닫기** | 현재 버퍼만 남기고 다른 버퍼 모두 닫기         |
-| `<C-j>` / `<C-k>`  | **탭 이동**   | 이전/다음 탭 레이아웃으로 이동                 |
-| `<leader>bb`       | **목록**      | 현재 열려 있는 모든 버퍼 목록 보기             |
+첫 실행 뒤 Neovim을 열면 Mason이 LSP 서버(jdtls, pyright, ruff, yamlls 등)와 kotlin-lsp를 자동으로 설치합니다.
 
----
+## 📁 구조
 
-## 💻 코드 개발 및 AI Assistant
-
-### 🔍 탐색 및 확인 (Native LSP)
-
-- `gd`: **Definition** - 정의로 이동
-- `gy`: **Type Definition** - 타입 정의로 이동
-- `gi`: **Implementation** - 인터페이스 구현체로 이동
-- `gr`: **References** - 사용된 모든 곳 목록 확인
-- `K`: **Hover Docs** - 심볼의 문서나 타입 정보를 팝업으로 확인
-
-### 📝 편집 및 리팩토링
-
-- `<leader>rn`: **Rename** - 변수/함수 이름 일괄 변경
-- `<leader>ca`: **Code Action** - 자동 수정 제안 확인
-- `c`: **Change** - 삭제 후 입력 모드 전환 (Vim 기본 동작)
-- `d`: **Delete** - 삭제 (Vim 기본 동작)
-
-- `<leader>rn`: **Rename** - 심볼 이름 변경 (프로젝트 전체 반영)
-- `<leader>ca`: **Code Action** - 퀵픽스, 임포트 추가 등
-- `<leader>co`: **Organize Imports** - (Java) 불필요한 임포트 제거 및 정렬
-- `<leader>sr`: **Grug-far** - 프로젝트 전체 찾기 및 바꾸기 (강력한 UI 제공)
-- `gcc`: **Comment Line** - 현재 줄 주석 토글
-- `gc` (Visual): **Comment Block** - 선택한 여러 줄 주석 토글 (V로 범위 선택 후 gc)
-- `<leader>re`: **Extract Function** - (Visual 모드) 함수 추출
-- `<leader>rv`: **Extract Variable** - (Visual 모드) 변수 추출
-- `<leader>ri`: **Inline Variable** - 변수 인라인화
-
-### 🚀 커서 이동
-
-| 키         | 동작                          |
-| :--------- | :---------------------------- |
-| `w` / `W`  | 다음 단어 시작으로 이동 (W: 공백 기준) |
-| `b` / `B`  | 이전 단어 시작으로 이동 (B: 공백 기준) |
-| `e` / `E`  | 현재/다음 단어 끝으로 이동    |
-| `ge` / `gE` | 이전 단어 끝으로 이동        |
-| `]f` / `[f` | 다음 / 이전 함수 시작 (`]F` `[F`: 끝) |
-| `]c` / `[c` | 다음 / 이전 클래스 시작 (`]C` `[C`: 끝, diff 모드에선 변경 위치) |
-| `af` / `if` · `ac` / `ic` | 함수 · 클래스 전체 / 본문 선택 (예: `vaf`, `dif`) |
-
-### 🤖 AI 및 자동화
-
-- `<leader>al` / `<leader>ag`: **Claude / agy 터미널** - 오른쪽 분할 터미널 토글 (세션 유지)
-- `<leader>aL` / `<leader>aG`: **이전 대화 이어서** - `claude -c` / `agy -c` 로 시작
-- `:Claude {args}` / `:Agy {args}`: 인자를 붙여 새로 시작 (예: `:Claude --resume`)
-- `<leader>m`: **TreeSJ Toggle** - 코드 블록 한 줄로 합치기 / 펼치기
-- `<leader>mj / mk`: **Multi-Cursor Add** - 아래 / 위로 커서 추가
-- `<leader>mn / ma`: **Multi-Cursor Match** - 다음 일치 단어 / 모든 일치 단어에 커서 추가
-- `Esc`: **Clear Cursors** - 멀티 커서 해제
-
-### 괄호 감싸기 (Surround)
-
-- `ysiw(`: 단어를 `(`로 감싸기
-- `ds"`: 감싸고 있는 `"` 삭제
-- `cs"'`: `" `를 `'`로 변경
+```text
+.
+├── init.lua                 # Neovim 진입점
+├── lua/
+│   ├── config/              # 옵션 · 전역 키맵 · lazy 부트스트랩 · 포매터 자동 선택
+│   └── plugins/             # coding(LSP·포맷·DAP) · editor · ui · nvim-tree
+├── ftplugin/                # Java · Kotlin 전용 설정 (Gradle 빌드 ↔ quickfix)
+├── docs/KEYMAPS.md          # 전체 단축키 목록
+├── initial-config.sh        # macOS 설치
+├── ubuntu/                  # Ubuntu 설치 · 드라이버 · 리눅스용 설정
+├── kitty.conf  .zshrc  lazygit.yml  k9s/  karabiner.json  raycast.rayconfig
+└── backup/                  # 예전 설정 보관 (사용 안 함)
+```
 
 ---
 
-## 🧪 테스트 및 에러 관리
+## ⌨️ 자주 쓰는 단축키
 
-| 단축키       | 동작           | 설명                                                  |
-| :----------- | :------------- | :---------------------------------------------------- |
-| `:make`      | **Build**      | Kotlin: Gradle 빌드 실행 (에러 발생 시 Quickfix 등록) |
-| `<leader>tr` | **Run Test**   | 현재 커서 위치의 테스트 실행 (Java/Kotlin 자동 분기)  |
-| `<leader>tf` | **Run File**   | 현재 파일의 모든 테스트 실행                          |
-| `<leader>td` | **Debug Test** | (Java) 현재 테스트를 디버그 모드로 실행               |
-| `<leader>xx` | **Trouble**    | 프로젝트 전체 에러/경고 목록 보기                     |
-| `<leader>xQ` | **Quickfix**   | 빌드 에러 목록 보기 (Trouble UI)                      |
-| `[d` / `]d`  | **Diagnostic** | 이전/다음 에러 위치로 즉시 이동                       |
+`<leader>`는 **Space**입니다. 하루 작업 흐름 순서로 정리했고, 나머지는 [전체 목록](docs/KEYMAPS.md)에 있습니다.
+
+### 1. 프로젝트 열고 파일 찾기
+
+| 키 | 동작 |
+| --- | --- |
+| `:PR` | 프로젝트 목록에서 열기 |
+| `<C-p>` | 파일 이름으로 찾기 |
+| `<C-f>` | 프로젝트 전체 텍스트 검색 |
+| `<C-e>` | 최근 파일 |
+| `<C-t>` | 왼쪽 파일 트리 토글 |
+| `-` | 현재 폴더를 버퍼로 열기 (파일명 수정 · 이동을 텍스트 편집처럼) |
+
+### 2. 코드 읽기
+
+| 키 | 동작 |
+| --- | --- |
+| `gd` / `gi` / `gr` | 정의 / 구현체 / 참조 |
+| `K` | 문서 · 타입 팝업 |
+| `]f` `[f` · `]c` `[c` | 다음 · 이전 함수 / 클래스로 이동 |
+| `s` | 화면 안 원하는 위치로 바로 점프 |
+| `<S-h>` / `<S-l>` | 이전 / 다음 버퍼 |
+| `Q` | 현재 버퍼 닫기 (창 배치 유지) |
+| `<C-h>` / `<C-l>` | 왼쪽 / 오른쪽 창으로 이동 |
+
+### 3. 수정하고 정리하기
+
+| 키 | 동작 |
+| --- | --- |
+| `<leader>rn` | 이름 변경 (프로젝트 전체) |
+| `<leader>ca` | 코드 액션 (import 추가, 퀵픽스 등) |
+| `<leader>co` | import 정리 |
+| `<leader>f` | 포맷 (저장할 때도 자동, Kotlin 제외) |
+| `vaf` / `dif` | 함수 전체 선택 / 함수 본문 삭제 |
+| `gcc` | 줄 주석 토글 |
+| `<leader>sr` | 프로젝트 전체 찾아 바꾸기 |
+
+### 4. 빌드 · 테스트 · 에러 확인
+
+| 키 | 동작 |
+| --- | --- |
+| `<leader>tr` / `<leader>tf` | 커서 위치 / 현재 파일 테스트 (Kotlin, Gradle) |
+| `<leader>mc` | Kotlin 빠른 컴파일 (저장할 때도 자동 실행) |
+| `[d` / `]d` | 이전 / 다음 에러 |
+| `<leader>xx` | 프로젝트 전체 진단 목록 |
+| `<leader>xQ` | 빌드 에러 목록 (quickfix) |
+
+### 5. Git
+
+| 키 | 동작 |
+| --- | --- |
+| `<leader>gg` | Lazygit |
+| `<leader>gd` | 변경 사항 리뷰 (Diffview) |
+| `<leader>gl` | 현재 줄 blame |
+| `[x` / `]x` | 이전 / 다음 충돌 |
+| `<leader>gco` / `<leader>gct` | 충돌 해결: Ours / Theirs |
+
+### 6. 터미널 · AI
+
+| 키 | 동작 |
+| --- | --- |
+| `<leader>al` | Claude Code 오른쪽 터미널 토글 (세션 유지) |
+| `<leader>ag` | agy 오른쪽 터미널 토글 |
+| `<leader>aL` / `<leader>aG` | 이전 대화 이어서 시작 (`-c`) |
+| `<C-2>` | 하단 터미널 |
+| `to` | 플로팅 터미널 |
 
 ---
 
-## 🛰️ Git 및 터미널
+## 🧩 언어별 지원
 
-| 단축키        | 도구                | 설명                                |
-| :------------ | :------------------ | :---------------------------------- |
-| `<leader>gg`  | **Lazygit**         | 터미널 기반 최강의 Git UI 팝업 실행 |
-| `<leader>gd`  | **Diffview**        | 현재 변경 사항을 시각적으로 리뷰    |
-| `<leader>gh`  | **History**         | 파일의 수정 이력(History) 확인      |
-| `<leader>gl`  | **Blame**           | 현재 줄을 누가 수정했는지 확인      |
-| `[x` / `]x`   | **Conflict Move**   | 이전/다음 Git 충돌 위치로 이동      |
-| `<leader>gco` | **Conflict Ours**   | 충돌 해결: 우리 쪽(Ours) 코드 선택  |
-| `<leader>gct` | **Conflict Theirs** | 충돌 해결: 그쪽(Theirs) 코드 선택   |
-| `<leader>gcb` | **Conflict Both**   | 충돌 해결: 양쪽 코드 모두 유지      |
-| `<C-2>`       | **Terminal**        | 하단에 작은 터미널 토글             |
-| `to`          | **ToggleTerm**      | 중앙 플로팅 터미널 토글             |
+| 언어 | LSP | 포맷 | 그 외 |
+| --- | --- | --- | --- |
+| **Kotlin** | JetBrains kotlin-lsp (시작 시 자동 업데이트) | ktfmt / ktlint / LSP 중 프로젝트 설정에 맞춰 선택 | 저장 시 `compileKotlin` → quickfix, Kotest 실행 |
+| **Java** | jdtls (JDK 25 · 21) | LSP | java-debug-adapter, java-test |
+| **Python** | pyright + ruff | ruff 또는 black · isort (프로젝트 `.venv` 우선) | `.venv` 자동 인식, debugpy |
+| **YAML** | yamlls | prettierd | Kubernetes 매니페스트 스키마 자동 연결 |
+| **JS · TS · JSON · HTML · CSS · Markdown** | ts_ls, jsonls, html, cssls, marksman | prettierd | MDX 지원 |
 
----
+## 🖥️ 터미널 · 도구
 
-## ✨ 비주얼 및 특수 효과
+- **zsh alias**: `k` / `kubectl` → kubecolor, `ktx` / `kns` → 컨텍스트 / 네임스페이스 전환, `sso` → `aws sso login`
+- **`llm`**: LM Studio 서버를 Anthropic 호환 엔드포인트로 연결해 Claude Code를 로컬 모델로 실행합니다. 토큰은 macOS Keychain 또는 libsecret에서 읽습니다.
+- **Git alias**: `git list-gone` / `git prune-gone`은 원격에서 지워진 로컬 브랜치를 보여주거나 정리합니다.
+- **Raycast**: 설치 스크립트가 `raycast.rayconfig` import 창까지 띄웁니다. 내보낼 때 정한 비밀번호가 필요합니다.
 
-- **Smear Cursor**: 커서 이동 시 부드러운 잉크 번짐 효과 적용
-- **Colorful Winsep**: 현재 활성화된 창의 경계선 강조
-- **Snacks Scroll**: 현대적인 스무스 스크롤 애니메이션 (neoscroll 대체)
-- **Flash Jump (`s`)**: 화면 내 어디든 초고속 점프
-- **Undotree (`<leader>u`)**: 수정 이력 트리 시각화
+## 🩺 문제 해결
 
----
-
-_이 가이드는 `lua/config/keymaps.lua` 및 관련 플러그인 설정을 바탕으로 작성되었습니다._
+| 증상 | 해결 |
+| --- | --- |
+| Kotlin에서 `gd` · `gi` · `gr`가 안 됨 | kotlin-lsp 빌드 만료일 수 있습니다. `~/.local/state/nvim/lsp.log`에서 `expired`를 확인하고 nvim을 다시 시작합니다. |
+| Python import를 못 찾음 | 프로젝트에서 `uv sync`로 `.venv`를 만든 뒤 `:LspRestart` |
+| 키가 문서와 다르게 동작함 | `:verbose nmap <키>`로 실제 매핑과 정의 위치를 확인합니다. |
+| LSP · 플러그인 상태 점검 | `:checkhealth`, `:LspInfo`, `:Mason`, `:Lazy` |
