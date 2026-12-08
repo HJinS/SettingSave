@@ -241,7 +241,10 @@ return {
     build = ":TSUpdate",
     config = function()
       -- 설치돼 있으면 건너뛰고, 없는 파서만 백그라운드로 설치 (목록: lua/config/treesitter.lua)
-      require("nvim-treesitter").install(require("config.treesitter"))
+      -- 기본값은 전부 동시에 컴파일(max_jobs 100)이라 빈 환경에서 빌드가 몰리며 간헐적으로 실패하므로 CPU 수로 제한
+      require("nvim-treesitter").install(require("config.treesitter"), {
+        max_jobs = vim.uv.available_parallelism(),
+      })
 
       -- 파서가 있는 모든 파일타입에서 Treesitter 하이라이트 시작 (없으면 조용히 regex 하이라이트 유지)
       vim.api.nvim_create_autocmd("FileType", {
