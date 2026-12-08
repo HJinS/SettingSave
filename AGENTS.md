@@ -18,7 +18,7 @@ Neovim과 Kitty를 중심으로, Java · Kotlin · Python 백엔드 개발에 �
 | `lua/plugins/` | 플러그인 정의. `coding.lua`(LSP·자동완성·DAP·포맷), `editor.lua`(편집·탐색·Git·터미널), `ui.lua`, `nvim-tree.lua` |
 | `ftplugin/` | Java · Kotlin 파일 전용 설정 (Kotlin Gradle 빌드와 quickfix 연동) |
 | `initial-config.sh` | macOS 설치 스크립트 (저장소 루트에서 실행) |
-| `ubuntu/` | Ubuntu 설치 스크립트(`sudo bash ubuntu/initial-config.sh`)와 Docker · ROCm · LM Studio 설치, keyd, Linux용 kitty · zsh 설정 |
+| `ubuntu/` | Ubuntu 설치 스크립트(`sudo bash ubuntu/initial-config.sh`)와 Docker · ROCm · Ollama 설치, keyd, Linux용 kitty · zsh 설정 |
 | `kitty.conf`, `.zshrc`, `lazygit.yml`, `k9s/`, `karabiner.json`, `raycast.rayconfig`, `obsidian-font-setting.css` | 터미널 · 셸 · 도구 설정 |
 | `backup/` | 예전 설정 보관용 (init.vim, tmux, alacritty). 현재 사용하지 않으므로 수정하지 않습니다. |
 

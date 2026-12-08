@@ -16,9 +16,9 @@ macOS · Ubuntu 개발 환경을 한 번에 재현하는 개인 dotfiles 저장�
 | **터미널 · 셸** | Kitty · zsh (Oh My Zsh + Powerlevel10k) |
 | **Git** | lazygit · Diffview · gitsigns · git-conflict · `git list-gone` / `prune-gone` alias |
 | **Kubernetes** | kubectl (kubecolor) · krew (ctx, ns) · k9s (Catppuccin Latte) · kind |
-| **AI** | Claude Code · agy (Neovim 분할 터미널) · LM Studio 로컬 LLM (`llm` 셸 함수) |
+| **AI** | Claude Code · agy (Neovim 분할 터미널) · Ollama 로컬 LLM (`llm` 셸 함수, Mac → Meshnet → Ubuntu) |
 | **macOS 앱** | Karabiner-Elements · Raycast · Obsidian · Docker · Orca |
-| **Ubuntu 전용** | keyd · Docker Engine · ROCm (AMD GPU) · LM Studio · fcitx5 한글 입력 · GNOME 창 타일링 |
+| **Ubuntu 전용** | keyd · Docker Engine · ROCm (AMD GPU) · Ollama · fcitx5 한글 입력 · GNOME 창 타일링 |
 
 ## 🚀 설치
 
@@ -141,7 +141,7 @@ sudo bash ubuntu/initial-config.sh
 ## 🖥️ 터미널 · 도구
 
 - **zsh alias**: `k` / `kubectl` → kubecolor, `ktx` / `kns` → 컨텍스트 / 네임스페이스 전환, `sso` → `aws sso login`
-- **`llm`**: LM Studio 서버를 Anthropic 호환 엔드포인트로 연결해 Claude Code를 로컬 모델로 실행합니다. 토큰은 macOS Keychain 또는 libsecret에서 읽습니다.
+- **`llm`**: Ollama의 Anthropic 호환 API로 Claude Code를 로컬 모델로 실행합니다. Ubuntu에서 Ollama를 서빙하고(`sudo bash ubuntu/ollama-install.sh`), Mac은 NordVPN Meshnet으로 붙습니다. 주소(`OLLAMA_URL`, 기본 `http://localhost:11434`)와 모델(`LLM_MODEL`, 기본 `gpt-oss:20b`)은 커밋하지 않는 `~/.zshrc.local`에 둡니다.
 - **Git alias**: `git list-gone` / `git prune-gone`은 원격에서 지워진 로컬 브랜치를 보여주거나 정리합니다.
 - **Raycast**: 설치 스크립트가 `raycast.rayconfig` import 창까지 띄웁니다. 내보낼 때 정한 비밀번호가 필요합니다.
 

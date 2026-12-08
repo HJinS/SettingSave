@@ -56,13 +56,17 @@ export sdkman_auto_env=true
 # Powerlevel10k 커스텀 프롬프트 로드
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
-# 머신별 비공개 설정 (레포에 커밋하지 않음): LMSTUDIO_URL 등
+# 머신별 비공개 설정 (레포에 커밋하지 않음): OLLAMA_URL, LLM_MODEL 등
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
 
+# Ollama(Anthropic 호환 API)로 Claude Code를 로컬 모델로 실행
+# - OLLAMA_URL: Ollama 서버 주소 (기본 localhost, Mac에서는 Meshnet으로 Ubuntu 서버 지정)
+# - LLM_MODEL : Ollama 모델 태그 (기본 gpt-oss:20b)
+# 환경변수는 이 claude 실행에만 적용되어 일반 claude 세션에 영향을 주지 않는다.
 llm() {
-    : "${LMSTUDIO_URL:?~/.zshrc.local에 LMSTUDIO_URL을 설정하세요 (예: export LMSTUDIO_URL=http://<host>:1234)}"
-    export ANTHROPIC_BASE_URL=$LMSTUDIO_URL
-    export ANTHROPIC_AUTH_TOKEN=$(secret-tool lookup service lmstudio-token account "$USER")
-    export CLAUDE_CODE_ATTRIBUTION_HEADER=0
-    claude --model openai/gpt-oss-20b
+    ANTHROPIC_BASE_URL="${OLLAMA_URL:-http://localhost:11434}" \
+    ANTHROPIC_AUTH_TOKEN=ollama \
+    ANTHROPIC_API_KEY= \
+    CLAUDE_CODE_ATTRIBUTION_HEADER=0 \
+        claude --model "${LLM_MODEL:-gpt-oss:20b}" "$@"
 }
