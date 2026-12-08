@@ -8,6 +8,13 @@ local opt = vim.opt
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
+-- 외부 언어 provider는 쓰는 플러그인이 없으므로 끈다
+-- (pynvim / neovim npm 설치 불필요, 시작 시 provider 탐색 생략, :checkhealth 경고 제거)
+vim.g.loaded_python3_provider = 0
+vim.g.loaded_node_provider = 0
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_ruby_provider = 0
+
 -- 줄 번호를 표시한다.
 opt.number = true
 
