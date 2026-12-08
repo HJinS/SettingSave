@@ -40,9 +40,17 @@ jobs:
           neovim: true
           version: stable
 
-      # nvim-treesitter(main)가 파서를 컴파일할 때 필요 (설치 스크립트와 동일)
+      # nvim-treesitter(main)가 파서를 컴파일할 때 필요.
+      # npm 패키지는 최신 npm이 install 스크립트(바이너리 다운로드)를 건너뛸 수 있어 릴리스 바이너리를 직접 받는다.
       - name: tree-sitter CLI 설치
-        run: npm install -g tree-sitter-cli@0.27.2
+        env:
+          TREE_SITTER_VERSION: v0.27.2
+        run: |
+          curl -fsSL "https://github.com/tree-sitter/tree-sitter/releases/download/${TREE_SITTER_VERSION}/tree-sitter-linux-x64.gz" \
+            | gunzip | sudo tee /usr/local/bin/tree-sitter > /dev/null
+          sudo chmod +x /usr/local/bin/tree-sitter
+          which -a tree-sitter
+          tree-sitter --version
 
       - name: 설정 링크
         run: |
