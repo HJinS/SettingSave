@@ -11,9 +11,9 @@
 # =  OLLAMA_HOST 를 외부 바인딩하고, Claude Code 가 요구하는 큰 컨텍스트   =
 # =  길이를 기본값으로 지정한다.                                           =
 # =                                                                        =
-# =  주의: Ollama API 에는 인증이 없다. 기본값 0.0.0.0 바인딩은 같은 LAN    =
-# =  에서도 접근 가능하므로, Meshnet 으로만 열려면 OLLAMA_BIND 에 Meshnet  =
-# =  IP 를 지정하거나 방화벽으로 11434 포트를 제한할 것.                   =
+# =  주의: Ollama API 에는 인증이 없다. 그래서 부팅 자동 시작은 끄고,      =
+# =  서빙은 ollama-up(ufw 로 11434 를 Meshnet 에서만 허용 후 시작) /       =
+# =  ollama-down(중지 + 규칙 해제) 으로만 한다 (ubuntu/.zshrc.ubuntu).     =
 # =                                                                        =
 # =  환경변수로 조정 가능:                                                 =
 # =    OLLAMA_BIND=<ip>:<port>   (기본 0.0.0.0:11434)                      =
@@ -60,13 +60,15 @@ Environment="OLLAMA_HOST=$OLLAMA_BIND"
 Environment="OLLAMA_CONTEXT_LENGTH=$OLLAMA_CTX"
 EOF
 systemctl daemon-reload
-systemctl enable ollama >/dev/null 2>&1
-systemctl restart ollama
-echo "  OLLAMA_HOST=$OLLAMA_BIND, OLLAMA_CONTEXT_LENGTH=$OLLAMA_CTX"
+# 부팅 시 자동 시작하지 않음: 방화벽 없이 외부 바인딩으로 뜨는 것을 막고,
+# 서빙은 ollama-up / ollama-down (ubuntu/.zshrc.ubuntu) 으로만 켜고 끈다.
+systemctl disable ollama >/dev/null 2>&1 || true
+echo "  OLLAMA_HOST=$OLLAMA_BIND, OLLAMA_CONTEXT_LENGTH=$OLLAMA_CTX, 부팅 자동 시작 해제"
 echo "[2/3] 완료"
 
-# 3. 서버 응답 확인
+# 3. 서버 응답 확인 (localhost 에서만 확인 후 다시 중지)
 echo "[3/3] 서버 응답 확인..."
+systemctl restart ollama
 for _ in $(seq 1 "$HEALTH_RETRIES"); do
     if curl -fsS "$HEALTH_URL" >/dev/null 2>&1; then
         echo "  응답 OK: $(curl -fsS "$HEALTH_URL")"
@@ -77,13 +79,15 @@ done
 if ! curl -fsS "$HEALTH_URL" >/dev/null 2>&1; then
     echo "  Warning: $HEALTH_URL 응답 없음. journalctl -u ollama 로 로그를 확인하세요."
 fi
+systemctl stop ollama
 echo "[3/3] 완료"
 
 echo ""
 echo "=========================================="
 echo "  Ollama 설치 완료!"
 echo "=========================================="
-echo "- 모델 받기: ollama pull gpt-oss:20b   (다른 모델은 ~/.zshrc.local 의 LLM_MODEL 로 지정)"
+echo "- 서빙 시작/종료: ollama-up / ollama-down  (ufw 로 11434 를 Meshnet 에서만 허용, 종료 시 해제)"
+echo "- 모델 받기: ollama-up 후 ollama pull gpt-oss:20b   (다른 모델은 ~/.zshrc.local 의 LLM_MODEL 로 지정)"
 echo "- GPU 사용 확인: ollama ps  (PROCESSOR 열이 GPU 인지 확인)"
 echo "- Mac 에서 접속: Mac ~/.zshrc.local 에 export OLLAMA_URL=http://<이 기기 Meshnet 호스트>:11434"
 echo ""

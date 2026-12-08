@@ -70,3 +70,41 @@ llm() {
     CLAUDE_CODE_ATTRIBUTION_HEADER=0 \
         claude --model "${LLM_MODEL:-gpt-oss:20b}" "$@"
 }
+
+# Ollama 서빙 on/off (Mac → Meshnet → 이 기기 요청용)
+# - ollama-up  : ufw로 11434를 Meshnet(nordlynx)에서만 허용한 뒤 ollama 서비스 시작
+# - ollama-down: ollama 서비스 중지 + 추가한 ufw 규칙 제거
+#                (ufw가 원래 꺼져 있었고 ollama-up이 켰다면 다시 끔)
+# ufw를 켜면 기본 정책(들어오는 연결 차단)이 다른 포트에도 적용된다.
+OLLAMA_MESH_IFACE=nordlynx
+OLLAMA_UFW_RULE=(allow in on "$OLLAMA_MESH_IFACE" to any port 11434 proto tcp)
+OLLAMA_UFW_MARKER="$HOME/.local/state/ollama-up-enabled-ufw"
+
+ollama-up() {
+    ip link show "$OLLAMA_MESH_IFACE" &>/dev/null ||
+        echo "Warning: $OLLAMA_MESH_IFACE 인터페이스 없음. nordvpn meshnet 상태를 확인하세요."
+
+    if ! sudo ufw status | grep -q '^Status: active'; then
+        # SSH 서버가 있으면 ufw 활성화로 원격 접속이 끊기지 않게 먼저 허용
+        dpkg -s openssh-server &>/dev/null && sudo ufw allow OpenSSH >/dev/null
+        sudo ufw --force enable >/dev/null || { echo "Error: ufw 활성화 실패"; return 1; }
+        mkdir -p "${OLLAMA_UFW_MARKER:h}" && touch "$OLLAMA_UFW_MARKER"
+        echo "ufw 활성화 (들어오는 연결 기본 차단)"
+    fi
+
+    sudo ufw "${OLLAMA_UFW_RULE[@]}" >/dev/null || { echo "Error: ufw 규칙 추가 실패"; return 1; }
+    sudo systemctl start ollama || { echo "Error: ollama 서비스 시작 실패 (journalctl -u ollama)"; return 1; }
+    echo "Ollama 서빙 시작: :11434 ($OLLAMA_MESH_IFACE 에서만 허용)"
+}
+
+ollama-down() {
+    sudo systemctl stop ollama || echo "Warning: ollama 서비스 중지 실패"
+    # 규칙이 이미 없으면 ufw가 오류를 내므로 무시한다
+    sudo ufw delete "${OLLAMA_UFW_RULE[@]}" &>/dev/null
+
+    if [[ -f $OLLAMA_UFW_MARKER ]]; then
+        sudo ufw disable >/dev/null && rm -f "$OLLAMA_UFW_MARKER" &&
+            echo "ufw 비활성화 (ollama-up 이전 상태로 복구)"
+    fi
+    echo "Ollama 서빙 종료: 서비스 중지, 11434 규칙 제거"
+}

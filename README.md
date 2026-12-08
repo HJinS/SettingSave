@@ -141,7 +141,8 @@ sudo bash ubuntu/initial-config.sh
 ## 🖥️ 터미널 · 도구
 
 - **zsh alias**: `k` / `kubectl` → kubecolor, `ktx` / `kns` → 컨텍스트 / 네임스페이스 전환, `sso` → `aws sso login`
-- **`llm`**: Ollama의 Anthropic 호환 API로 Claude Code를 로컬 모델로 실행합니다. Ubuntu에서 Ollama를 서빙하고(`sudo bash ubuntu/ollama-install.sh`), Mac은 NordVPN Meshnet으로 붙습니다. 주소(`OLLAMA_URL`, 기본 `http://localhost:11434`)와 모델(`LLM_MODEL`, 기본 `gpt-oss:20b`)은 커밋하지 않는 `~/.zshrc.local`에 둡니다.
+- **`llm`**: Ollama의 Anthropic 호환 API로 Claude Code를 로컬 모델로 실행합니다. Ubuntu에서 Ollama를 설치하고(`sudo bash ubuntu/ollama-install.sh`) `ollama-up` / `ollama-down`으로 서빙을 켜고 끄며, Mac은 NordVPN Meshnet으로 붙습니다. 주소(`OLLAMA_URL`, 기본 `http://localhost:11434`)와 모델(`LLM_MODEL`, 기본 `gpt-oss:20b`)은 커밋하지 않는 `~/.zshrc.local`에 둡니다.
+- **`ollama-up` / `ollama-down`** (Ubuntu): Ollama 서비스를 시작/중지하면서 ufw로 11434 포트를 Meshnet(`nordlynx`)에서만 허용/해제합니다. ufw가 꺼져 있었다면 `ollama-down`이 원래대로 다시 끕니다. Ollama는 부팅 시 자동 시작하지 않습니다.
 - **Git alias**: `git list-gone` / `git prune-gone`은 원격에서 지워진 로컬 브랜치를 보여주거나 정리합니다.
 - **Raycast**: 설치 스크립트가 `raycast.rayconfig` import 창까지 띄웁니다. 내보낼 때 정한 비밀번호가 필요합니다.
 
