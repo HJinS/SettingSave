@@ -67,8 +67,12 @@ export sdkman_auto_env=true
 export PATH="/Users/jin/.local/bin:$PATH"
 
 
+# 머신별 비공개 설정 (레포에 커밋하지 않음): LMSTUDIO_URL 등
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
+
 llm() {
-    export ANTHROPIC_BASE_URL=http://<lmstudio-host>:1234
+    : "${LMSTUDIO_URL:?~/.zshrc.local에 LMSTUDIO_URL을 설정하세요 (예: export LMSTUDIO_URL=http://<host>:1234)}"
+    export ANTHROPIC_BASE_URL=$LMSTUDIO_URL
     export ANTHROPIC_AUTH_TOKEN=$(security find-generic-password -a "$USER" -s "lmstudio-token" -w)
     export CLAUDE_CODE_ATTRIBUTION_HEADER=0
     claude --model google/gemma-4-26ba4b-qat

@@ -56,8 +56,12 @@ export sdkman_auto_env=true
 # Powerlevel10k 커스텀 프롬프트 로드
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
+# 머신별 비공개 설정 (레포에 커밋하지 않음): LMSTUDIO_URL 등
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
+
 llm() {
-    export ANTHROPIC_BASE_URL=http://<lmstudio-host>:1234
+    : "${LMSTUDIO_URL:?~/.zshrc.local에 LMSTUDIO_URL을 설정하세요 (예: export LMSTUDIO_URL=http://<host>:1234)}"
+    export ANTHROPIC_BASE_URL=$LMSTUDIO_URL
     export ANTHROPIC_AUTH_TOKEN=$(secret-tool lookup service lmstudio-token account "$USER")
     export CLAUDE_CODE_ATTRIBUTION_HEADER=0
     claude --model openai/gpt-oss-20b
