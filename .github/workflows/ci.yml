@@ -42,15 +42,19 @@ jobs:
 
       # nvim-treesitter(main)가 파서를 컴파일할 때 필요 (설치 스크립트와 동일)
       - name: tree-sitter CLI 설치
-        run: npm install -g tree-sitter-cli
+        run: npm install -g tree-sitter-cli@0.27.2
 
       - name: 설정 링크
         run: |
           mkdir -p ~/.config
           ln -s "$GITHUB_WORKSPACE" ~/.config/nvim
 
+      # +qa 로 바로 종료하면 백그라운드 파서 컴파일이 중간에 끊겨 임시 디렉터리가 남으므로 정리한다.
+      # 파서 설치 자체는 다음 스모크 테스트에서 끝까지 기다리며 검증한다.
       - name: 플러그인 설치
-        run: nvim --headless "+Lazy! sync" +qa
+        run: |
+          nvim --headless "+Lazy! sync" +qa
+          rm -rf ~/.cache/nvim/tree-sitter-* ~/.local/share/nvim/site/parser ~/.local/share/nvim/site/queries ~/.local/share/nvim/site/parser-info
 
       - name: 스모크 테스트 (주요 파일타입을 열어 에러 확인)
         run: nvim --headless -c "luafile .github/nvim-smoke.lua"

@@ -8,6 +8,8 @@
 
 local SAMPLE_EXTENSIONS = { "lua", "py", "kt", "java", "yaml", "md", "sh", "ts", "json" }
 local SETTLE_MS = 5000 -- lazy 로딩 · LSP 시작 · 비동기 콜백이 끝날 때까지 대기
+local PARSER_TIMEOUT_MS = 10 * 60 * 1000 -- 빈 환경에서 파서 전체 컴파일 대기 상한
+local POLL_MS = 1000
 
 -- CI 에는 Mason 으로 LSP 를 설치하지 않으므로, 설치 중단 · 미설치 관련 메시지는 무시
 local IGNORED_PATTERNS = {
@@ -42,13 +44,30 @@ for _, ext in ipairs(SAMPLE_EXTENSIONS) do
   if not ok then vim.api.nvim_echo({ { ("Error: sample.%s 열기 실패: %s"):format(ext, err) } }, true, {}) end
 end
 
-vim.defer_fn(function()
-  local errors = collect_errors()
-  if #errors > 0 then
-    io.stderr:write("Neovim 설정 에러 " .. #errors .. "건:\n" .. table.concat(errors, "\n") .. "\n")
-    vim.cmd("cquit 1")
-    return
-  end
-  io.stdout:write(("OK: %d개 파일타입에서 에러 없음\n"):format(#SAMPLE_EXTENSIONS))
-  vim.cmd("qall!")
-end, SETTLE_MS)
+-- lua/config/treesitter.lua 목록 중 아직 설치되지 않은 파서
+local function missing_parsers()
+  local ok, ts = pcall(require, "nvim-treesitter")
+  if not ok then return {} end
+  local installed = {}
+  for _, lang in ipairs(ts.get_installed()) do installed[lang] = true end
+  return vim.tbl_filter(function(lang) return not installed[lang] end, require("config.treesitter"))
+end
+
+-- 1) lazy 로딩 · LSP 시작 등이 자리 잡을 때까지 대기
+vim.wait(SETTLE_MS)
+-- 2) 백그라운드 파서 설치가 끝나거나 에러가 생길 때까지 대기
+local parsers_done = vim.wait(PARSER_TIMEOUT_MS, function()
+  return #missing_parsers() == 0 or #collect_errors() > 0
+end, POLL_MS)
+
+local errors = collect_errors()
+if not parsers_done then
+  table.insert(errors, "Treesitter 파서 설치 시간 초과: " .. table.concat(missing_parsers(), ", "))
+end
+if #errors > 0 then
+  io.stderr:write("Neovim 설정 에러 " .. #errors .. "건:\n" .. table.concat(errors, "\n") .. "\n")
+  vim.cmd("cquit 1")
+end
+io.stdout:write(("OK: %d개 파일타입 · Treesitter 파서 %d개, 에러 없음\n"):format(
+  #SAMPLE_EXTENSIONS, #require("config.treesitter")))
+vim.cmd("qall!")
