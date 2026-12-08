@@ -153,3 +153,7 @@ sudo bash ubuntu/initial-config.sh
 | Python import를 못 찾음 | 프로젝트에서 `uv sync`로 `.venv`를 만든 뒤 `:LspRestart` |
 | 키가 문서와 다르게 동작함 | `:verbose nmap <키>`로 실제 매핑과 정의 위치를 확인합니다. |
 | LSP · 플러그인 상태 점검 | `:checkhealth`, `:LspInfo`, `:Mason`, `:Lazy` |
+
+## 📄 라이선스
+
+[MIT](LICENSE). 자유롭게 가져다 쓰셔도 됩니다.
