@@ -16,7 +16,7 @@ macOS · Ubuntu 개발 환경을 한 번에 재현하는 개인 dotfiles 저장�
 | **터미널 · 셸** | Kitty · zsh (Oh My Zsh + Powerlevel10k) |
 | **Git** | lazygit · Diffview · gitsigns · git-conflict · `git list-gone` / `prune-gone` alias |
 | **Kubernetes** | kubectl (kubecolor) · krew (ctx, ns) · k9s (Catppuccin Latte) · kind |
-| **AI** | Claude Code · agy (Neovim 분할 터미널) · Ollama 로컬 LLM (`llm` 셸 함수, Mac → Meshnet → Ubuntu) |
+| **AI** | Claude Code · agy (Neovim 분할 터미널) · Codex CLI · Ollama 로컬 LLM (`llm` 셸 함수, Mac → Meshnet → Ubuntu) |
 | **macOS 앱** | Karabiner-Elements · Raycast · Obsidian · Docker · Orca |
 | **Ubuntu 전용** | keyd · Docker Engine · ROCm (AMD GPU) · Ollama · fcitx5 한글 입력 · GNOME 창 타일링 |
 

@@ -60,7 +60,7 @@ Neovim과 Kitty를 중심으로, Java · Kotlin · Python 백엔드 개발에 �
 - **디버깅:** nvim-dap + dap-ui. Python은 debugpy, Java는 java-debug-adapter / java-test(Mason)를 씁니다.
 - **테스트:** `<leader>tr` / `<leader>tf` / `<leader>ta`는 **Kotlin 전용**입니다. `gradlew test --tests ...`를 하단 터미널에서 실행하며, Kotest 중첩 구조에 맞춰 위쪽 줄에서 테스트 이름을 찾습니다.
 - **Kotlin 빌드:** `ftplugin/kotlin.lua`. 저장할 때 `compileKotlin`을 백그라운드로 실행하고, 결과를 errorformat으로 파싱해 quickfix에 넣습니다.
-- **AI:** Claude Code · agy CLI를 toggleterm 오른쪽 분할로 띄웁니다(`<leader>al` / `<leader>ag`). Avante와 CodeCompanion은 제거되었습니다.
+- **AI:** Claude Code · agy CLI를 toggleterm 오른쪽 분할로 띄웁니다(`<leader>al` / `<leader>ag`). Avante와 CodeCompanion은 제거되었습니다. Codex CLI는 설치 스크립트로만 설치하며(macOS: Homebrew cask, Ubuntu: npm) Neovim 단축키는 없습니다.
 
 ## 알려진 함정
 
