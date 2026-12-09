@@ -57,12 +57,17 @@ jobs:
           mkdir -p ~/.config
           ln -s "$GITHUB_WORKSPACE" ~/.config/nvim
 
-      # +qa 로 바로 종료하면 백그라운드 파서 컴파일이 중간에 끊겨 임시 디렉터리가 남으므로 정리한다.
-      # 파서 설치 자체는 다음 스모크 테스트에서 끝까지 기다리며 검증한다.
+      # Lazy sync 중 nvim-treesitter 가 파서 설치를 시작하는데, +qa 로 nvim 이 먼저 끝나도
+      # 자식 프로세스(curl, tree-sitter build)는 고아로 남아 계속 돈다. 이들이 쥔
+      # ~/.cache/tree-sitter/lock/*.lock 때문에 스모크 테스트의 같은 파서 빌드가 컴파일을 건너뛰고
+      # 기다렸다가, 아래 rm 으로 지워진 parser.so 를 열려다 "dlopen failed" 로 실패했다.
+      # 그래서 고아 프로세스가 끝날 때까지 기다린 뒤 결과물과 lock 을 정리한다.
+      # 파서 설치 자체는 다음 스모크 테스트에서 빈 상태부터 끝까지 기다리며 검증한다.
       - name: 플러그인 설치
         run: |
           nvim --headless "+Lazy! sync" +qa
-          rm -rf ~/.cache/nvim/tree-sitter-* ~/.local/share/nvim/site/parser ~/.local/share/nvim/site/queries ~/.local/share/nvim/site/parser-info
+          timeout 300 sh -c 'while pgrep -x "tree-sitter|curl" > /dev/null; do sleep 1; done'
+          rm -rf ~/.cache/nvim/tree-sitter-* ~/.cache/tree-sitter/lock ~/.local/share/nvim/site/parser ~/.local/share/nvim/site/queries ~/.local/share/nvim/site/parser-info
 
       - name: 스모크 테스트 (주요 파일타입을 열어 에러 확인)
         run: nvim --headless -c "luafile .github/nvim-smoke.lua"
