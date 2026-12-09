@@ -11,7 +11,7 @@ brew install ripgrep fd stylua lazygit tree-sitter tree-sitter-cli gh uv
 
 # 2. GUI 애플리케이션 설치
 brew install --cask kitty font-noto-nerd-font font-0xproto-nerd-font karabiner-elements raycast obsidian
-brew install --cask google-gemini claude claude-code docker antigravity-cli visual-studio-code stablyai/orca/orca
+brew install --cask google-gemini claude claude-code codex docker antigravity-cli visual-studio-code stablyai/orca/orca
 
 # 3. Oh My Zsh 설치
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
