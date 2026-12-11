@@ -275,6 +275,22 @@ else
     echo "  Orca 이미 설치됨, 스킵"
 fi
 
+echo "draw.io 설치..."
+if ! dpkg -s draw.io &>/dev/null; then
+    DRAWIO_VERSION=$(curl -sf https://api.github.com/repos/jgraph/drawio-desktop/releases/latest | grep '"tag_name"' | cut -d'"' -f4 | sed 's/^v//')
+    if [ -n "$DRAWIO_VERSION" ]; then
+        DRAWIO_DEB="/tmp/drawio-$(dpkg --print-architecture)-${DRAWIO_VERSION}.deb"
+        curl -fLo "$DRAWIO_DEB" "https://github.com/jgraph/drawio-desktop/releases/download/v${DRAWIO_VERSION}/$(basename "$DRAWIO_DEB")"
+        sudo apt-get install -y "$DRAWIO_DEB"
+        rm -f "$DRAWIO_DEB"
+        echo "  draw.io ${DRAWIO_VERSION} 설치 완료"
+    else
+        echo "  Warning: draw.io 버전을 가져오지 못했습니다. 수동 설치 필요."
+    fi
+else
+    echo "  draw.io 이미 설치됨, 스킵"
+fi
+
 # 14. kubectl krew 및 플러그인 설치
 echo "[14/22] kubectl krew 및 플러그인 설치..."
 if ! kubectl krew version &>/dev/null; then
