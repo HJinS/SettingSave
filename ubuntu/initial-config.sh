@@ -137,6 +137,7 @@ mkdir -p ~/.config/nvim/ftplugin
 
 ln -sf "$REPO_DIR/init.lua" ~/.config/nvim/init.lua
 ln -sf "$REPO_DIR/lua" ~/.config/nvim/lua
+ln -sf "$REPO_DIR/lazy-lock.json" ~/.config/nvim/lazy-lock.json
 ln -sf "$REPO_DIR/ftplugin/java.lua" ~/.config/nvim/ftplugin/java.lua
 ln -sf "$REPO_DIR/ftplugin/kotlin.lua" ~/.config/nvim/ftplugin/kotlin.lua
 echo "[7/22] 완료"
@@ -296,7 +297,7 @@ echo "[14/22] 완료"
 
 # 15. Neovim 플러그인 (LSP 서버는 mason-lspconfig가 nvim 시작 시 자동 설치)
 echo "[15/22] Neovim 플러그인 설치..."
-sudo -u "$SUDO_USER" HOME="$HOME" nvim --headless +"Lazy! sync" \
+sudo -u "$SUDO_USER" HOME="$HOME" nvim --headless +"Lazy! restore" \
     +"MasonInstall java-debug-adapter java-test" \
     +qa
 echo "[15/22] 완료"
