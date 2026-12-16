@@ -10,7 +10,7 @@ brew install git zsh neovim awscli kubectl kubecolor k9s vim nvm fzf krew openss
 brew install ripgrep fd stylua lazygit tree-sitter tree-sitter-cli gh uv
 
 # 2. GUI 애플리케이션 설치
-brew install --cask kitty font-noto-nerd-font font-0xproto-nerd-font font-d2coding-nerd-font karabiner-elements raycast obsidian
+brew install --cask kitty font-noto-nerd-font font-0xproto-nerd-font font-d2coding-nerd-font karabiner-elements raycast obsidian drawio
 brew install --cask google-gemini claude claude-code codex docker antigravity-cli visual-studio-code stablyai/orca/orca
 
 # 3. Oh My Zsh 설치
@@ -45,6 +45,7 @@ mkdir -p ~/.config/nvim/ftplugin
 
 ln -sf "$(pwd)/init.lua" ~/.config/nvim/init.lua
 ln -sf "$(pwd)/lua" ~/.config/nvim/lua
+ln -sf "$(pwd)/lazy-lock.json" ~/.config/nvim/lazy-lock.json
 ln -sf "$(pwd)/ftplugin/java.lua" ~/.config/nvim/ftplugin/java.lua
 ln -sf "$(pwd)/ftplugin/kotlin.lua" ~/.config/nvim/ftplugin/kotlin.lua
 
@@ -72,7 +73,7 @@ done
 # 9. Neovim 플러그인 설치 (Headless)
 # LSP 서버는 mason-lspconfig ensure_installed가 nvim 시작 시 자동 설치 (lua/plugins/coding.lua)
 echo "Setting up Neovim plugins..."
-nvim --headless +"Lazy! sync" \
+nvim --headless +"Lazy! restore" \
     +"MasonInstall java-debug-adapter java-test" \
     +qa
 
