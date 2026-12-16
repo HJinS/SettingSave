@@ -115,6 +115,6 @@ _G.SetTab = function(size)
 end
 
 -- GUI 폰트 설정 (Neovim GVim/Neovide용)
-opt.guifont = "D2KodingLigature Nerd Font:h12"
+opt.guifont = "D2KodingLigature Nerd Font Mono:h13"
 -- GUI 줄 간격 (터미널 nvim은 kitty의 modify_font cell_height를 따름)
 opt.linespace = 4

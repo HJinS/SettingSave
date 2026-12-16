@@ -125,6 +125,8 @@ return {
     keys = {
       { "<leader>n",  function() Snacks.notifier.show_history() end, desc = "Notification History" },
       { "<leader>un", function() Snacks.notifier.hide() end, desc = "Dismiss All Notifications" },
+      -- Zen: 현재 버퍼만 가운데 120칸 폭으로 띄워 긴 문서를 읽기 쉽게 (다시 누르면 원래대로)
+      { "<leader>z",  function() Snacks.zen() end, desc = "Zen 모드 토글" },
     },
   },
 
@@ -270,6 +272,8 @@ return {
       file_types = { "markdown", "mdx" },
       -- 인라인 코드: 회색 배경 상자 대신 글자색만 (한글 문장 사이 상자가 많으면 문장이 끊겨 보임)
       code = { highlight_inline = "@markup.raw.markdown_inline" },
+      -- 표: 본문 행 사이에도 가로선을 그려 행 구분 (긴 셀이 여러 줄로 감길 때 특히 필요)
+      pipe_table = { grid = true },
     },
     ft = { "markdown", "mdx" },
   },
