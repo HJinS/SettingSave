@@ -43,7 +43,7 @@ Neovim과 Kitty를 중심으로, Java · Kotlin · Python 백엔드 개발에 �
 
 ## Neovim 구성 (현재 기준)
 
-- **플러그인 관리:** lazy.nvim. 시작할 때 업데이트를 확인합니다(`checker`). 플러그인 버전은 `lazy-lock.json`으로 고정해 커밋합니다. `:Lazy update` 후 이 파일이 바뀌면 함께 커밋하고, 문제가 생기면 이전 파일로 되돌린 뒤 `:Lazy restore`로 복구합니다.
+- **플러그인 관리:** lazy.nvim. 시작할 때 업데이트를 확인합니다(`checker`). 플러그인 버전은 `lazy-lock.json`으로 고정해 커밋합니다. 설치 스크립트가 `~/.config/nvim/lazy-lock.json`을 저장소 파일로 링크하므로 lazy.nvim이 lock을 갱신하면 곧바로 저장소 diff로 보입니다. `:Lazy update` 후 이 파일이 바뀌면 함께 커밋하고, 문제가 생기면 이전 파일로 되돌린 뒤 `:Lazy restore`로 복구합니다.
 - **Treesitter:** nvim-treesitter `main` 브랜치(rewrite). 파서는 `install()`로 설치하고, 하이라이트는 `FileType`에서 `vim.treesitter.start()`로 켭니다. 예전 `ensure_installed` / `highlight` 옵션은 rewrite에서 무시되니 쓰지 않습니다. 파서 컴파일에는 tree-sitter CLI가 필요합니다.
 - **LSP:** Neovim 0.11+ 내장 API(`vim.lsp.config`) + nvim-lspconfig + Mason / mason-lspconfig.
   - 자동 설치: `jdtls`, `pyright`, `ruff`, `jsonls`, `yamlls`, `html`, `cssls`, `ts_ls`, `marksman`
@@ -70,7 +70,7 @@ Neovim과 Kitty를 중심으로, Java · Kotlin · Python 백엔드 개발에 �
 
 - **CI (GitHub Actions, PR마다 실행):** shellcheck(`-S warning`) · zsh 문법 검사, 그리고 빈 환경에서 플러그인 설치 후 `.github/nvim-smoke.lua`로 주요 파일타입을 열어 에러가 없는지 확인합니다. 로컬에서도 `nvim --headless -c "luafile .github/nvim-smoke.lua"`로 같은 검사를 돌릴 수 있습니다.
 - **실제로 적용된 키맵 확인:** `nvim --headless -c 'redir! > /tmp/maps.txt' -c 'silent verbose nmap <키>' -c 'redir END' -c 'qa!'`
-- **플러그인 동기화:** `nvim --headless "+Lazy! sync" +qa`
+- **플러그인 동기화:** lock 버전으로 설치 `nvim --headless "+Lazy! restore" +qa`, 최신으로 올리기 `:Lazy update` (lock 변경분 커밋)
 - **셸 스크립트 검사:** `git ls-files -z '*.sh' | xargs -0 shellcheck -S warning` (CI와 동일), 간단히는 `bash -n initial-config.sh ubuntu/initial-config.sh`
 - **상태 점검:** Neovim 안에서 `:checkhealth`, `:LspInfo`, `:Mason`
 
