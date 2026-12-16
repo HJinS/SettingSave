@@ -82,13 +82,16 @@ curl -Lo /tmp/NotoSansMNerdFont.zip \
     "https://github.com/ryanoasis/nerd-fonts/releases/download/${NERD_FONTS_VERSION}/Noto.zip"
 curl -Lo /tmp/0xProtoNerdFont.zip \
     "https://github.com/ryanoasis/nerd-fonts/releases/download/${NERD_FONTS_VERSION}/0xProto.zip"
+curl -Lo /tmp/D2CodingNerdFont.zip \
+    "https://github.com/ryanoasis/nerd-fonts/releases/download/${NERD_FONTS_VERSION}/D2Coding.zip"
 
 unzip -o /tmp/NotoSansMNerdFont.zip -d "$FONT_DIR/NotoSansM"
 unzip -o /tmp/0xProtoNerdFont.zip -d "$FONT_DIR/0xProto"
+unzip -o /tmp/D2CodingNerdFont.zip -d "$FONT_DIR/D2Coding"
 sudo -u "$SUDO_USER" HOME="$HOME" fc-cache -fv
 echo "[3/22] 완료"
-echo "  설치된 Noto Nerd Font 이름 (kitty font_family에 사용):"
-fc-list | grep -i "noto" | grep -i "nerd" | awk -F: '{print "    " $2}' | sort -u
+echo "  설치된 D2Coding Nerd Font 이름 (kitty font_family에 사용):"
+fc-list | grep -i "koding" | grep -i "nerd" | awk -F: '{print "    " $2}' | sort -u
 
 # 4. Oh My Zsh 설치
 echo "[4/22] Oh My Zsh 설치..."

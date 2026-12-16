@@ -96,6 +96,17 @@ end
 vim.filetype.add({ extension = { mdx = "mdx" } })
 vim.treesitter.language.register("markdown", "mdx")
 
+-- Markdown은 긴 문장이 많으므로 화면 폭에서 줄바꿈 (단어 단위, 들여쓰기 유지)
+vim.api.nvim_create_autocmd("FileType", {
+    group = vim.api.nvim_create_augroup("MarkdownWrap", { clear = true }),
+    pattern = { "markdown", "mdx" },
+    callback = function()
+        vim.opt_local.wrap = true
+        vim.opt_local.linebreak = true
+        vim.opt_local.breakindent = true
+    end,
+})
+
 -- 탭 사이즈 변경 함수 (기존 SetTab)
 _G.SetTab = function(size)
     vim.opt.shiftwidth = size
@@ -104,6 +115,6 @@ _G.SetTab = function(size)
 end
 
 -- GUI 폰트 설정 (Neovim GVim/Neovide용)
-opt.guifont = "NotoSansM Nerd Font:h12"
+opt.guifont = "D2KodingLigature Nerd Font:h12"
 -- GUI 줄 간격 (터미널 nvim은 kitty의 modify_font cell_height를 따름)
 opt.linespace = 4

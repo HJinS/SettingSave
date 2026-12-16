@@ -266,7 +266,11 @@ return {
   {
     "MeanderingProgrammer/render-markdown.nvim",
     dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
-    opts = { file_types = { "markdown", "mdx" } },
+    opts = {
+      file_types = { "markdown", "mdx" },
+      -- 인라인 코드: 회색 배경 상자 대신 글자색만 (한글 문장 사이 상자가 많으면 문장이 끊겨 보임)
+      code = { highlight_inline = "@markup.raw.markdown_inline" },
+    },
     ft = { "markdown", "mdx" },
   },
 
