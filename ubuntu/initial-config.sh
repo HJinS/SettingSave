@@ -275,6 +275,30 @@ else
     echo "  Orca 이미 설치됨, 스킵"
 fi
 
+echo "draw.io 설치..."
+if ! dpkg -s draw.io &>/dev/null; then
+    DRAWIO_VERSION=$(curl -sf https://api.github.com/repos/jgraph/drawio-desktop/releases/latest | grep '"tag_name"' | cut -d'"' -f4 | sed 's/^v//')
+    if [[ "$DRAWIO_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        # root 로 설치하므로 예측 가능한 /tmp 경로 대신 전용 임시 디렉터리에 받고, 릴리스의 SHA256 으로 검증
+        DRAWIO_URL="https://github.com/jgraph/drawio-desktop/releases/download/v${DRAWIO_VERSION}"
+        DRAWIO_FILE="drawio-$(dpkg --print-architecture)-${DRAWIO_VERSION}.deb"
+        DRAWIO_TMP=$(mktemp -d)
+        if curl -fLo "$DRAWIO_TMP/$DRAWIO_FILE" "$DRAWIO_URL/$DRAWIO_FILE" \
+            && curl -fsSL "$DRAWIO_URL/Files-SHA256-Hashes.txt" | grep " ${DRAWIO_FILE}\$" > "$DRAWIO_TMP/SHA256SUMS" \
+            && (cd "$DRAWIO_TMP" && sha256sum -c SHA256SUMS); then
+            sudo apt-get install -y "$DRAWIO_TMP/$DRAWIO_FILE"
+            echo "  draw.io ${DRAWIO_VERSION} 설치 완료"
+        else
+            echo "  Warning: draw.io 다운로드 또는 SHA256 검증 실패. 수동 설치 필요."
+        fi
+        rm -rf "$DRAWIO_TMP"
+    else
+        echo "  Warning: draw.io 버전을 가져오지 못했습니다. 수동 설치 필요."
+    fi
+else
+    echo "  draw.io 이미 설치됨, 스킵"
+fi
+
 # 14. kubectl krew 및 플러그인 설치
 echo "[14/22] kubectl krew 및 플러그인 설치..."
 if ! kubectl krew version &>/dev/null; then
