@@ -14,6 +14,7 @@
 - [빌드 · 테스트 · 디버깅](#빌드--테스트--디버깅)
 - [Git](#git)
 - [터미널 · AI](#터미널--ai)
+- [Markdown](#markdown)
 - [기타](#기타)
 - [사용자 명령](#사용자-명령)
 
@@ -156,6 +157,17 @@ LSP가 붙은 버퍼에서만 동작합니다.
 | `<leader>aL` | Claude Code 이전 대화 이어서 (`claude -c`) |
 | `<leader>ag` | agy 오른쪽 터미널 토글 (세션 유지) |
 | `<leader>aG` | agy 이전 대화 이어서 (`agy -c`) |
+
+## Markdown
+
+Markdown 버퍼에서만 동작합니다. 문서를 다른 모니터에 띄워 두고 코드와 나란히 볼 때 씁니다.
+
+| 키 | 동작 |
+| --- | --- |
+| `<leader>mo` | 현재 파일을 새 kitty 창의 nvim으로 옮김 (이쪽 버퍼는 닫힘). 새 창에서는 kotlin-lsp · jdtls를 켜지 않아 코드 창과 충돌하지 않음 |
+| `<leader>mp` | 브라우저 미리보기 켜기 / 끄기. 편집 내용과 커서 위치를 따라가고, 다른 Markdown 버퍼로 옮기면 그 파일을 보여줌 |
+
+> `<leader>mo`는 kitty 원격 제어(`allow_remote_control`, `listen_on`)를 씁니다. `kitty.conf`를 바꾼 뒤에는 kitty를 완전히 종료했다가 다시 켜야 합니다.
 
 ## 기타
 

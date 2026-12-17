@@ -143,3 +143,17 @@ keymap("n", "<leader>df", function()
         end,
     })
 end, { desc = "Compare current file with..." })
+
+-- Markdown: 문서를 다른 모니터에 띄우기 (버퍼 로컬)
+--   <leader>mo  현재 파일을 새 kitty 창의 nvim으로 옮김 (config/doc_window.lua)
+--   <leader>mp  브라우저 미리보기 켜기/끄기 (markdown-preview.nvim)
+vim.api.nvim_create_autocmd("FileType", {
+    group = vim.api.nvim_create_augroup("MarkdownDocWindow", { clear = true }),
+    pattern = "markdown",
+    callback = function(args)
+        keymap("n", "<leader>mo", function() require("config.doc_window").move_current_buffer() end,
+            { buffer = args.buf, desc = "Markdown: 새 kitty 창으로 옮기기" })
+        keymap("n", "<leader>mp", "<cmd>MarkdownPreviewToggle<CR>",
+            { buffer = args.buf, desc = "Markdown: 브라우저 미리보기 토글" })
+    end,
+})

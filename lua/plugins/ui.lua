@@ -278,6 +278,25 @@ return {
     ft = { "markdown", "mdx" },
   },
 
+  -- Markdown 브라우저 미리보기 (편집하는 대로 반영되고 커서 위치를 따라 스크롤)
+  -- 미리보기 창을 다른 모니터에 띄워 두고 nvim에서는 편집만 하는 용도
+  {
+    "iamcco/markdown-preview.nvim",
+    cmd = { "MarkdownPreview", "MarkdownPreviewStop", "MarkdownPreviewToggle" },
+    ft = { "markdown" },
+    -- 플러그인 GitHub 릴리스의 미리 빌드된 바이너리를 받아 설치 (node 불필요).
+    -- 플러그인 함수 mkdp#util#install 은 터미널 창을 띄워 비동기로 돌아 headless 설치에서 실패하므로 스크립트를 직접 실행한다.
+    build = "cd app && ./install.sh",
+    init = function()
+      vim.g.mkdp_filetypes = { "markdown" }
+      -- 브라우저 탭 하나를 계속 재사용하고, 다른 Markdown 버퍼로 옮기면 그 파일을 보여준다
+      vim.g.mkdp_combine_preview = 1
+      vim.g.mkdp_combine_preview_auto_refresh = 1
+      -- 코드 버퍼로 옮겨도 미리보기 창을 닫지 않는다 (다른 모니터에 띄워 두기 위함)
+      vim.g.mkdp_auto_close = 0
+    end,
+  },
+
   -- Nvim-Colorizer (코드 내 색상 시각화) - CSS/HTML 파일에서만 활성화
   {
     "NvChad/nvim-colorizer.lua",

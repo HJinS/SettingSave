@@ -181,12 +181,19 @@ return {
 
       -- Mason: 서버 설치 + 자동 활성화
       require("mason").setup()
+      -- 문서 전용 창(<leader>mo로 띄운 nvim)에서는 kotlin-lsp · jdtls를 켜지 않는다.
+      -- 코드 창의 서버와 같은 프로젝트 인덱스를 잡으려다 lock 충돌로 실패하기 때문 (config/doc_window.lua)
+      local automatic_enable = true
+      if require("config.doc_window").is_doc_window() then
+        automatic_enable = { exclude = { "kotlin_lsp", "jdtls" } }
+      end
       require("mason-lspconfig").setup({
         ensure_installed = {
           "jdtls",
           "pyright", "ruff", "jsonls", "yamlls", "html", "cssls", "ts_ls",
           "marksman",
         },
+        automatic_enable = automatic_enable,
       })
     end,
   },
