@@ -1,7 +1,7 @@
 # 🛠️ SettingSave
 
 macOS · Ubuntu 개발 환경을 한 번에 재현하는 개인 dotfiles 저장소입니다.
-**Neovim + Kitty**를 중심으로 **Java · Kotlin · Python** 백엔드 개발에 맞춰져 있습니다.
+**Neovim + Kitty**를 중심으로 **Java · Kotlin · Python** 백엔드 개발에 맞춰져 있고, **Rust**도 지원합니다.
 
 - 📖 [전체 단축키 목록](docs/KEYMAPS.md)
 - 🤖 [AI 에이전트용 작업 규칙](AGENTS.md)
@@ -15,6 +15,7 @@ macOS · Ubuntu 개발 환경을 한 번에 재현하는 개인 dotfiles 저장�
 | **에디터** | Neovim (lazy.nvim) · 내장 LSP + Mason · blink.cmp · conform.nvim · nvim-dap · Treesitter |
 | **터미널 · 셸** | Kitty · zsh (Oh My Zsh + Powerlevel10k) |
 | **Git** | lazygit · Diffview · gitsigns · git-conflict · `git list-gone` / `prune-gone` alias |
+| **Rust** | rustup (stable) · rustfmt · clippy · rust-analyzer · rust-src · cargo-nextest · cargo-edit |
 | **Kubernetes** | kubectl (kubecolor) · krew (ctx, ns) · k9s (Catppuccin Latte) · kind |
 | **AI** | Claude Code · agy (Neovim 분할 터미널) · Codex CLI · Ollama 로컬 LLM (`llm` 셸 함수, Mac → Meshnet → Ubuntu) |
 | **macOS 앱** | Karabiner-Elements · Raycast · Obsidian · draw.io · Docker · Orca |
@@ -50,6 +51,7 @@ sudo bash ubuntu/initial-config.sh
 ├── ftplugin/                # Java · Kotlin 전용 설정 (Gradle 빌드 ↔ quickfix)
 ├── docs/KEYMAPS.md          # 전체 단축키 목록
 ├── initial-config.sh        # macOS 설치
+├── setup-rust.sh            # Rust 툴체인 · cargo 도구 (macOS · Ubuntu 공통)
 ├── ubuntu/                  # Ubuntu 설치 · 드라이버 · 리눅스용 설정
 ├── kitty.conf  .zshrc  lazygit.yml  k9s/  karabiner.json  raycast.rayconfig
 └── backup/                  # 예전 설정 보관 (사용 안 함)
@@ -136,6 +138,7 @@ sudo bash ubuntu/initial-config.sh
 | **Kotlin** | JetBrains kotlin-lsp (시작 시 자동 업데이트) | ktfmt / ktlint / LSP 중 프로젝트 설정에 맞춰 선택 | 저장 시 `compileKotlin` → quickfix, Kotest 실행 |
 | **Java** | jdtls (JDK 25 · 21) | LSP | java-debug-adapter, java-test |
 | **Python** | pyright + ruff | ruff 또는 black · isort (프로젝트 `.venv` 우선) | `.venv` 자동 인식, debugpy |
+| **Rust** | rust-analyzer (rustup 컴포넌트, 검사는 clippy) | rustfmt | `cargo nextest run`, `cargo upgrade` |
 | **YAML** | yamlls | prettierd | Kubernetes 매니페스트 스키마 자동 연결 |
 | **JS · TS · JSON · HTML · CSS · Markdown** | ts_ls, jsonls, html, cssls, marksman | prettierd | MDX 지원 |
 

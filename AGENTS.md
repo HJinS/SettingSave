@@ -7,7 +7,7 @@ AI 에이전트(Claude Code, agy, Codex 등)가 이 저장소에서 작업할 �
 ## 저장소 개요
 
 macOS와 Ubuntu 개발 환경을 재현하기 위한 개인 dotfiles 저장소입니다.
-Neovim과 Kitty를 중심으로, Java · Kotlin · Python 백엔드 개발에 맞춰져 있습니다.
+Neovim과 Kitty를 중심으로, Java · Kotlin · Python 백엔드 개발에 맞춰져 있고 Rust도 지원합니다.
 
 설치 스크립트는 도구를 설치한 뒤 저장소 파일을 `~/.config/...`로 **심볼릭 링크**합니다.
 저장소 파일을 고치면 실제 환경에 바로 반영되므로, 수정은 곧 라이브 환경 변경입니다.
@@ -18,6 +18,7 @@ Neovim과 Kitty를 중심으로, Java · Kotlin · Python 백엔드 개발에 �
 | `lua/plugins/` | 플러그인 정의. `coding.lua`(LSP·자동완성·DAP·포맷), `editor.lua`(편집·탐색·Git·터미널), `ui.lua`, `nvim-tree.lua` |
 | `ftplugin/` | Java · Kotlin 파일 전용 설정 (Kotlin Gradle 빌드와 quickfix 연동) |
 | `initial-config.sh` | macOS 설치 스크립트 (저장소 루트에서 실행) |
+| `setup-rust.sh`, `setup-git-aliases.sh` | macOS · Ubuntu 설치 스크립트가 함께 호출하는 공통 설치 (Rust 툴체인 · cargo 도구, Git alias) |
 | `ubuntu/` | Ubuntu 설치 스크립트(`sudo bash ubuntu/initial-config.sh`)와 Docker · ROCm · Ollama 설치, keyd, Linux용 kitty · zsh 설정 |
 | `kitty.conf`, `.zshrc`, `lazygit.yml`, `k9s/`, `karabiner.json`, `raycast.rayconfig`, `obsidian-font-setting.css` | 터미널 · 셸 · 도구 설정 |
 | `backup/` | 예전 설정 보관용 (init.vim, tmux, alacritty). 현재 사용하지 않으므로 수정하지 않습니다. |
@@ -30,7 +31,7 @@ Neovim과 Kitty를 중심으로, Java · Kotlin · Python 백엔드 개발에 �
 4. 단축키를 추가 · 변경 · 삭제하면 `docs/KEYMAPS.md`(전체 목록)를 함께 고칩니다.
    매일 쓰는 핵심 단축키라면 `README.md`의 "자주 쓰는 단축키"도 반영합니다.
 5. 설치가 필요한 도구를 추가하거나 빼면 `initial-config.sh`와 `ubuntu/initial-config.sh`를 **둘 다** 반영합니다.
-   Ubuntu 스크립트는 `[n/22]` 형태로 단계 번호를 출력하므로 단계를 추가하거나 빼면 번호도 맞춥니다.
+   Ubuntu 스크립트는 `[n/23]` 형태로 단계 번호를 출력하므로 단계를 추가하거나 빼면 번호도 맞춥니다.
 6. Neovim을 종료할 때 터미널 · LSP · 임시 버퍼 같은 리소스가 남지 않게 합니다.
 7. 구성이 바뀌어 이 문서 내용과 달라지면 `AGENTS.md`도 함께 고칩니다.
 
@@ -49,18 +50,21 @@ Neovim과 Kitty를 중심으로, Java · Kotlin · Python 백엔드 개발에 �
   - 자동 설치: `jdtls`, `pyright`, `ruff`, `jsonls`, `yamlls`, `html`, `cssls`, `ts_ls`, `marksman`
   - Kotlin: JetBrains **kotlin-lsp** (`mason/bin/intellij-server --stdio`). EAP 빌드라 2~3주마다 만료되므로, Mason 레지스트리의 최신 버전과 다르면 시작할 때 자동으로 업데이트합니다.
   - Java: jdtls. 런타임은 SDKMAN의 JDK 25(기본)와 JDK 21입니다.
+  - Rust: rust-analyzer는 Mason이 아니라 rustup 컴포넌트로 설치합니다(`setup-rust.sh`). 툴체인과 버전을 맞추기 위해서이며, mason-lspconfig 자동 활성화 대상이 아니므로 `coding.lua`에서 실행 파일이 있을 때 `vim.lsp.enable`로 직접 켭니다. 검사 명령은 `clippy`입니다.
   - Python: pyright가 프로젝트 위쪽의 `.venv`를 찾아 씁니다. uv 프로젝트인데 `.venv`가 없으면 `uv sync`를 안내합니다. hover는 pyright만 담당하고 ruff는 끕니다.
   - YAML: 경로 패턴이나 `apiVersion` / `kind` 내용으로 Kubernetes 스키마를 붙입니다. Helm `templates/`는 제외합니다.
   - LSP 단축키는 `coding.lua`의 `LspAttach`에서 버퍼 로컬로 설정합니다.
 - **자동완성:** blink.cmp + LuaSnip(friendly-snippets). `<CR>`로 확정합니다.
 - **포맷팅:** conform.nvim. 저장할 때 자동 실행하지만 **Kotlin은 제외**합니다. 수동 실행은 `<leader>f`입니다.
   - `lua/config/format_detect.lua`가 프로젝트 설정 파일을 보고 포매터를 고릅니다.
+  - Rust: rustfmt (Cargo.toml의 edition과 프로젝트 `rustfmt.toml`을 따름).
   - Python: ruff 설정이 있으면 ruff, black · isort 설정이 있으면 isort와 black, 둘 다 없으면 ruff. 프로젝트 `.venv/bin`의 실행 파일을 우선 씁니다.
   - Kotlin: ktfmt를 쓰면 ktfmt, ktlint를 쓰면 ktlint, 둘 다 아니면 LSP 포맷.
 - **디버깅:** nvim-dap + dap-ui. Python은 debugpy, Java는 java-debug-adapter / java-test(Mason)를 씁니다.
 - **테스트:** `<leader>tr` / `<leader>tf` / `<leader>ta`는 **Kotlin 전용**입니다. `gradlew test --tests ...`를 하단 터미널에서 실행하며, Kotest 중첩 구조에 맞춰 위쪽 줄에서 테스트 이름을 찾습니다.
 - **Kotlin 빌드:** `ftplugin/kotlin.lua`. 저장할 때 `compileKotlin`을 백그라운드로 실행하고, 결과를 errorformat으로 파싱해 quickfix에 넣습니다.
 - **Markdown:** render-markdown으로 버퍼 안에서 렌더링하고, markdown-preview.nvim으로 브라우저 미리보기를 띄웁니다(`<leader>mp`). `<leader>mo`는 현재 Markdown 파일을 kitty 원격 제어로 새 kitty 창의 nvim에 옮깁니다(`lua/config/doc_window.lua`). 이 nvim은 `NVIM_DOC_WINDOW=1`로 실행되고, `coding.lua`가 이 값을 보면 kotlin-lsp · jdtls를 자동 활성화에서 뺍니다. 같은 프로젝트에 kotlin-lsp가 두 개 뜨면 프로젝트 인덱스 DB lock 충돌로 두 번째 서버가 실패하기 때문입니다.
+- **Rust 툴체인:** `setup-rust.sh`가 rustup(stable)과 `rustfmt` · `clippy` · `rust-analyzer` · `rust-src`, cargo 도구(`cargo-nextest`, `cargo-edit`)를 설치합니다. 셸 설정은 저장소가 관리하므로 rustup을 `--no-modify-path`로 설치하고, PATH는 `.zshrc` / `ubuntu/.zshrc.ubuntu`가 `~/.cargo/env`를 source해 잡습니다. macOS는 VS Code용 `rust-lang.rust-analyzer` · `vadimcn.vscode-lldb` 확장도 설치합니다.
 - **AI:** Claude Code · agy CLI를 toggleterm 오른쪽 분할로 띄웁니다(`<leader>al` / `<leader>ag`). Avante와 CodeCompanion은 제거되었습니다. Codex CLI는 설치 스크립트로만 설치하며(macOS: Homebrew cask, Ubuntu: npm) Neovim 단축키는 없습니다.
 
 ## 알려진 함정
