@@ -70,17 +70,20 @@ for JAVA_ID in 21.0.11-oracle 25.0.3-oracle; do
     sdk install java "$JAVA_ID" || echo "Java $JAVA_ID already installed or failed to install."
 done
 
-# 9. Neovim 플러그인 설치 (Headless)
+# 9. Rust (rustup stable + rustfmt · clippy · rust-analyzer · rust-src, cargo-nextest · cargo-edit)
+bash "$(pwd)/setup-rust.sh"
+
+# 10. Neovim 플러그인 설치 (Headless)
 # LSP 서버는 mason-lspconfig ensure_installed가 nvim 시작 시 자동 설치 (lua/plugins/coding.lua)
 echo "Setting up Neovim plugins..."
 nvim --headless +"Lazy! restore" \
     +"MasonInstall java-debug-adapter java-test" \
     +qa
 
-# 10. 마무리
+# 11. 마무리
 kubectl krew install ctx ns
 
-# 11. Raycast 설정 가져오기 (창 관리/클립보드 히스토리 등)
+# 12. Raycast 설정 가져오기 (창 관리/클립보드 히스토리 등)
 # Raycast 설정은 CLI로 적용할 수 없어서, 저장소에 raycast.rayconfig(Raycast > Settings > Advanced > Export)가
 # 있으면 열어서 Import 창까지만 띄운다. (export 시 정한 비밀번호 입력 필요)
 if [ -f "$(pwd)/raycast.rayconfig" ]; then
@@ -88,7 +91,7 @@ if [ -f "$(pwd)/raycast.rayconfig" ]; then
     open "$(pwd)/raycast.rayconfig"
 fi
 
-# 12. ECC (Claude Code 플러그인, 글로벌 설치 + standard 훅) 및 rules(common/java/kotlin/python)
+# 13. ECC (Claude Code 플러그인, 글로벌 설치 + standard 훅) 및 rules(common/java/kotlin/python)
 ECC_VERSION=2.2.3
 echo "Installing ECC ${ECC_VERSION}..."
 npx -y ecc-universal@${ECC_VERSION} setup --mode claude-plugin --scope user --hooks standard --yes
@@ -99,8 +102,12 @@ git clone -q --depth 1 --branch v${ECC_VERSION} https://github.com/affaan-m/ECC.
 }
 rm -rf "$ECC_SRC"
 
-# 13. Git alias 설정 (list-gone / prune-gone)
+# 14. Git alias 설정 (list-gone / prune-gone)
 bash "$(pwd)/setup-git-aliases.sh"
+
+# 15. VS Code Rust 확장 (rust-analyzer). 디버거 확장 vadimcn.vscode-lldb와 함께 설치
+code --install-extension rust-lang.rust-analyzer
+code --install-extension vadimcn.vscode-lldb
 
 echo "Setup complete! JDK 25 (default) + 21 installed for jdtls. Please restart your terminal."
 
