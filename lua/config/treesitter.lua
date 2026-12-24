@@ -6,5 +6,5 @@
 return {
   "java", "python", "kotlin", "javascript", "typescript", "lua", "vim",
   "vimdoc", "query", "html", "css", "json", "yaml", "bash", "markdown",
-  "markdown_inline", "c", "cpp",
+  "markdown_inline", "c", "cpp", "rust", "toml",
 }

@@ -40,6 +40,9 @@ export PYTHONUNBUFFERED=true
 export TFENV_ARCH=arm64
 source <(kubectl completion zsh)
 
+# Rust (rustup · cargo): setup-rust.sh가 --no-modify-path로 설치하므로 PATH는 여기서 잡는다
+[[ -f "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
+
 # 별칭(Alias) 설정
 alias sso='aws sso login'
 alias awsp="source _awsp"
