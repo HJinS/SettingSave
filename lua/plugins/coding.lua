@@ -179,6 +179,20 @@ return {
         },
       })
 
+      -- Rust: rust-analyzer는 Mason이 아니라 rustup 컴포넌트(setup-rust.sh)로 설치한다.
+      -- 툴체인과 버전이 맞아야 하므로 ~/.cargo/bin의 것을 쓰고, mason-lspconfig 자동 활성화 대상이
+      -- 아니라서 직접 켠다. 저장할 때 검사는 cargo check 대신 clippy로 한다.
+      vim.lsp.config("rust_analyzer", {
+        settings = {
+          ["rust-analyzer"] = {
+            check = { command = "clippy" },
+          },
+        },
+      })
+      if vim.fn.executable("rust-analyzer") == 1 then
+        vim.lsp.enable("rust_analyzer")
+      end
+
       -- Mason: 서버 설치 + 자동 활성화
       require("mason").setup()
       -- 문서 전용 창(<leader>mo로 띄운 nvim)에서는 kotlin-lsp · jdtls를 켜지 않는다.
@@ -348,6 +362,8 @@ return {
         -- 프로젝트 설정(pyproject, build.gradle, .editorconfig)을 보고 포매터 결정
         python     = detect.python,
         kotlin     = detect.kotlin,
+        -- rustfmt는 Cargo.toml의 edition과 프로젝트 rustfmt.toml을 따른다
+        rust       = { "rustfmt" },
         javascript = { "prettierd" },
         typescript = { "prettierd" },
         json       = { "prettierd" },

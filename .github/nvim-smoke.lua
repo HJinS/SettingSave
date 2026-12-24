@@ -6,7 +6,7 @@
 -- =  뒤, :messages 에 에러가 남았는지 확인한다. 에러가 있으면 종료 코드 1. =
 -- =========================================================================
 
-local SAMPLE_EXTENSIONS = { "lua", "py", "kt", "java", "yaml", "md", "sh", "ts", "json" }
+local SAMPLE_EXTENSIONS = { "lua", "py", "kt", "java", "yaml", "md", "sh", "ts", "json", "rs" }
 local SETTLE_MS = 5000 -- lazy 로딩 · LSP 시작 · 비동기 콜백이 끝날 때까지 대기
 local PARSER_TIMEOUT_MS = 10 * 60 * 1000 -- 빈 환경에서 파서 전체 컴파일 대기 상한
 local POLL_MS = 1000
