@@ -297,7 +297,9 @@ return {
   },
 
   -- ── 기타 코딩 도구 ───────────────────────────────────────────────────
-  -- 주석 토글(gcc / gc)은 Neovim 0.10+ 내장 기능을 사용 (Comment.nvim 불필요)
+  -- 주석 토글: 내장 gc / gcc에는 블록 주석이 없어 Comment.nvim을 사용
+  -- (줄 주석 gcc / gc, 블록 주석 gbc / gb)
+  { "numToStr/Comment.nvim", opts = {}, lazy = false },
 
   {
     "windwp/nvim-autopairs",

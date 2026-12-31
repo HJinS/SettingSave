@@ -55,6 +55,7 @@ Neovim과 Kitty를 중심으로, Java · Kotlin · Python 백엔드 개발에 �
   - YAML: 경로 패턴이나 `apiVersion` / `kind` 내용으로 Kubernetes 스키마를 붙입니다. Helm `templates/`는 제외합니다.
   - LSP 단축키는 `coding.lua`의 `LspAttach`에서 버퍼 로컬로 설정합니다.
 - **자동완성:** blink.cmp + LuaSnip(friendly-snippets). `<CR>`로 확정합니다.
+- **주석:** Comment.nvim. 줄 주석 `gcc` / `gc`, 블록 주석 `gbc` / `gb`. Neovim 내장 `gc`에는 블록 주석이 없으므로 내장 기능으로 대체하지 않습니다.
 - **포맷팅:** conform.nvim. 저장할 때 자동 실행하지만 **Kotlin은 제외**합니다. 수동 실행은 `<leader>f`입니다.
   - `lua/config/format_detect.lua`가 프로젝트 설정 파일을 보고 포매터를 고릅니다.
   - Rust: rustfmt (Cargo.toml의 edition과 프로젝트 `rustfmt.toml`을 따름).

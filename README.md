@@ -96,7 +96,7 @@ sudo bash ubuntu/initial-config.sh
 | `<leader>co` | import 정리 |
 | `<leader>f` | 포맷 (저장할 때도 자동, Kotlin 제외) |
 | `vaf` / `dif` | 함수 전체 선택 / 함수 본문 삭제 |
-| `gcc` | 줄 주석 토글 |
+| `gcc` / `gbc` | 줄 주석 / 블록 주석 토글 (Visual에서는 `gc` / `gb`) |
 | `<leader>sr` | 프로젝트 전체 찾아 바꾸기 |
 
 ### 4. 빌드 · 테스트 · 에러 확인
